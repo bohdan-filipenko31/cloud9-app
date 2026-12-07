@@ -12,7 +12,7 @@
 | Часть | Решение |
 |---|---|
 | Приложение | `app/index.html` — HTML/CSS/vanilla JS без сборки; данные в `localStorage` (`prometheus.v1`) |
-| iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется в открытый репозиторий `prometheus-app` → GitHub Pages; ставится через Safari «На экран Домой» |
+| iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется через GitHub Pages этого же репозитория (`prometheus-app`); ставится через Safari «На экран Домой» |
 | Android | Capacitor 9 (`android/`, `appId com.prometheus.organizer`, minSdk 26). Подписанный APK собирает GitHub Actions и кладёт в Releases |
 | Тема и иконка | `prefers-color-scheme`; на Android — `mipmap-night-*` / `values-night` (иконка и сплэш меняются с темой телефона) |
 | Подпись | Ключ `~/.prometheus-signing/prometheus-release.p12` (резервная копия, **не в git**), в CI — секреты `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` |

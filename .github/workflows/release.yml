@@ -8,7 +8,7 @@ on:
   push:
     tags: ['v*']
     branches: [main]
-    paths: ['app/**']
+    paths: ['app/**', '.github/workflows/release.yml']
   workflow_dispatch:
 
 permissions:
@@ -88,36 +88,27 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     concurrency:
       group: pages-deploy
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy app/ to the public Pages repo
-        env:
-          DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          echo "$DEPLOY_KEY" > ~/.ssh/pages_key && chmod 600 ~/.ssh/pages_key
-          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i ~/.ssh/pages_key -o IdentitiesOnly=yes"
-          git clone --depth 1 git@github.com:bohdan-filipenko31/prometheus-app.git site
-          find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -R app/. site/
-          touch site/.nojekyll
-          cat > site/README.md <<'EOF'
-          # Prometheus — web app
+      - name: Prepare site
+        run: touch app/.nojekyll
 
-          Open **https://bohdan-filipenko31.github.io/prometheus-app/** on your phone.
-          On iPhone: Safari → Share → *Add to Home Screen*.
+      - uses: actions/configure-pages@v5
 
-          This repository is published automatically; do not edit it by hand.
-          EOF
-          cd site
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet && { echo "No changes"; exit 0; }
-          git commit -m "Deploy ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"
-          git push origin HEAD:main
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

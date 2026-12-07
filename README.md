@@ -4,7 +4,7 @@
 
 ## 📱 Установить на телефон
 
-**Android** — откройте раздел [Releases](https://github.com/bohdan-filipenko31/prometheus-organizer/releases/latest), скачайте `Prometheus-x.y.z.apk`, откройте файл и разрешите установку из этого источника. Новая версия ставится поверх старой, данные сохраняются.
+**Android** — откройте раздел [Releases](https://github.com/bohdan-filipenko31/prometheus-app/releases/latest), скачайте `Prometheus-x.y.z.apk`, откройте файл и разрешите установку из этого источника. Новая версия ставится поверх старой, данные сохраняются.
 
 **iPhone / iPad** — откройте в Safari **https://bohdan-filipenko31.github.io/prometheus-app/** → «Поделиться» → **«На экран Домой»**. Работает офлайн, обновляется само.
 
