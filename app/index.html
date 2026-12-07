@@ -513,9 +513,74 @@ button.srow:active{background:var(--pill)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* =========================================================
+   Launch animation (web / iOS). Android plays the same one natively:
+   android/app/src/main/res/drawable/splash_icon_animated.xml
+   The planet flies a lap around its orbit drawing the ring, lands with
+   a spring, then the icon zooms towards you and dissolves into the app.
+   ========================================================= */
+#splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg);
+  --sp-ring:#1F2A44;--sp-planet:#E76F51}
+:root[data-theme="dark"] #splash{--sp-ring:#F2E9DC;--sp-planet:#F4A261}
+#splash svg{width:288px;height:288px;overflow:visible}
+#splash g{transform-box:view-box}
+.sp-icon{transform-origin:216px 216px;animation:spGrow .46s cubic-bezier(.2,.7,.3,1) both}
+.sp-ring{fill:none;stroke:var(--sp-ring);stroke-width:12.92;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1;
+  animation:spDraw .42s cubic-bezier(.4,0,.2,1) both}
+.sp-orbit{transform-origin:216px 216px;animation:spOrbit .42s cubic-bezier(.4,0,.2,1) both}
+.sp-planet{fill:var(--sp-planet);transform-origin:287.41px 144.59px;animation:spPlanet .63s both}
+@keyframes spGrow{from{transform:scale(.82)}to{transform:scale(1)}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spOrbit{from{transform:rotate(-360deg)}to{transform:rotate(0deg)}}
+@keyframes spPlanet{
+  0%{transform:scale(.3);animation-timing-function:cubic-bezier(.25,.46,.45,.94)}
+  25.4%{transform:scale(1)}
+  60.3%{transform:scale(1);animation-timing-function:cubic-bezier(.25,.46,.45,.94)}
+  74.6%{transform:scale(1.28);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  100%{transform:scale(1)}
+}
+#splash.out{animation:spFade .26s .04s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+#splash.out svg{animation:spZoom .3s cubic-bezier(.4,0,.2,1) both}
+@keyframes spFade{to{opacity:0}}
+@keyframes spZoom{to{transform:scale(1.8)}}
 </style>
 </head>
 <body>
+
+<!-- Launch animation; removed by the script below as soon as it has played (skipped in the Android app, which animates natively) -->
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 432 432">
+    <g class="sp-icon">
+      <path class="sp-ring" pathLength="1" d="M287.41,144.59 A100.99,100.99 0 1,1 144.59,287.41 A100.99,100.99 0 1,1 287.41,144.59"/>
+      <g class="sp-orbit"><g class="sp-planet"><circle cx="287.41" cy="144.59" r="27.01"/></g></g>
+    </g>
+  </svg>
+</div>
+<script>
+(function(){
+  var sp=document.getElementById('splash');
+  if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()){ sp.remove(); window.splashDone=function(){}; return; }
+  /* pick the theme now, so the launch screen is already the right colour on the first frame */
+  var th; try{ th=JSON.parse(localStorage.getItem('prometheus.v1')).theme; }catch(e){}
+  var dark = th==='dark' || (th!=='light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark?'dark':'light';
+
+  var played=false, ready=false;
+  var hold = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 540;
+  function leave(){
+    if(!played || !ready || sp.classList.contains('out')) return;
+    sp.classList.add('out');
+    sp.addEventListener('animationend', function(e){ if(e.target===sp) sp.remove(); });
+    setTimeout(function(){ sp.remove(); }, 700);
+  }
+  sp.querySelector('.sp-icon').addEventListener('animationstart', function(){
+    setTimeout(function(){ played=true; leave(); }, hold);
+  }, {once:true});
+  setTimeout(function(){ played=true; leave(); }, 1500); /* safety net */
+  window.splashDone=function(){ ready=true; leave(); };
+})();
+</script>
 
 <div class="phone" id="phone">
   <main class="screen" id="screen"><div id="view"></div></main>
@@ -1506,6 +1571,7 @@ if('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && lo
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
+window.splashDone?.();
 </script>
 </body>
 </html>

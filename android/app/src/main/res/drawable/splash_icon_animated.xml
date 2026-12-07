@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launch-screen icon (Android 12+): the planet flies one lap around its orbit,
+  drawing the ring behind it like a pen, then lands with a small spring.
+  Geometry matches mipmap/ic_launcher_foreground (432×432 viewport).
+  The web app (iOS / browser) plays the same animation — keep them in sync.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="432"
+            android:viewportHeight="432">
+            <group
+                android:name="icon"
+                android:pivotX="216"
+                android:pivotY="216"
+                android:scaleX="0.82"
+                android:scaleY="0.82">
+                <!-- ring starts at the planet (top-right, −45°) and runs clockwise -->
+                <path
+                    android:name="ring"
+                    android:pathData="M287.41,144.59 A100.99,100.99 0 1,1 144.59,287.41 A100.99,100.99 0 1,1 287.41,144.59"
+                    android:strokeColor="@color/splash_ring"
+                    android:strokeWidth="12.92"
+                    android:strokeLineCap="round"
+                    android:trimPathEnd="0" />
+                <group
+                    android:name="orbit"
+                    android:pivotX="216"
+                    android:pivotY="216"
+                    android:rotation="-360">
+                    <group
+                        android:name="planet"
+                        android:pivotX="287.41"
+                        android:pivotY="144.59"
+                        android:scaleX="0.3"
+                        android:scaleY="0.3">
+                        <path
+                            android:fillColor="@color/splash_planet"
+                            android:pathData="M260.4,144.59 a27.01,27.01 0 1,0 54.02,0 a27.01,27.01 0 1,0 -54.02,0" />
+                    </group>
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- whole icon gently grows in -->
+    <target android:name="icon">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.82" android:valueTo="1"
+                    android:duration="460" android:interpolator="@android:interpolator/decelerate_cubic" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.82" android:valueTo="1"
+                    android:duration="460" android:interpolator="@android:interpolator/decelerate_cubic" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- ring is drawn… -->
+    <target android:name="ring">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                android:duration="420" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+
+    <!-- …by the planet, which runs ahead of it on the same curve -->
+    <target android:name="orbit">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="rotation" android:valueFrom="-360" android:valueTo="0"
+                android:duration="420" android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+
+    <!-- planet: pops in, then lands with a spring -->
+    <target android:name="planet">
+        <aapt:attr name="android:animation">
+            <set android:ordering="sequentially">
+                <set>
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0.3" android:valueTo="1"
+                        android:duration="160" android:interpolator="@android:interpolator/decelerate_quad" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0.3" android:valueTo="1"
+                        android:duration="160" android:interpolator="@android:interpolator/decelerate_quad" />
+                </set>
+                <set>
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="1" android:valueTo="1.28"
+                        android:startOffset="220" android:duration="90" android:interpolator="@android:interpolator/decelerate_quad" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="1" android:valueTo="1.28"
+                        android:startOffset="220" android:duration="90" android:interpolator="@android:interpolator/decelerate_quad" />
+                </set>
+                <set>
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="1.28" android:valueTo="1"
+                        android:duration="160" android:interpolator="@android:interpolator/overshoot" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="1.28" android:valueTo="1"
+                        android:duration="160" android:interpolator="@android:interpolator/overshoot" />
+                </set>
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

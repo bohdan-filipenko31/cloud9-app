@@ -3,4 +3,7 @@
     <!-- Light phone theme: cream icon with a navy ring -->
     <color name="ic_launcher_background">#F2E9DC</color>
     <color name="app_background">#FBF8F3</color>
+    <!-- Animated launch icon (drawable/splash_icon_animated) -->
+    <color name="splash_ring">#1F2A44</color>
+    <color name="splash_planet">#E76F51</color>
 </resources>
