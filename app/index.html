@@ -417,10 +417,61 @@ input,textarea,select{font:inherit;color:inherit}
 .welcome b{font-size:18px}
 .welcome p{color:var(--text-2);margin:6px 0 14px;line-height:1.45}
 .welcome-actions{display:flex;gap:8px;flex-wrap:wrap}
-.settings-hero{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 18px}
-.settings-hero img{width:76px;height:76px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.settings-hero b{font-size:22px;letter-spacing:-.02em}
-.settings-hero small{color:var(--text-2)}
+/* settings: Telegram-like list of sections inside the glass sheet */
+.spage{animation:spIn .34s cubic-bezier(.25,1,.4,1)}
+.spage.back{animation-name:spBack}
+.spage.still{animation:none}
+@keyframes spIn{from{opacity:0;transform:translateX(30px)}}
+@keyframes spBack{from{opacity:0;transform:translateX(-30px)}}
+.profile-hero{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:2px 0 6px;padding:8px 0;border-radius:22px}
+.profile-hero:active{background:var(--pill)}
+.profile-hero b{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.profile-hero small{font-size:13.5px;color:var(--text-2)}
+.avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:32px;font-weight:700;letter-spacing:-.02em;flex:none;
+  background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4), 0 8px 22px rgba(0,0,0,.18)}
+.avatar svg{width:44%;height:44%}
+.avatar.big{width:104px;height:104px;font-size:40px}
+.sgroup{background:color-mix(in srgb, var(--surface) 72%, transparent);border-radius:20px;overflow:hidden;box-shadow:0 0 0 .5px var(--line);margin-top:12px}
+.sgroup.pad{padding:14px}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:9px 14px;text-align:left;position:relative}
+.srow + .srow::before{content:'';position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+.srow.plain + .srow.plain::before{left:16px}
+button.srow:active{background:var(--pill)}
+.srow .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srow .txt b{font-size:16.5px;font-weight:550}
+.srow .txt small{font-size:13.5px;color:var(--text-2);line-height:1.3}
+.srow .val{font-size:16px;color:var(--text-2);font-weight:500}
+.srow .chevr{width:18px;height:18px;color:var(--text-3);flex:none}
+.srow .tick{width:20px;height:20px;color:var(--accent);flex:none}
+.srow.danger .txt b{color:var(--danger)}
+.srow input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16.5px;text-align:right}
+.srow input::placeholder{color:var(--text-3)}
+.sq{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;
+  background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 2px 6px rgba(0,0,0,.14)}
+.sq svg{width:19px;height:19px}
+.themes{display:flex;gap:10px}
+.themes button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text-2)}
+.themes button.on{color:var(--text)}
+.tprev{width:100%;aspect-ratio:.82;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line);transition:box-shadow .25s}
+.themes button.on .tprev{box-shadow:0 0 0 2.5px var(--bg), 0 0 0 5px var(--accent)}
+.tprev > div{position:absolute;inset:0;padding:14% 12%;display:flex;flex-direction:column;gap:9%}
+.tprev i{display:block;height:9%;border-radius:4px}
+.tprev i:first-child{width:55%;height:11%}
+.tprev .tl{background:#FBF8F3}.tprev .tl i{background:rgba(31,42,68,.14)}.tprev .tl i:first-child{background:#E76F51}
+.tprev .td{background:#121A2B}.tprev .td i{background:rgba(242,233,220,.16)}.tprev .td i:first-child{background:#F4A261}
+.tprev .half{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.tradio{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--check-border);display:grid;place-items:center}
+.themes button.on .tradio{background:var(--accent);box-shadow:none;color:#fff}
+.tradio svg{width:12px;height:12px}
+.swatches{display:flex;justify-content:space-between;gap:8px}
+.swatches button{width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,var(--a),var(--b));transition:box-shadow .2s}
+.swatches button.on{box-shadow:0 0 0 2.5px var(--bg), 0 0 0 5px var(--accent)}
+.set-label + .sgroup{margin-top:0}
+.set-note{font-size:13px;color:var(--text-2);margin:8px 8px 0;line-height:1.4}
+.credits{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:22px;padding-bottom:4px}
+.credits small{font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em}
+.credits b{font-size:16px;font-weight:700}
+.credits span{font-size:13px;color:var(--text-3);margin-top:6px}
 .set-label{font-size:13px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 8px}
 .seg{display:flex;background:var(--pill);border-radius:14px;padding:3px;gap:3px}
 .seg button{flex:1;height:36px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--text-2);transition:all .25s}
@@ -520,7 +571,7 @@ const I18N = {
     capText:'Кликабельный прототип органайзера под Android: стиль Things, нижний бар в стиле Liquid Glass.',
     capHint:'Попробуйте: прокрутку (бар сожмётся), долгое нажатие на «+», «…» → язык и тема.',
     edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
-    projectsOf:'Проекты', fromProject:'Проект',
+    projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
   },
   en:{
     inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
@@ -541,10 +592,52 @@ const I18N = {
     capText:'A clickable prototype of an Android organizer: Things-like layout with a Liquid Glass bottom bar.',
     capHint:'Try: scrolling (the bar shrinks), long-press on “+”, “…” → language & theme.',
     edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
-    projectsOf:'Projects', fromProject:'Project',
+    projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
+  },
+  uk:{
+    inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
+    projects:'Проєкти', forecast:'Календар', evening:'Вечір', all:'Усі',
+    newTask:'Нове завдання', newProject:'Новий проєкт', newHeading:'Новий заголовок', taskTitle:'Що потрібно зробити?',
+    notes:'Нотатки', when:'Коли', tags:'Теги', project:'Проєкт', deadline:'Дедлайн', checklist:'Чек-лист',
+    save:'Додати', create:'Створити', cancel:'Скасувати', done:'Готово', delete:'Видалити', completed:'Завдання виконано', undo:'Скасувати',
+    settings:'Налаштування', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
+    appIcon:'Іконка застосунку', reset:'Скинути демо-дані', resetDone:'Демо-дані відновлено',
+    search:'Пошук завдань і проєктів', empty:'Тут поки порожньо', inboxEmpty:'Усе розібрано — вхідні порожні',
+    todayEmpty:'На сьогодні все. Відпочивайте', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати', noProject:'Без проєкту (Вхідні)',
+    addTask:'Додати завдання', deleteHeading:'Видалити заголовок', deleteProject:'Видалити проєкт', addHeading:'Додати заголовок',
+    addItem:'Додати пункт', showDone:'Виконані показано', hideDone:'Виконані приховано',
+    daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
+    projectName:'Назва проєкту', area:'Область', headingName:'Назва заголовка', noTasksDay:'Немає завдань',
+    version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання — або завантажте приклад, щоб роздивитися.',
+    loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі завдання й проєкти? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
+    capText:'Клікабельний прототип органайзера під Android: стиль Things, нижня панель у стилі Liquid Glass.',
+    capHint:'Спробуйте: прокрутку (панель стиснеться), довге натискання на «+», «…» → мова й тема.',
+    edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
+    projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
   }
 };
-const t = k => (I18N[S.lang][k] ?? I18N.en[k] ?? k);
+/* settings screen strings */
+Object.assign(I18N.ru, {
+  appearance:'Оформление', appearanceSub:'Тема и иконка приложения', data:'Данные', profile:'Профиль', back:'Назад',
+  tapToEdit:'Нажмите, чтобы изменить', name:'Имя', avatarColor:'Цвет аватара',
+  themeAutoHint:'Как на телефоне', tasksN:'Задачи', projectsN:'Проекты', dataSub:(a,b)=>`Задач: ${a} · Проектов: ${b}`,
+  sampleHint:'Проекты и задачи, чтобы осмотреться', eraseHint:'Задачи и проекты удалятся навсегда', actions:'Действия', stats:'Статистика',
+});
+Object.assign(I18N.en, {
+  appearance:'Appearance', appearanceSub:'Theme and app icon', data:'Data', profile:'Profile', back:'Back',
+  tapToEdit:'Tap to edit', name:'Name', avatarColor:'Avatar color',
+  themeAutoHint:'Like your phone', tasksN:'To-dos', projectsN:'Projects', dataSub:(a,b)=>`To-dos: ${a} · Projects: ${b}`,
+  sampleHint:'Projects and to-dos to look around', eraseHint:'To-dos and projects are deleted for good', actions:'Actions', stats:'Overview',
+});
+Object.assign(I18N.uk, {
+  appearance:'Оформлення', appearanceSub:'Тема й іконка застосунку', data:'Дані', profile:'Профіль', back:'Назад',
+  tapToEdit:'Натисніть, щоб змінити', name:'Ім’я', avatarColor:'Колір аватара',
+  themeAutoHint:'Як на телефоні', tasksN:'Завдання', projectsN:'Проєкти', dataSub:(a,b)=>`Завдань: ${a} · Проєктів: ${b}`,
+  sampleHint:'Проєкти й завдання, щоб роздивитися', eraseHint:'Завдання й проєкти буде видалено назавжди', actions:'Дії', stats:'Статистика',
+});
+const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
+const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
+const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
 const tr = v => (v && typeof v === 'object') ? (v[S.lang] ?? v.en) : (v ?? '');
 
 /* =========================================================
@@ -586,6 +679,11 @@ const IC = {
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
   gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  palette: sv('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2a4.1 4.1 0 0 0 4.1-4.1C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>', 'stroke-width="2"'),
+  globe: sv('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.2 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.2-3.5-8.5S9.7 5.8 12 3.5z"/>', 'stroke-width="2"'),
+  database: sv('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>', 'stroke-width="2"'),
+  user: sv('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/>', 'stroke-width="2"'),
+  chevR: sv('<path d="m9 5.5 6.5 6.5L9 18.5"/>', 'stroke-width="2.2"'),
   sparkle: sv('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
 };
 
@@ -611,7 +709,7 @@ const parseISO = s => { const [y,m,d]=s.split('-').map(Number); return new Date(
 const isDate = v => typeof v==='string' && /^\d{4}-\d\d-\d\d$/.test(v);
 const TODAY = () => dayISO(0);
 const diffDays = s => Math.round((parseISO(s) - parseISO(TODAY()))/864e5);
-const locale = () => S.lang==='ru' ? 'ru-RU' : 'en-US';
+const locale = () => ({ru:'ru-RU', uk:'uk-UA'})[S.lang] || 'en-US';
 const fmtShort = s => new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short'}).format(parseISO(s)).replace('.','');
 const capFirst = s => s.charAt(0).toUpperCase()+s.slice(1);
 const fmtLong = s => capFirst(new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long'}).format(parseISO(s)));
@@ -625,113 +723,115 @@ let uid = () => Math.random().toString(36).slice(2,9);
 
 /* first launch: empty workspace with two areas and a few tags */
 function emptyState(prev){
-  const L=(ru,en)=>({ru,en});
+  const L=(ru,en,uk)=>({ru,en,uk});
   return {
-    v:1, lang:prev?.lang || ((navigator.language||'').toLowerCase().startsWith('ru') ? 'ru' : 'en'),
-    theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false,
-    areas:[{id:'a1', name:L('Личное','Personal')},{id:'a2', name:L('Работа','Work')}],
+    v:1, lang:prev?.lang || (({ru:'ru', uk:'uk'})[(navigator.language||'').toLowerCase().slice(0,2)] || 'en'),
+    theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
+    areas:[{id:'a1', name:L('Личное','Personal','Особисте')},{id:'a2', name:L('Работа','Work','Робота')}],
     projects:[], headings:[],
-    tags:[{id:'g1', name:L('Важное','Important'), hot:true},{id:'g3', name:L('Дом','Home')},{id:'g4', name:L('Звонок','Call')}],
+    tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
     tasks:[], collapsed:{}, filters:{}, tab:'projects', stack:[{v:'home'}],
   };
 }
 function seed(prev, demo=true){
   if(!demo) return emptyState(prev);
-  const L=(ru,en)=>({ru,en});
+  const L=(ru,en,uk)=>({ru,en,uk});
   const areas=[
-    {id:'a1', name:L('Семья','Family')},
-    {id:'a2', name:L('Работа','Work')},
-    {id:'a3', name:L('Хобби','Hobbies')},
+    {id:'a1', name:L('Семья','Family','Сім’я')},
+    {id:'a2', name:L('Работа','Work','Робота')},
+    {id:'a3', name:L('Хобби','Hobbies','Хобі')},
   ];
   const projects=[
-    {id:'p1', areaId:'a1', title:L('Отпуск в Риме','Vacation in Rome'), notes:L('Пять дней, без спешки. Главное — Трастевере вечером.','Five days, no rush. Trastevere in the evening is a must.')},
-    {id:'p2', areaId:'a1', title:L('Купить новый велосипед','Buy a New Bike'), notes:''},
-    {id:'p3', areaId:'a1', title:L('Вечеринка для Евы','Throw Party for Eve'), notes:''},
-    {id:'p4', areaId:'a2', title:L('Подготовить презентацию','Prepare Presentation'), notes:L('Короткий доклад и простые слайды: три главные мысли, которые должен унести зал.','A short talk and simple slides: three key ideas the audience should walk away with.')},
-    {id:'p5', areaId:'a2', title:L('Онбординг Юлии','Onboard Julia'), notes:''},
-    {id:'p6', areaId:'a2', title:L('Написать руководство','Write User Guide'), notes:''},
-    {id:'p7', areaId:'a2', title:L('Футболки для команды','Order Team T-Shirts'), notes:''},
-    {id:'p8', areaId:'a3', title:L('Основы итальянского','Learn Basic Italian'), notes:''},
-    {id:'p9', areaId:'a3', title:L('Пробежать марафон','Run a Marathon'), notes:''},
+    {id:'p1', areaId:'a1', title:L('Отпуск в Риме','Vacation in Rome','Відпустка в Римі'), notes:L('Пять дней, без спешки. Главное — Трастевере вечером.','Five days, no rush. Trastevere in the evening is a must.','П’ять днів, без поспіху. Головне — Трастевере ввечері.')},
+    {id:'p2', areaId:'a1', title:L('Купить новый велосипед','Buy a New Bike','Купити новий велосипед'), notes:''},
+    {id:'p3', areaId:'a1', title:L('Вечеринка для Евы','Throw Party for Eve','Вечірка для Єви'), notes:''},
+    {id:'p4', areaId:'a2', title:L('Подготовить презентацию','Prepare Presentation','Підготувати презентацію'), notes:L('Короткий доклад и простые слайды: три главные мысли, которые должен унести зал.','A short talk and simple slides: three key ideas the audience should walk away with.','Коротка доповідь і прості слайди: три головні думки, які має винести зала.')},
+    {id:'p5', areaId:'a2', title:L('Онбординг Юлии','Onboard Julia','Онбординг Юлії'), notes:''},
+    {id:'p6', areaId:'a2', title:L('Написать руководство','Write User Guide','Написати посібник'), notes:''},
+    {id:'p7', areaId:'a2', title:L('Футболки для команды','Order Team T-Shirts','Футболки для команди'), notes:''},
+    {id:'p8', areaId:'a3', title:L('Основы итальянского','Learn Basic Italian','Основи італійської'), notes:''},
+    {id:'p9', areaId:'a3', title:L('Пробежать марафон','Run a Marathon','Пробігти марафон'), notes:''},
   ];
   const headings=[
-    {id:'h1', projectId:'p4', title:L('Слайды и заметки','Slides and notes')},
-    {id:'h2', projectId:'p4', title:L('Подготовка','Preparation')},
-    {id:'h3', projectId:'p4', title:L('Площадка','Venue')},
-    {id:'h4', projectId:'p1', title:L('Билеты и жильё','Tickets & stay')},
-    {id:'h5', projectId:'p1', title:L('Что посмотреть','Things to see')},
+    {id:'h1', projectId:'p4', title:L('Слайды и заметки','Slides and notes','Слайди й нотатки')},
+    {id:'h2', projectId:'p4', title:L('Подготовка','Preparation','Підготовка')},
+    {id:'h3', projectId:'p4', title:L('Площадка','Venue','Майданчик')},
+    {id:'h4', projectId:'p1', title:L('Билеты и жильё','Tickets & stay','Квитки й житло')},
+    {id:'h5', projectId:'p1', title:L('Что посмотреть','Things to see','Що подивитися')},
   ];
   const tags=[
-    {id:'g1', name:L('Важное','Important'), hot:true},
-    {id:'g2', name:L('Иван','John')},
-    {id:'g3', name:L('Дом','Home')},
-    {id:'g4', name:L('Звонок','Call')},
+    {id:'g1', name:L('Важное','Important','Важливе'), hot:true},
+    {id:'g2', name:L('Иван','John','Іван')},
+    {id:'g3', name:L('Дом','Home','Дім')},
+    {id:'g4', name:L('Звонок','Call','Дзвінок')},
   ];
   let n=0;
   const T=(o)=>({id:'t'+(++n), title:'', notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, ...o});
   const ago = h => Date.now()-h*36e5;
   const tasks=[
     // Prepare presentation
-    T({projectId:'p4', headingId:'h1', title:L('Переписать вступление','Revise introduction'), notes:L('Начать с истории клиента, а не с цифр.','Open with a customer story, not numbers.')}),
-    T({projectId:'p4', headingId:'h1', title:L('Разобрать итоги прошлого квартала','Review milestones from last quarter'), when:'today'}),
-    T({projectId:'p4', headingId:'h1', title:L('Собрать статистику продаж','Collect sales statistics')}),
-    T({projectId:'p4', headingId:'h1', title:L('Распечатать раздатку','Print handouts for attendees'), when:dayISO(3)}),
-    T({projectId:'p4', headingId:'h2', title:L('Попросить Ивана вычитать слайды','Ask John to proof-read the slides'), tags:['g2']}),
-    T({projectId:'p4', headingId:'h2', title:L('Сохранить копию на общий диск','Backup presentation to shared drive'), notes:L('Папка «Q4 / Доклады»','Folder “Q4 / Talks”')}),
-    T({projectId:'p4', headingId:'h2', title:L('Сделать полный прогон с таймером','Time a full rehearsal'), tags:['g1'], deadline:dayISO(2)}),
-    T({projectId:'p4', headingId:'h2', title:L('Добавить контакты на последний слайд','Add contact details to last slide')}),
-    T({projectId:'p4', headingId:'h2', title:L('Подтвердить время выступления','Confirm presentation time'), when:'today', tags:['g4']}),
-    T({projectId:'p4', headingId:'h3', title:L('Забронировать переговорку','Book the conference room'), tags:['g1'], when:'today'}),
-    T({projectId:'p4', headingId:'h3', title:L('Проверить проектор и кликер','Check projector and clicker'),
-      checklist:[{id:uid(),text:L('HDMI-переходник','HDMI adapter'),done:true},{id:uid(),text:L('Батарейки для кликера','Clicker batteries'),done:false},{id:uid(),text:L('Запасной ноутбук','Backup laptop'),done:false}]}),
-    T({projectId:'p4', headingId:'h3', title:L('Заказать кофе на перерыв','Order coffee for the break'), done:true, doneAt:ago(5)}),
-    T({projectId:'p4', headingId:'h1', title:L('Выбрать шаблон слайдов','Pick a slide template'), done:true, doneAt:ago(28)}),
-    T({projectId:'p4', title:L('Согласовать тему с руководителем','Agree on the topic with manager'), done:true, doneAt:ago(50)}),
+    T({projectId:'p4', headingId:'h1', title:L('Переписать вступление','Revise introduction','Переписати вступ'), notes:L('Начать с истории клиента, а не с цифр.','Open with a customer story, not numbers.','Почати з історії клієнта, а не з цифр.')}),
+    T({projectId:'p4', headingId:'h1', title:L('Разобрать итоги прошлого квартала','Review milestones from last quarter','Розібрати підсумки минулого кварталу'), when:'today'}),
+    T({projectId:'p4', headingId:'h1', title:L('Собрать статистику продаж','Collect sales statistics','Зібрати статистику продажів')}),
+    T({projectId:'p4', headingId:'h1', title:L('Распечатать раздатку','Print handouts for attendees','Роздрукувати роздатку'), when:dayISO(3)}),
+    T({projectId:'p4', headingId:'h2', title:L('Попросить Ивана вычитать слайды','Ask John to proof-read the slides','Попросити Івана вичитати слайди'), tags:['g2']}),
+    T({projectId:'p4', headingId:'h2', title:L('Сохранить копию на общий диск','Backup presentation to shared drive','Зберегти копію на спільний диск'), notes:L('Папка «Q4 / Доклады»','Folder “Q4 / Talks”','Папка «Q4 / Доповіді»')}),
+    T({projectId:'p4', headingId:'h2', title:L('Сделать полный прогон с таймером','Time a full rehearsal','Зробити повний прогін із таймером'), tags:['g1'], deadline:dayISO(2)}),
+    T({projectId:'p4', headingId:'h2', title:L('Добавить контакты на последний слайд','Add contact details to last slide','Додати контакти на останній слайд')}),
+    T({projectId:'p4', headingId:'h2', title:L('Подтвердить время выступления','Confirm presentation time','Підтвердити час виступу'), when:'today', tags:['g4']}),
+    T({projectId:'p4', headingId:'h3', title:L('Забронировать переговорку','Book the conference room','Забронювати переговорну'), tags:['g1'], when:'today'}),
+    T({projectId:'p4', headingId:'h3', title:L('Проверить проектор и кликер','Check projector and clicker','Перевірити проєктор і клікер'),
+      checklist:[{id:uid(),text:L('HDMI-переходник','HDMI adapter','HDMI-перехідник'),done:true},{id:uid(),text:L('Батарейки для кликера','Clicker batteries','Батарейки для клікера'),done:false},{id:uid(),text:L('Запасной ноутбук','Backup laptop','Запасний ноутбук'),done:false}]}),
+    T({projectId:'p4', headingId:'h3', title:L('Заказать кофе на перерыв','Order coffee for the break','Замовити каву на перерву'), done:true, doneAt:ago(5)}),
+    T({projectId:'p4', headingId:'h1', title:L('Выбрать шаблон слайдов','Pick a slide template','Вибрати шаблон слайдів'), done:true, doneAt:ago(28)}),
+    T({projectId:'p4', title:L('Согласовать тему с руководителем','Agree on the topic with manager','Погодити тему з керівником'), done:true, doneAt:ago(50)}),
     // Rome
-    T({projectId:'p1', headingId:'h4', title:L('Купить билеты на самолёт','Book flights'), done:true, doneAt:ago(70)}),
-    T({projectId:'p1', headingId:'h4', title:L('Забронировать квартиру','Book the apartment'), done:true, doneAt:ago(60)}),
-    T({projectId:'p1', headingId:'h4', title:L('Оформить страховку','Get travel insurance'), when:dayISO(1), tags:['g1']}),
-    T({projectId:'p1', headingId:'h5', title:L('Билеты в Ватиканские музеи','Vatican Museums tickets'), when:dayISO(5)}),
-    T({projectId:'p1', headingId:'h5', title:L('Найти лучшую пиццерию','Find the best pizzeria'), when:'someday'}),
+    T({projectId:'p1', headingId:'h4', title:L('Купить билеты на самолёт','Book flights','Купити квитки на літак'), done:true, doneAt:ago(70)}),
+    T({projectId:'p1', headingId:'h4', title:L('Забронировать квартиру','Book the apartment','Забронювати квартиру'), done:true, doneAt:ago(60)}),
+    T({projectId:'p1', headingId:'h4', title:L('Оформить страховку','Get travel insurance','Оформити страховку'), when:dayISO(1), tags:['g1']}),
+    T({projectId:'p1', headingId:'h5', title:L('Билеты в Ватиканские музеи','Vatican Museums tickets','Квитки до Ватиканських музеїв'), when:dayISO(5)}),
+    T({projectId:'p1', headingId:'h5', title:L('Найти лучшую пиццерию','Find the best pizzeria','Знайти найкращу піцерію'), when:'someday'}),
     // Bike
-    T({projectId:'p2', title:L('Сравнить три модели','Compare three models'), done:true, doneAt:ago(90)}),
-    T({projectId:'p2', title:L('Тест-драйв в субботу','Test ride on Saturday'), when:dayISO(4)}),
-    T({projectId:'p2', title:L('Купить замок и фонарь','Buy lock and lights')}),
+    T({projectId:'p2', title:L('Сравнить три модели','Compare three models','Порівняти три моделі'), done:true, doneAt:ago(90)}),
+    T({projectId:'p2', title:L('Тест-драйв в субботу','Test ride on Saturday','Тест-драйв у суботу'), when:dayISO(4)}),
+    T({projectId:'p2', title:L('Купить замок и фонарь','Buy lock and lights','Купити замок і ліхтар')}),
     // Eve
-    T({projectId:'p3', title:L('Отправить приглашения','Send invitations'), when:'today', deadline:dayISO(0), tags:['g1']}),
-    T({projectId:'p3', title:L('Заказать торт','Order the cake'), when:'evening', tags:['g4']}),
-    T({projectId:'p3', title:L('Плейлист для вечеринки','Party playlist'), when:'evening'}),
+    T({projectId:'p3', title:L('Отправить приглашения','Send invitations','Надіслати запрошення'), when:'today', deadline:dayISO(0), tags:['g1']}),
+    T({projectId:'p3', title:L('Заказать торт','Order the cake','Замовити торт'), when:'evening', tags:['g4']}),
+    T({projectId:'p3', title:L('Плейлист для вечеринки','Party playlist','Плейлист для вечірки'), when:'evening'}),
     // Julia
-    T({projectId:'p5', title:L('Подготовить ноутбук и доступы','Prepare laptop and accounts'), when:'today'}),
-    T({projectId:'p5', title:L('План на первую неделю','First-week plan'), when:dayISO(1)}),
-    T({projectId:'p5', title:L('Познакомить с командой','Introduce to the team'), done:true, doneAt:ago(20)}),
+    T({projectId:'p5', title:L('Подготовить ноутбук и доступы','Prepare laptop and accounts','Підготувати ноутбук і доступи'), when:'today'}),
+    T({projectId:'p5', title:L('План на первую неделю','First-week plan','План на перший тиждень'), when:dayISO(1)}),
+    T({projectId:'p5', title:L('Познакомить с командой','Introduce to the team','Познайомити з командою'), done:true, doneAt:ago(20)}),
     // Guide
-    T({projectId:'p6', title:L('Структура разделов','Outline the chapters'), done:true, doneAt:ago(100)}),
-    T({projectId:'p6', title:L('Раздел «Быстрый старт»','“Getting started” chapter')}),
-    T({projectId:'p6', title:L('Скриншоты интерфейса','Interface screenshots'), when:dayISO(6)}),
+    T({projectId:'p6', title:L('Структура разделов','Outline the chapters','Структура розділів'), done:true, doneAt:ago(100)}),
+    T({projectId:'p6', title:L('Раздел «Быстрый старт»','“Getting started” chapter','Розділ «Швидкий старт»')}),
+    T({projectId:'p6', title:L('Скриншоты интерфейса','Interface screenshots','Скриншоти інтерфейсу'), when:dayISO(6)}),
     // T-shirts
-    T({projectId:'p7', title:L('Собрать размеры','Collect sizes'), deadline:dayISO(-1)}),
-    T({projectId:'p7', title:L('Утвердить макет принта','Approve print design')}),
+    T({projectId:'p7', title:L('Собрать размеры','Collect sizes','Зібрати розміри'), deadline:dayISO(-1)}),
+    T({projectId:'p7', title:L('Утвердить макет принта','Approve print design','Затвердити макет принта')}),
     // Italian
-    T({projectId:'p8', title:L('20 минут в Duolingo','20 minutes of Duolingo'), when:'evening'}),
-    T({projectId:'p8', title:L('Посмотреть фильм на итальянском','Watch a movie in Italian'), when:'someday'}),
+    T({projectId:'p8', title:L('20 минут в Duolingo','20 minutes of Duolingo','20 хвилин у Duolingo'), when:'evening'}),
+    T({projectId:'p8', title:L('Посмотреть фильм на итальянском','Watch a movie in Italian','Подивитися фільм італійською'), when:'someday'}),
     // Marathon
-    T({projectId:'p9', title:L('Пробежка 8 км','8 km run'), when:dayISO(2)}),
-    T({projectId:'p9', title:L('Купить беговые кроссовки','Buy running shoes'), when:'someday'}),
-    T({projectId:'p9', title:L('Записаться на забег','Sign up for the race'), deadline:dayISO(9)}),
+    T({projectId:'p9', title:L('Пробежка 8 км','8 km run','Пробіжка 8 км'), when:dayISO(2)}),
+    T({projectId:'p9', title:L('Купить беговые кроссовки','Buy running shoes','Купити бігові кросівки'), when:'someday'}),
+    T({projectId:'p9', title:L('Записаться на забег','Sign up for the race','Записатися на забіг'), deadline:dayISO(9)}),
     // Inbox
-    T({title:L('Позвонить в автосервис','Call the car service'), tags:['g4']}),
-    T({title:L('Идея: вести дневник благодарности','Idea: keep a gratitude journal')}),
-    T({title:L('Вернуть книгу в библиотеку','Return the library book'), when:'someday', tags:['g3']}),
+    T({title:L('Позвонить в автосервис','Call the car service','Зателефонувати в автосервіс'), tags:['g4']}),
+    T({title:L('Идея: вести дневник благодарности','Idea: keep a gratitude journal','Ідея: вести щоденник вдячності')}),
+    T({title:L('Вернуть книгу в библиотеку','Return the library book','Повернути книжку до бібліотеки'), when:'someday', tags:['g3']}),
   ];
   return {
-    v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false,
+    v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
     areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
     tab:'projects', stack:[{v:'home'}],
   };
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
   if(s.iconV!==2){ s.icon='auto'; s.theme='system'; s.iconV=2; } // older saves: switch to "follow the phone"
+  if(!s.profile) s.profile={name:'', color:0};
+  if(!I18N[s.lang]) s.lang='en';
   return s; }catch(e){ return null; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 let S = load() || seed(null, false);
@@ -1030,7 +1130,7 @@ function openMenu(anchor, items){
 }
 function closeMenu(){ document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; } }
 
-let sheetClose=null;
+let sheetClose=null, sheetBack=null;
 function openSheet(html, mount, onClose){
   const sh=document.getElementById('sheet'), sc=document.getElementById('scrim');
   sh.innerHTML=`<div class="grabber"></div>`+html;
@@ -1186,26 +1286,87 @@ function newHeadingSheet(pid){
   });
 }
 
+/* Settings: a glass sheet with a list of sections (Telegram-like); each section slides in as its own page */
+const AVATARS=[['#F4A261','#E76F51'],['#7DB5FF','#2F6FE0'],['#7CD3A0','#2E9E6A'],['#C4A8FF','#7C5CE0'],['#FF9AB0','#E5484D'],['#9AA6BF','#4A5675']];
+const SQ={ appearance:['#F7B267','#E76F51'], language:['#B79CFF','#7C5CE0'], data:['#6AB0FF','#2F6FE0'], sample:['#7CD3A0','#2E9E6A'], erase:['#FF8A8E','#E5484D'] };
+const sqIcon=(c, icon)=>`<span class="sq" style="--a:${SQ[c][0]};--b:${SQ[c][1]}">${icon}</span>`;
+const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function avatarHTML(cls=''){
+  const [a,b]=AVATARS[S.profile.color]||AVATARS[0], ini=initials(S.profile.name);
+  return `<span class="avatar ${cls}" style="--a:${a};--b:${b}">${ini?esc(ini):IC.user}</span>`;
+}
+const iconName=v=>v==='auto'?t('system'):v[0].toUpperCase()+v.slice(1);
+
 function settingsSheet(){
-  const draw=()=>`<div class="sheet-head"><span></span><h2>${t('settings')}</h2><button class="sbtn primary" data-x="close">${t('done')}</button></div>
-    <div class="settings-hero"><img src="${iconSrc()}" alt=""><b>Prometheus</b><small>${t('version')}</small></div>
-    <div class="set-label">${t('language')}</div>
-    <div class="seg">${[['ru','Русский'],['en','English']].map(([v,l])=>`<button data-lang="${v}" class="${S.lang===v?'on':''}">${l}</button>`).join('')}</div>
-    <div class="set-label">${t('theme')}</div>
-    <div class="seg">${['light','dark','system'].map(v=>`<button data-theme-set="${v}" class="${S.theme===v?'on':''}">${t(v)}</button>`).join('')}</div>
-    <div class="set-label">${t('appIcon')}</div>
-    <div class="icons">${ICONS.map(v=>`<button data-icon="${v}" class="${S.icon===v?'on':''}"><img src="${iconSrc(v)}" alt="">${v==='auto'?t('system'):v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>
-    <div style="margin-top:22px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><button class="link" data-x="demo">${t('loadDemo')}</button><button class="link" data-x="reset" style="color:var(--danger)">${t('eraseAll')}</button></div>`;
-  const bind=sh=>{
-    sh.querySelector('[data-x="close"]').onclick=closeSheet;
-    sh.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ S.lang=b.dataset.lang; redraw(sh); });
-    sh.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{ S.theme=b.dataset.themeSet; redraw(sh); });
-    sh.querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>{ S.icon=b.dataset.icon; redraw(sh); });
-    sh.querySelector('[data-x="demo"]').onclick=()=>{ S=seed(S, true); closeSheet(); toast(t('demoLoaded')); };
-    sh.querySelector('[data-x="reset"]').onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; S=seed(S, false); closeSheet(); toast(t('erased')); };
+  let page='main', dir='';
+  const head=title=>`<div class="sheet-head">${page==='main'?'<span></span>':`<button class="sbtn ico" data-x="back" aria-label="${t('back')}">${IC.back}</button>`}<h2>${title}</h2><button class="sbtn primary" data-x="close">${t('done')}</button></div>`;
+  const row=(go, sq, title, sub)=>`<button class="srow" data-go="${go}">${sq}<span class="txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><span class="chevr">${IC.chevR}</span></button>`;
+  const pages={
+    main:()=>head(t('settings'))+`
+      <button class="profile-hero" data-go="profile">${avatarHTML()}
+        <b>${esc(S.profile.name.trim()||t('profile'))}</b><small>${t('tapToEdit')}</small></button>
+      <div class="sgroup">
+        ${row('appearance', sqIcon('appearance', IC.palette), t('appearance'), t('appearanceSub'))}
+        ${row('language', sqIcon('language', IC.globe), t('language'), LANGS.find(l=>l[0]===S.lang)[1])}
+      </div>
+      <div class="sgroup">
+        ${row('data', sqIcon('data', IC.database), t('data'), t('dataSub')(S.tasks.length, S.projects.length))}
+      </div>
+      <div class="credits"><small>${t('createdBy')}</small><b>Bohdan Filipenko</b><span>Prometheus · ${t('version')}</span></div>`,
+
+    profile:()=>head(t('profile'))+`
+      <div class="profile-hero" style="pointer-events:none">${avatarHTML('big')}</div>
+      <div class="sgroup"><label class="srow plain"><span class="txt"><b>${t('name')}</b></span>
+        <input data-x="name" maxlength="40" value="${esc(S.profile.name)}" placeholder="${esc(t('profile'))}"></label></div>
+      <div class="set-label">${t('avatarColor')}</div>
+      <div class="sgroup pad"><div class="swatches">${AVATARS.map(([a,b],i)=>`<button data-color="${i}" class="${S.profile.color===i?'on':''}" style="--a:${a};--b:${b}" aria-label="${i+1}"></button>`).join('')}</div></div>`,
+
+    appearance:()=>head(t('appearance'))+`
+      <div class="set-label">${t('theme')}</div>
+      <div class="sgroup pad"><div class="themes">${['light','dark','system'].map(v=>`<button data-theme-set="${v}" class="${S.theme===v?'on':''}">
+        <span class="tprev">${v==='dark'?'':'<div class="tl"><i></i><i></i><i></i><i></i></div>'}${v==='light'?'':`<div class="td ${v==='system'?'half':''}"><i></i><i></i><i></i><i></i></div>`}</span>
+        ${t(v)}<span class="tradio">${S.theme===v?IC.check:''}</span></button>`).join('')}</div></div>
+      <div class="set-note">${t('system')} — ${t('themeAutoHint').toLowerCase()}</div>
+      <div class="set-label">${t('appIcon')}</div>
+      <div class="sgroup pad"><div class="icons">${ICONS.map(v=>`<button data-icon="${v}" class="${S.icon===v?'on':''}"><img src="${iconSrc(v)}" alt="">${iconName(v)}</button>`).join('')}</div></div>`,
+
+    language:()=>head(t('language'))+`
+      <div class="sgroup">${LANGS.map(([v,native])=>`<button class="srow plain" data-lang="${v}"><span class="txt"><b>${native}</b><small>${LANG_IN[S.lang][v]}</small></span>
+        <span class="tick">${S.lang===v?IC.check:''}</span></button>`).join('')}</div>`,
+
+    data:()=>head(t('data'))+`
+      <div class="set-label">${t('stats')}</div>
+      <div class="sgroup">
+        <div class="srow plain"><span class="txt"><b>${t('tasksN')}</b></span><span class="val">${S.tasks.length}</span></div>
+        <div class="srow plain"><span class="txt"><b>${t('projectsN')}</b></span><span class="val">${S.projects.length}</span></div>
+      </div>
+      <div class="set-label">${t('actions')}</div>
+      <div class="sgroup">
+        <button class="srow" data-x="demo">${sqIcon('sample', IC.sparkle)}<span class="txt"><b>${t('loadDemo')}</b><small>${t('sampleHint')}</small></span></button>
+        <button class="srow danger" data-x="reset">${sqIcon('erase', IC.trash)}<span class="txt"><b>${t('eraseAll')}</b><small>${t('eraseHint')}</small></span></button>
+      </div>`,
   };
-  const redraw=sh=>{ render(); sh.innerHTML=`<div class="grabber"></div>`+draw(); bind(sh); };
-  openSheet(draw(), bind);
+  const draw=()=>`<div class="spage ${dir}">${pages[page]()}</div>`;
+  const go=(p, d)=>{ page=p; dir=d; redraw(); document.getElementById('sheet').scrollTop=0; };
+  const bind=sh=>{
+    const $=s=>sh.querySelector(s), $$=s=>sh.querySelectorAll(s);
+    $('[data-x="close"]').onclick=closeSheet;
+    const bk=$('[data-x="back"]'); if(bk) bk.onclick=()=>go('main','back');
+    $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,''));
+    $$('[data-lang]').forEach(b=>b.onclick=()=>{ S.lang=b.dataset.lang; dir='still'; redraw(); });
+    $$('[data-theme-set]').forEach(b=>b.onclick=()=>{ S.theme=b.dataset.themeSet; dir='still'; redraw(); });
+    $$('[data-icon]').forEach(b=>b.onclick=()=>{ S.icon=b.dataset.icon; dir='still'; redraw(); });
+    $$('[data-color]').forEach(b=>b.onclick=()=>{ S.profile.color=+b.dataset.color; dir='still'; redraw(); });
+    const nm=$('[data-x="name"]');
+    if(nm){ nm.oninput=()=>{ S.profile.name=nm.value; $('.avatar').outerHTML=avatarHTML('big'); save(); };
+      nm.onkeydown=e=>{ if(e.key==='Enter') nm.blur(); }; }
+    const demo=$('[data-x="demo"]'); if(demo) demo.onclick=()=>{ S=seed(S, true); closeSheet(); toast(t('demoLoaded')); };
+    const rs=$('[data-x="reset"]'); if(rs) rs.onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; S=seed(S, false); closeSheet(); toast(t('erased')); };
+  };
+  const redraw=()=>{ const sh=document.getElementById('sheet'); render(); sh.innerHTML=`<div class="grabber"></div>`+draw(); bind(sh); };
+  // Android back / swipe: a section page goes back to the list first
+  sheetBack=()=>{ if(page==='main') return false; go('main','back'); return true; };
+  openSheet(draw(), bind, ()=>{ sheetBack=null; });
 }
 
 function searchSheet(){
@@ -1329,7 +1490,7 @@ if(new URLSearchParams(location.search).has('frame')) document.documentElement.c
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
-  if(document.getElementById('sheet').classList.contains('on')) return closeSheet();
+  if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
   if(S.tab==='projects' && S.stack.length>1) return back();
   window.Capacitor.Plugins.App.exitApp();
 });
