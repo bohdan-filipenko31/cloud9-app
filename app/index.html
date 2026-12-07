@@ -156,6 +156,7 @@ input,textarea,select{font:inherit;color:inherit}
 .topbar{
   position:absolute;left:0;right:0;top:calc(max(var(--sat), 8px) + 6px);z-index:30;height:46px;
   display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;
+  transition:opacity .2s .25s, visibility 0s .25s;
 }
 .topbar .grp{display:flex;gap:10px;pointer-events:auto}
 .gbtn{
@@ -172,8 +173,11 @@ input,textarea,select{font:inherit;color:inherit}
 .dock{
   position:absolute;left:14px;right:14px;bottom:calc(max(var(--sab), 8px) + 6px);z-index:50;height:64px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  transition:height .45s cubic-bezier(.3,1.3,.5,1), bottom .45s cubic-bezier(.3,1.3,.5,1);
+  transition:height .45s cubic-bezier(.3,1.3,.5,1), bottom .45s cubic-bezier(.3,1.3,.5,1), opacity .2s .25s, visibility 0s .25s;
 }
+/* while a sheet is open the bars are hidden: on Android the keyboard shrinks the window, which would
+   lift the dock above it. The delay on the way back lets the keyboard leave first. */
+.phone.sheet-open :is(.dock, .topbar){opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .capsule{
   height:100%;border-radius:var(--r-dock);padding:5px;display:flex;align-items:stretch;
   transition:padding .45s cubic-bezier(.3,1.3,.5,1);
@@ -1135,6 +1139,7 @@ function openSheet(html, mount, onClose){
   const sh=document.getElementById('sheet'), sc=document.getElementById('scrim');
   sh.innerHTML=`<div class="grabber"></div>`+html;
   sc.dataset.mode='sheet'; sc.style.background='';
+  document.getElementById('phone').classList.add('sheet-open');
   sc.classList.add('on'); requestAnimationFrame(()=>sh.classList.add('on'));
   sheetClose=onClose||null;
   mount&&mount(sh);
@@ -1142,6 +1147,7 @@ function openSheet(html, mount, onClose){
 function closeSheet(){
   const sh=document.getElementById('sheet'), sc=document.getElementById('scrim');
   sh.classList.remove('on'); sc.classList.remove('on'); sc.dataset.mode='';
+  document.getElementById('phone').classList.remove('sheet-open');
   document.activeElement?.blur?.();
   const f=sheetClose; sheetClose=null; f&&f();
   render();
