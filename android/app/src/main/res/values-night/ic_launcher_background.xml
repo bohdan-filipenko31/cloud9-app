@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark phone theme: navy icon with a cream ring -->
+    <color name="ic_launcher_background">#1F2A44</color>
+    <color name="app_background">#121A2B</color>
+</resources>

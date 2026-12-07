@@ -1,7 +1,25 @@
-# Prometheus — спецификация Android-приложения
+# Prometheus — спецификация приложения
 
-> Органайзер задач и проектов для Android (телефон). Вдохновение: структура Things, нижний бар в стиле Liquid Glass.
-> Кликабельный макет: [`prototype/index.html`](../prototype/index.html) (запуск: `node prototype/serve.mjs` → http://localhost:5173).
+> Органайзер задач и проектов для телефона. Вдохновение: структура Things, нижний бар в стиле Liquid Glass.
+> Превью в рамке телефона: [`prototype/index.html`](../prototype/index.html) (запуск: `node prototype/serve.mjs` → http://localhost:5173).
+
+---
+
+## 0. Как устроено сейчас (v0.1)
+
+Решено делать **один код для Android и iPhone**: веб-приложение + обёртка.
+
+| Часть | Решение |
+|---|---|
+| Приложение | `app/index.html` — HTML/CSS/vanilla JS без сборки; данные в `localStorage` (`prometheus.v1`) |
+| iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется в открытый репозиторий `prometheus-app` → GitHub Pages; ставится через Safari «На экран Домой» |
+| Android | Capacitor 9 (`android/`, `appId com.prometheus.organizer`, minSdk 26). Подписанный APK собирает GitHub Actions и кладёт в Releases |
+| Тема и иконка | `prefers-color-scheme`; на Android — `mipmap-night-*` / `values-night` (иконка и сплэш меняются с темой телефона) |
+| Подпись | Ключ `~/.prometheus-signing/prometheus-release.p12` (резервная копия, **не в git**), в CI — секреты `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` |
+
+**Выпуск версии:** поднять `APP_VERSION` в `app/index.html`, `VERSION` в `app/sw.js` и `version` в `package.json`, затем `git tag vX.Y.Z && git push --tags`. Workflow `.github/workflows/release.yml` соберёт APK, создаст релиз и обновит веб-версию. Пуш в `main` с изменениями в `app/` обновляет только веб-версию.
+
+Разделы ниже описывают исходный план нативного приложения на Compose — он остаётся вариантом на будущее (если понадобятся виджеты, уведомления и т. п.).
 
 ---
 

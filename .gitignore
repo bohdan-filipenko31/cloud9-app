@@ -14,3 +14,11 @@ captures/
 *.apk
 *.aab
 *.keystore
+
+# Node / Capacitor
+node_modules/
+dist/
+
+# Signing keys (backup lives in ~/.prometheus-signing)
+*.p12
+*.jks
