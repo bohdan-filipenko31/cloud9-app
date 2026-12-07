@@ -101,6 +101,8 @@ input,textarea,select{font:inherit;color:inherit}
    ========================================================= */
 .phone{
   position:fixed;inset:0;background:var(--bg);overflow:hidden;
+  /* clip, not just hide: a hidden box can still be scrolled by focus(), which shifted the whole app up */
+  overflow:clip;
   container-type:inline-size;isolation:isolate;
 }
 
@@ -370,11 +372,14 @@ input,textarea,select{font:inherit;color:inherit}
 .sheet{
   position:absolute;left:8px;right:8px;bottom:calc(var(--sab) + 8px);z-index:80;max-height:calc(100% - var(--sat) - var(--sab) - 40px);
   border-radius:34px;padding:10px 18px 22px;overflow-y:auto;scrollbar-width:none;
-  transform:translateY(calc(100% + 20px));transition:transform .45s cubic-bezier(.25,1.15,.4,1);
+  /* closed: fully below the screen edge (it sits above the gesture bar, so --sab is part of the way down)
+     and hidden once it got there, so a stray focus() can't reach its fields */
+  transform:translateY(calc(100% + var(--sab) + 28px));visibility:hidden;
+  transition:transform .45s cubic-bezier(.25,1.15,.4,1), visibility 0s .45s;
   background:var(--glass-bg-strong);
 }
 .sheet::-webkit-scrollbar{display:none}
-.sheet.on{transform:none}
+.sheet.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.25,1.15,.4,1)}
 .sheet:not(.on){pointer-events:none}
 .grabber{width:38px;height:5px;border-radius:3px;background:var(--text-3);margin:0 auto 12px}
 /* 3 columns with equal sides, so the title is always centred whatever the buttons' widths */
@@ -1193,7 +1198,7 @@ function openMenu(anchor, items){
   let top=aB+8; let origin='top right';
   if(top+mh>H-20){ top=aT-mh-10; origin='bottom right'; }
   m.style.left=left+'px'; m.style.top=top+'px'; m.style.transformOrigin=origin;
-  requestAnimationFrame(()=>m.classList.add('on'));
+  void m.offsetWidth; m.classList.add('on'); // reflow, not rAF: see openSheet
   document.getElementById('scrim').classList.add('on'); document.getElementById('scrim').dataset.mode='menu';
   document.getElementById('scrim').style.background='transparent';
 }
@@ -1205,9 +1210,16 @@ function openSheet(html, mount, onClose){
   sh.innerHTML=`<div class="grabber"></div>`+html;
   sc.dataset.mode='sheet'; sc.style.background='';
   document.getElementById('phone').classList.add('sheet-open');
-  sc.classList.add('on'); requestAnimationFrame(()=>sh.classList.add('on'));
+  // slide in from the current (closed) position; a reflow rather than requestAnimationFrame, so a
+  // closeSheet() that lands before the next frame can't be undone by a late callback
+  sc.classList.add('on'); void sh.offsetHeight; sh.classList.add('on');
   sheetClose=onClose||null;
   mount&&mount(sh);
+}
+/* focus a sheet field once the sheet has slid in, unless it was closed meanwhile
+   (focusing a field of a closed sheet still brings the keyboard up) */
+function focusSoon(el){
+  setTimeout(()=>{ if(el.isConnected && document.getElementById('sheet').classList.contains('on')) el.focus(); }, 350);
 }
 function closeSheet(){
   const sh=document.getElementById('sheet'), sc=document.getElementById('scrim');
@@ -1306,7 +1318,7 @@ function mountEditor(sh, x, isNew){
     const idx=S.tasks.indexOf(x); S.tasks.splice(idx,1); closeSheet();
     toast(t('deleted'), t('undo'), ()=>{ S.tasks.splice(idx,0,x); render(); });
   });
-  if(isNew) setTimeout(()=>sh.querySelector('.f-title').focus(), 350);
+  if(isNew) focusSoon(sh.querySelector('.f-title'));
 }
 function commitNew(x){
   x.title=String(x.title).trim(); if(!x.title) return;
@@ -1337,7 +1349,7 @@ function newProjectSheet(){
     <div class="set-label">${t('area')}</div><div class="seg" data-x="areas">${S.areas.map(a=>`<button data-ar="${a.id}" class="${a.id===area?'on':''}">${esc(tr(a.name))}</button>`).join('')}</div>`;
   openSheet(html(), sh=>{
     const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
-    setTimeout(()=>inp.focus(),350);
+    focusSoon(inp);
     const create=()=>{ if(!name.trim()) return; const id='p'+uid(); S.projects.push({id, areaId:area, title:name.trim(), notes:''}); S.collapsed[area]=false;
       closeSheet(); S.tab='projects'; S.stack=[{v:'home'},{v:'project',id}]; navDir='fwd'; render(); toast(t('newProjectToast')); };
     inp.oninput=()=>{ name=inp.value; ok.disabled=!name.trim(); };
@@ -1350,7 +1362,7 @@ function newHeadingSheet(pid){
   openSheet(`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newHeading')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
     <input class="field f-title" data-x="name" placeholder="${esc(t('headingName'))}">`, sh=>{
     const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
-    setTimeout(()=>inp.focus(),350);
+    focusSoon(inp);
     const create=()=>{ if(!inp.value.trim()) return; S.headings.push({id:'h'+uid(), projectId:pid, title:inp.value.trim()}); closeSheet(); };
     inp.oninput=()=>ok.disabled=!inp.value.trim(); inp.onkeydown=e=>{ if(e.key==='Enter') create(); };
     ok.onclick=create; sh.querySelector('[data-x="cancel"]').onclick=closeSheet;
@@ -1443,7 +1455,7 @@ function settingsSheet(){
 function searchSheet(){
   openSheet(`<div class="search">${IC.search}<input placeholder="${esc(t('search'))}" data-x="q"></div><div data-x="res"></div>`, sh=>{
     const q=sh.querySelector('[data-x="q"]'), res=sh.querySelector('[data-x="res"]');
-    setTimeout(()=>q.focus(),350);
+    focusSoon(q);
     const draw=()=>{
       const s=q.value.trim().toLowerCase(); if(!s){ res.innerHTML=''; return; }
       const ps=S.projects.filter(p=>tr(p.title).toLowerCase().includes(s));
@@ -1508,7 +1520,9 @@ document.addEventListener('click', e=>{
   }
 });
 
-/* "+" : tap = quick add, long-press = menu */
+/* "+" : tap = quick add, long-press = menu.
+   Quick add runs on click, not pointerup: on a phone the click of a tap arrives after pointerup and goes to
+   whatever is under the finger by then — the scrim of the sheet that pointerup had just opened, which closed it. */
 (()=>{
   const btn=document.getElementById('plus'); let timer=null, long=false;
   btn.addEventListener('pointerdown', ()=>{ long=false; timer=setTimeout(()=>{ long=true; navigator.vibrate?.(15);
@@ -1520,7 +1534,8 @@ document.addEventListener('click', e=>{
     openMenu(btn, items);
   }, 430); });
   const cancel=()=>clearTimeout(timer);
-  btn.addEventListener('pointerup', ()=>{ cancel(); if(!long) quickAdd(); });
+  btn.addEventListener('pointerup', cancel);
+  btn.addEventListener('click', ()=>{ if(long){ long=false; return; } quickAdd(); });
   btn.addEventListener('pointerleave', cancel); btn.addEventListener('pointercancel', cancel);
   btn.addEventListener('contextmenu', e=>e.preventDefault());
 })();
