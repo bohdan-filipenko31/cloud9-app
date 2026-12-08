@@ -1,6 +1,6 @@
 {
-  "name": "Prometheus",
-  "short_name": "Prometheus",
+  "name": "Cloud 9",
+  "short_name": "Cloud 9",
   "description": "Органайзер задач и проектов",
   "id": "./",
   "start_url": "./",

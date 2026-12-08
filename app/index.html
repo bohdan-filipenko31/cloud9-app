@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Prometheus</title>
+<title>Cloud 9</title>
 <meta name="theme-color" id="themeColor" content="#FBF8F3">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Prometheus">
+<meta name="apple-mobile-web-app-title" content="Cloud 9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" id="favicon" href="icons/orbit-light-playstore-512.svg">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
-   Prometheus — design tokens
+   Cloud 9 — design tokens
    ========================================================= */
 :root{
   --navy:#1F2A44; --cream:#F2E9DC; --coral:#E76F51; --amber:#F4A261;
@@ -567,7 +567,9 @@ button.srow:active{background:var(--pill)}
   var sp=document.getElementById('splash');
   if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()){ sp.remove(); window.splashDone=function(){}; return; }
   /* pick the theme now, so the launch screen is already the right colour on the first frame */
-  var th; try{ th=JSON.parse(localStorage.getItem('prometheus.v1')).theme; }catch(e){}
+  /* one-time move of saved data from the app's previous name */
+  try{ var _o=localStorage.getItem('prometheus.v1'); if(_o && !localStorage.getItem('cloud9.v1')){ localStorage.setItem('cloud9.v1',_o); } if(_o) localStorage.removeItem('prometheus.v1'); }catch(e){}
+  var th; try{ th=JSON.parse(localStorage.getItem('cloud9.v1')).theme; }catch(e){}
   var dark = th==='dark' || (th!=='light' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark?'dark':'light';
 
@@ -792,7 +794,7 @@ const fmtWd = s => new Intl.DateTimeFormat(locale(),{weekday:'short'}).format(pa
 /* =========================================================
    State + demo data
    ========================================================= */
-const KEY='prometheus.v1';
+const KEY='cloud9.v1';
 let uid = () => Math.random().toString(36).slice(2,9);
 
 /* first launch: empty workspace with two areas and a few tags */
@@ -970,7 +972,7 @@ function viewHome(){
   const row = (key, icon, right='', a=`go-list`, extra='') =>
     `<button class="row" data-a="${a}" data-list="${key}" ${extra}><span class="ic">${icon}</span><span class="lbl">${t(key)}</span>${right}</button>`;
   const cnt = n => n?`<span class="cnt">${n}</span>`:'';
-  let h = `<div class="brand"><img src="${iconSrc()}" alt=""><h1>Prometheus</h1></div>`;
+  let h = `<div class="brand"><img src="${iconSrc()}" alt=""><h1>Cloud 9</h1></div>`;
   if(!S.projects.length && !S.tasks.length) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
     <div class="welcome-actions"><button class="sbtn primary" data-a="quick-add">${t('newTask')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
   h += `
@@ -1395,7 +1397,7 @@ function settingsSheet(){
       <div class="sgroup">
         ${row('data', sqIcon('data', IC.database), t('data'), t('dataSub')(S.tasks.length, S.projects.length))}
       </div>
-      <div class="credits"><small>${t('createdBy')}</small><b>Bohdan Filipenko</b><span>Prometheus · ${t('version')}</span></div>`,
+      <div class="credits"><small>${t('createdBy')}</small><b>Bohdan Filipenko</b><span>Cloud 9 · ${t('version')}</span></div>`,
 
     profile:()=>head(t('profile'))+`
       <div class="profile-hero" style="pointer-events:none">${avatarHTML('big')}</div>

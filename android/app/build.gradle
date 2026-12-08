@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.prometheus.organizer"
+    namespace = "com.cloud9.organizer"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.prometheus.organizer"
+        applicationId "com.cloud9.organizer"
         minSdkVersion rootProject.ext.minSdkVersion
         // CI passes these; local builds fall back to 1 / 0.2.1
         versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())

@@ -1,4 +1,4 @@
-# Prometheus — спецификация приложения
+# Cloud 9 — спецификация приложения
 
 > Органайзер задач и проектов для телефона. Вдохновение: структура Things, нижний бар в стиле Liquid Glass.
 > Превью в рамке телефона: [`prototype/index.html`](../prototype/index.html) (запуск: `node prototype/serve.mjs` → http://localhost:5173).
@@ -11,11 +11,11 @@
 
 | Часть | Решение |
 |---|---|
-| Приложение | `app/index.html` — HTML/CSS/vanilla JS без сборки; данные в `localStorage` (`prometheus.v1`) |
-| iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется через GitHub Pages этого же репозитория (`prometheus-app`); ставится через Safari «На экран Домой» |
-| Android | Capacitor 9 (`android/`, `appId com.prometheus.organizer`, minSdk 26). Подписанный APK собирает GitHub Actions и кладёт в Releases |
+| Приложение | `app/index.html` — HTML/CSS/vanilla JS без сборки; данные в `localStorage` (`cloud9.v1`) |
+| iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется через GitHub Pages этого же репозитория (`cloud9-app`); ставится через Safari «На экран Домой» |
+| Android | Capacitor 9 (`android/`, `appId com.cloud9.organizer`, minSdk 26). Подписанный APK собирает GitHub Actions и кладёт в Releases |
 | Тема и иконка | `prefers-color-scheme`; на Android — `mipmap-night-*` / `values-night` (иконка и сплэш меняются с темой телефона) |
-| Подпись | Ключ `~/.prometheus-signing/prometheus-release.p12` (резервная копия, **не в git**), в CI — секреты `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` |
+| Подпись | Ключ `~/.cloud9-signing/cloud9-release.p12` (резервная копия, **не в git**), в CI — секреты `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` |
 
 **Выпуск версии:** поднять `APP_VERSION` в `app/index.html`, `VERSION` в `app/sw.js` и `version` в `package.json`, затем `git tag vX.Y.Z && git push --tags`. Workflow `.github/workflows/release.yml` соберёт APK, создаст релиз и обновит веб-версию. Пуш в `main` с изменениями в `app/` обновляет только веб-версию.
 
@@ -116,7 +116,7 @@
 
 | Задача | Решение |
 |---|---|
-| Язык / UI | Kotlin, Jetpack Compose, Material 3 (своя тема Prometheus) |
+| Язык / UI | Kotlin, Jetpack Compose, Material 3 (своя тема Cloud 9) |
 | Навигация | Navigation Compose (type-safe routes) |
 | База данных | Room + Kotlin Flow |
 | Настройки | DataStore Preferences (тема, иконка, «показывать выполненные») |
@@ -124,13 +124,13 @@
 | Стекло | Haze (`dev.chrisbanes.haze`) |
 | Язык RU/EN | `values/strings.xml` + `values-ru/strings.xml`, `AppCompatDelegate.setApplicationLocales(...)`, `locales_config.xml` (переключатель в системных настройках Android 13+) |
 | Иконка | Адаптивная из `app icons/orbit-icons.zip` (`*-adaptive-background/foreground.svg` → Vector Drawable) + `monochrome` для тематических иконок Android 13+; ручной выбор варианта — `activity-alias`. По умолчанию следует за темой телефона (см. ниже) |
-| Параметры | `applicationId = com.prometheus.organizer`, `minSdk 26`, `targetSdk 36` |
+| Параметры | `applicationId = com.cloud9.organizer`, `minSdk 26`, `targetSdk 36` |
 
 ### Тема и иконка «как на телефоне»
 
 По умолчанию (сразу после установки) приложение подстраивается под тему телефона, в настройках у темы и иконки выбрано «Авто».
 
-- **Тема приложения.** `isSystemInDarkTheme()` в `PrometheusTheme`; настройка в DataStore `theme = SYSTEM | LIGHT | DARK`, по умолчанию `SYSTEM`. При смене темы в шторке Android приложение перерисуется само.
+- **Тема приложения.** `isSystemInDarkTheme()` в `Cloud9Theme`; настройка в DataStore `theme = SYSTEM | LIGHT | DARK`, по умолчанию `SYSTEM`. При смене темы в шторке Android приложение перерисуется само.
 - **Иконка на рабочем столе.** Два набора ресурсов с квалификатором ночного режима:
   - `mipmap-anydpi-v26/ic_launcher.xml` → `orbit-light` (кремовый фон, тёмное кольцо);
   - `mipmap-night-anydpi-v26/ic_launcher.xml` → `orbit-dark` (тёмно-синий фон, кремовое кольцо);
@@ -142,14 +142,14 @@
 **Архитектура:** MVVM, пакеты `data` (Room, репозитории) / `domain` (правила списков, use-cases) / `ui` (экраны: `@Composable` + `ViewModel` с `StateFlow`).
 
 ```
-app/src/main/java/com/prometheus/organizer/
+app/src/main/java/com/cloud9/organizer/
 ├── data/        db/, dao/, repository/
 ├── domain/      model/, ListRules.kt
 ├── ui/
 │   ├── theme/       Color.kt, Type.kt, Theme.kt
 │   ├── components/  GlassDock.kt, GlassButton.kt, TaskRow.kt, OrbitIcon.kt, Sheets.kt
 │   ├── home/  project/  today/  inbox/  forecast/  settings/
-│   └── PrometheusApp.kt   (NavHost + dock)
+│   └── Cloud9App.kt   (NavHost + dock)
 └── MainActivity.kt
 ```
 
@@ -178,7 +178,7 @@ app/src/main/java/com/prometheus/organizer/
 ## 8. Порядок работы
 
 1. ✅ Утвердить макет (этот прототип).
-2. Каркас проекта Compose: тема Prometheus, навигация, стеклянный бар с линзой, пустые экраны.
+2. Каркас проекта Compose: тема Cloud 9, навигация, стеклянный бар с линзой, пустые экраны.
 3. Room + репозитории + демо-данные; экраны Входящие / Сегодня / Проекты / Проект.
 4. Листы: быстрое добавление, карточка задачи, настройки (язык, тема, иконка).
 5. Календарь, поиск, Журнал, фильтры.

@@ -1,4 +1,4 @@
-# Builds Prometheus for phones.
+# Builds Cloud 9 for phones.
 #   • push a tag like v0.2.0  → signed Android APK in GitHub Releases + web app (iOS) update
 #   • push to main touching app/ → web app (iOS) update only
 #   • manual run              → both, as a test build (APK attached to the run, no release)
@@ -60,11 +60,11 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           rm -f "$ANDROID_KEYSTORE_PATH"
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/app-release.apk "../dist/Prometheus-${{ steps.ver.outputs.name }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../dist/Cloud9-${{ steps.ver.outputs.name }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Prometheus-${{ steps.ver.outputs.name }}-apk
+          name: Cloud9-${{ steps.ver.outputs.name }}-apk
           path: dist/*.apk
 
       - name: Publish GitHub Release
@@ -75,16 +75,16 @@ jobs:
           cat > notes.md <<'EOF'
           ## 📱 Как установить
 
-          **Android** — скачайте `Prometheus-*.apk` ниже, откройте файл на телефоне и разрешите установку из этого источника («Установка неизвестных приложений»). Обновления ставятся поверх, данные сохраняются.
+          **Android** — скачайте `Cloud9-*.apk` ниже, откройте файл на телефоне и разрешите установку из этого источника («Установка неизвестных приложений»). Обновления ставятся поверх, данные сохраняются.
 
-          **iPhone / iPad** — откройте в Safari https://bohdan-filipenko31.github.io/prometheus-app/ → кнопка «Поделиться» → **«На экран Домой»**. Приложение работает офлайн и обновляется само.
+          **iPhone / iPad** — откройте в Safari https://bohdan-filipenko31.github.io/cloud9-app/ → кнопка «Поделиться» → **«На экран Домой»**. Приложение работает офлайн и обновляется само.
 
           ---
 
-          **Android** — download `Prometheus-*.apk` below, open it on your phone and allow installs from this source.
+          **Android** — download `Cloud9-*.apk` below, open it on your phone and allow installs from this source.
           **iPhone / iPad** — open the link above in Safari → Share → **Add to Home Screen**.
           EOF
-          gh release create "$GITHUB_REF_NAME" dist/*.apk --title "Prometheus ${{ steps.ver.outputs.name }}" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.apk --title "Cloud 9 ${{ steps.ver.outputs.name }}" --notes-file notes.md
 
   web:
     runs-on: ubuntu-latest

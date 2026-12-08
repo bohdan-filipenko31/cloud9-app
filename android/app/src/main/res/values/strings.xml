@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Prometheus</string>
-    <string name="title_activity_main">Prometheus</string>
-    <string name="package_name">com.prometheus.organizer</string>
-    <string name="custom_url_scheme">com.prometheus.organizer</string>
+    <string name="app_name">Cloud 9</string>
+    <string name="title_activity_main">Cloud 9</string>
+    <string name="package_name">com.cloud9.organizer</string>
+    <string name="custom_url_scheme">com.cloud9.organizer</string>
 </resources>

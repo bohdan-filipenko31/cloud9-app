@@ -20,6 +20,6 @@ captures/
 node_modules/
 dist/
 
-# Signing keys (backup lives in ~/.prometheus-signing)
+# Signing keys (backup lives in ~/.cloud9-signing)
 *.p12
 *.jks

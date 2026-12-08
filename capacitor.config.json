@@ -1,6 +1,6 @@
 {
-  "appId": "com.prometheus.organizer",
-  "appName": "Prometheus",
+  "appId": "com.cloud9.organizer",
+  "appName": "Cloud 9",
   "webDir": "app",
   "android": {
     "backgroundColor": "#FBF8F3"
