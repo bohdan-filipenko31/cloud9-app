@@ -1,6 +1,6 @@
 // Cloud 9 service worker: keeps the app working offline.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'cloud9-0.2.1-c9icon';
+const VERSION = 'cloud9-0.2.2';
 const CORE = [
   './',
   './index.html',
