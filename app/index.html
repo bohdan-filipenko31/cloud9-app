@@ -261,9 +261,6 @@ input,textarea,select{font:inherit;color:inherit}
 .view.fade{animation-name:fadeIn}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-.brand{display:flex;align-items:center;gap:12px;margin:4px 4px 18px}
-.brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
-.brand h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:0}
 
 .hub-head{margin-bottom:18px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
@@ -277,6 +274,30 @@ input,textarea,select{font:inherit;color:inherit}
 .tile .cnt{color:var(--text-3);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
 .tile .redb{margin:0}
 .hub-sh{font-size:15px;font-weight:700;margin:0 6px 8px}
+.hub-sh.with-btn{display:flex;align-items:center;justify-content:space-between}
+.hub-sh .addn{width:30px;height:30px;margin:-6px -4px -6px 0;border-radius:10px;display:grid;place-items:center;color:var(--accent)}
+.hub-sh .addn:active{background:var(--accent-soft)}
+.hub-sh .addn svg{width:20px;height:20px}
+/* notes on the Home tab: bold title with a spark, then "date ✱ snippet" */
+.nrow{display:block;width:100%;padding:12px 16px 16px;text-align:left;position:relative}
+.nrow + .nrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.nrow:active{background:var(--pill)}
+.nrow .nt{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.nrow .nt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ast{width:15px;height:15px;flex:none;color:var(--text)}
+.nrow .ns{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14.5px;color:var(--text-2);white-space:nowrap;overflow:hidden}
+.nrow .ns .ast{width:11px;height:11px;color:var(--text-3)}
+.nrow .ns span:last-child{overflow:hidden;text-overflow:ellipsis}
+.nrow.new .nt, .nrow.new .ns{color:var(--text-3)}
+/* note editor: the whole screen is the page */
+.note-date{font-size:13px;font-weight:500;color:var(--text-3);text-align:center;margin:2px 0 10px}
+.note-title{display:block;width:100%;border:0;outline:0;background:transparent;padding:0 2px;margin:0 0 6px;
+  font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--text);caret-color:var(--accent)}
+.note-title::placeholder{color:var(--text-3)}
+.note-ed{width:100%;min-height:calc(100dvh - 260px);border:0;outline:0;background:transparent;resize:none;
+  font-size:17px;line-height:1.5;color:var(--text);padding:0 2px;caret-color:var(--accent)}
+.note-ed::placeholder{color:var(--text-3)}
+.phone.note-mode .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .card{background:var(--surface);border-radius:var(--r-card);padding:4px 0;margin-bottom:14px;
   box-shadow:0 1px 0 var(--line), 0 0 0 .5px var(--line)}
 .row{
@@ -640,7 +661,7 @@ button.srow:active{background:var(--pill)}
 const APP_VERSION='0.2.1';
 const I18N = {
   ru:{
-    home:'Домой', recent:'Недавние', inbox:'Входящие', today:'Сегодня', upcoming:'Планы', anytime:'В любое время', someday:'Когда-нибудь', logbook:'Журнал',
+    home:'Домой', inbox:'Входящие', today:'Сегодня', upcoming:'Планы', anytime:'В любое время', someday:'Когда-нибудь', logbook:'Журнал',
     projects:'Проекты', forecast:'Календарь', evening:'Вечер', all:'Все',
     newTask:'Новая задача', newProject:'Новый проект', newHeading:'Новый заголовок', taskTitle:'Что нужно сделать?',
     notes:'Заметки', when:'Когда', tags:'Теги', project:'Проект', deadline:'Дедлайн', checklist:'Чек-лист',
@@ -657,9 +678,10 @@ const I18N = {
     loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все задачи и проекты? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', overdueN:'просрочено', deleted:'Удалено',
     edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
     projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
+    newNote:'Новая заметка', notePh:'Заметка', titlePh:'Заголовок', yesterday:'Вчера',
   },
   en:{
-    home:'Home', recent:'Recent', inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
+    home:'Home', inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
     projects:'Projects', forecast:'Calendar', evening:'This Evening', all:'All',
     newTask:'New To-Do', newProject:'New Project', newHeading:'New Heading', taskTitle:'What needs to be done?',
     notes:'Notes', when:'When', tags:'Tags', project:'Project', deadline:'Deadline', checklist:'Checklist',
@@ -676,9 +698,10 @@ const I18N = {
     loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all to-dos and projects? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', overdueN:'overdue', deleted:'Deleted',
     edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
     projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
+    newNote:'New note', notePh:'Note', titlePh:'Title', yesterday:'Yesterday',
   },
   uk:{
-    home:'Додому', recent:'Нещодавні', inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
+    home:'Додому', inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
     projects:'Проєкти', forecast:'Календар', evening:'Вечір', all:'Усі',
     newTask:'Нове завдання', newProject:'Новий проєкт', newHeading:'Новий заголовок', taskTitle:'Що потрібно зробити?',
     notes:'Нотатки', when:'Коли', tags:'Теги', project:'Проєкт', deadline:'Дедлайн', checklist:'Чек-лист',
@@ -695,6 +718,7 @@ const I18N = {
     loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі завдання й проєкти? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
     edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
     projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
+    newNote:'Нова нотатка', notePh:'Нотатка', titlePh:'Заголовок', yesterday:'Учора',
   }
 };
 /* settings screen strings */
@@ -728,6 +752,7 @@ const sv = (inner, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="cu
 const IC = {
   // colored "section" icons (Things-like, filled)
   inboxC:`<svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="4.5" fill="var(--c-inbox)"/><path d="M6 13.2h3.2l1 2h3.6l1-2H18" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 8.5h11" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/></svg>`,
+  projectsC:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="var(--accent)" stroke="none"/><circle cx="17.3" cy="6.7" r="2.8" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.6"/></svg>`,
   homeC:`<svg viewBox="0 0 24 24"><path d="M4.5 11.5c0-.8.4-1.5 1-2l5-4a2.4 2.4 0 0 1 3 0l5 4c.6.5 1 1.2 1 2V18a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2.2" fill="var(--accent)"/></svg>`,
   todayC:`<svg viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.86 6.35.74-4.7 4.37 1.24 6.33L12 16.73 6.36 19.9l1.24-6.33L2.9 9.2l6.35-.74z" fill="var(--c-today)" stroke="var(--c-today)" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
   upcomingC:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4" fill="none" stroke="var(--c-upcoming)" stroke-width="1.8"/><path d="M3.9 9.5h16.2V8a4 4 0 0 0-4-4H7.9a4 4 0 0 0-4 4z" fill="var(--c-upcoming)"/><g fill="var(--c-upcoming)"><circle cx="8" cy="13.4" r="1.15"/><circle cx="12" cy="13.4" r="1.15"/><circle cx="16" cy="13.4" r="1.15"/><circle cx="8" cy="17.1" r="1.15"/><circle cx="12" cy="17.1" r="1.15"/></g></svg>`,
@@ -767,6 +792,7 @@ const IC = {
   database: sv('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>', 'stroke-width="2"'),
   user: sv('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/>', 'stroke-width="2"'),
   chevR: sv('<path d="m9 5.5 6.5 6.5L9 18.5"/>', 'stroke-width="2.2"'),
+  ast: `<svg class="ast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5"/></svg>`,
   sparkle: sv('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
 };
 
@@ -813,7 +839,7 @@ function emptyState(prev){
     areas:[{id:'a1', name:L('Личное','Personal','Особисте')},{id:'a2', name:L('Работа','Work','Робота')}],
     projects:[], headings:[],
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
-    tasks:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}], recent:[],
+    tasks:[], notes:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
   };
 }
 function seed(prev, demo=true){
@@ -908,14 +934,16 @@ function seed(prev, demo=true){
   return {
     v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
     areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
-    tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}], recent:prev?.recent||[],
+    notes:prev?.notes||[],
+    tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
   };
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
   if(s.iconV!==2){ s.icon='auto'; s.theme='system'; s.iconV=2; } // older saves: switch to "follow the phone"
   if(!s.profile) s.profile={name:'', color:0};
   if(!s.hstack) s.hstack=[{v:'hub'}];
-  if(!s.recent) s.recent=[];
+  delete s.recent; // the Recent list was removed from Home
+  if(!s.notes) s.notes=[];
   if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
   if(!I18N[s.lang]) s.lang='en';
   return s; }catch(e){ return null; } }
@@ -976,7 +1004,7 @@ const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(ms
 /* =========================================================
    Views
    ========================================================= */
-/* Home tab: the user's avatar, the main lists as tiles, recently opened projects */
+/* Home tab: the user's avatar, the main lists as tiles, notes */
 function viewHub(){
   const todayN = S.tasks.filter(isTodayT).length, overdueN = S.tasks.filter(isOverdue).length;
   const tile = (key, icon, n, a, extra='', red=0) =>
@@ -990,20 +1018,69 @@ function viewHub(){
     ${tile('upcoming', IC.upcomingC, S.tasks.filter(isUpcoming).length, 'go-tab', 'data-tab="forecast"')}
     ${tile('anytime', IC.anytimeC, S.tasks.filter(isAnytime).length, 'go-list', 'data-list="anytime"')}
   </div>`;
-  const recent = [...S.recent.map(P).filter(Boolean), ...S.projects].filter((p,i,a)=>a.indexOf(p)===i).slice(0,3);
-  if(recent.length) h += `<div class="hub-sh">${t('recent')}</div><div class="card">${recent.map(p=>{
-    const oN = projTasks(p.id).filter(isOverdue).length, n = openCount(p.id);
-    return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</button>`;
-  }).join('')}</div>`;
+  h += notesBlock();
   return h;
 }
+
+/* notes: first line is the title, the rest the body */
+const noteText  = n => String(tr(n.text));
+const noteTitle = n => noteText(n).split('\n').find(l=>l.trim())?.trim() || t('newNote');
+const noteSnip  = n => { const ls=noteText(n).split('\n').filter(l=>l.trim()); return ls.slice(1).join(' ').trim(); };
+function noteWhen(ms){
+  const d=new Date(ms), day=iso(d), diff=diffDays(day);
+  if(diff===0) return new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(d);
+  if(diff===-1) return t('yesterday');
+  if(diff>-7) return capFirst(new Intl.DateTimeFormat(locale(),{weekday:'long'}).format(d));
+  return day;
+}
+function notesBlock(){
+  const list=[...S.notes].filter(n=>noteText(n).trim()).sort((a,b)=>b.updated-a.updated);
+  const row = n => `<button class="nrow" data-a="open-note" data-id="${n.id}">
+    <span class="nt">${IC.ast}<span>${esc(noteTitle(n))}</span></span>
+    <span class="ns"><span>${esc(noteWhen(n.updated))}</span>${IC.ast}<span>${esc(noteSnip(n) || t('home'))}</span></span></button>`;
+  return `<div class="hub-sh with-btn">${t('notes')}<button class="addn" data-a="new-note" aria-label="${esc(t('newNote'))}">${IC.plus}</button></div>
+  <div class="card">${list.map(row).join('')}
+    <button class="nrow new" data-a="new-note" aria-label="${esc(t('newNote'))}"><span class="nt"><span>${t('titlePh')}</span></span><span class="ns"><span>${t('notePh')}</span></span></button></div>`;
+}
+/* stored as one text: the first line is the title, the rest the note */
+const noteSplit = n => { const s=noteText(n), i=s.indexOf('\n'); return i<0 ? [s,''] : [s.slice(0,i), s.slice(i+1)]; };
+function viewNote(id){
+  const n=S.notes.find(v=>v.id===id); if(!n) return viewHub();
+  const d=new Date(n.updated);
+  return `<div class="note-date">${esc(fmtLong(iso(d)))}, ${new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(d)}</div>
+    <input class="note-title" data-note="${n.id}" placeholder="${esc(t('titlePh'))}" value="${esc(noteSplit(n)[0])}" enterkeyhint="next">
+    <textarea class="note-ed" data-note="${n.id}" placeholder="${esc(t('notePh'))}">${esc(noteSplit(n)[1])}</textarea>`;
+}
+/* open a note and put the caret at the end, so typing starts right away (focus inside the tap keeps the keyboard on phones) */
+function openNote(id){
+  const n=S.notes.find(v=>v.id===id); if(!n) return;
+  if(typeof n.text==='object') n.text=tr(n.text);
+  go({v:'note', id});
+  // a new note starts at the title, an existing one at the end of its text
+  const ti=document.querySelector('.note-title'), ta=document.querySelector('.note-ed');
+  const f = ti && !ti.value ? ti : ta;
+  if(f){ f.focus({preventScroll:true}); const e=f.value.length; f.setSelectionRange(e,e); }
+}
+function newNote(){
+  const id='n'+uid(); S.notes.push({id, text:'', updated:Date.now()}); openNote(id);
+}
+document.addEventListener('input', e=>{
+  if(!e.target.matches?.('.note-title, .note-ed')) return;
+  const n=S.notes.find(v=>v.id===e.target.dataset.note); if(!n) return;
+  const ti=document.querySelector('.note-title').value, body=document.querySelector('.note-ed').value;
+  n.text = body ? ti+'\n'+body : ti; n.updated=Date.now(); save();
+});
+/* Enter in the title moves on to the note */
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.matches?.('.note-title')){ e.preventDefault(); const ta=document.querySelector('.note-ed'); ta.focus(); ta.setSelectionRange(0,0); }
+});
 
 /* Projects tab: Someday / Logbook and the projects grouped by area */
 function viewHome(){
   const row = (key, icon, right='', a=`go-list`, extra='') =>
     `<button class="row" data-a="${a}" data-list="${key}" ${extra}><span class="ic">${icon}</span><span class="lbl">${t(key)}</span>${right}</button>`;
   const cnt = n => n?`<span class="cnt">${n}</span>`:'';
-  let h = `<div class="brand"><img src="${iconSrc()}" alt=""><h1>Cloud 9</h1></div>`;
+  let h = `<div class="list-title hub-head">${IC.projectsC}<h1>${t('projects')}</h1></div>`;
   h += `
   <div class="card">
     ${row('someday', IC.somedayC, cnt(S.tasks.filter(isSomeday).length))}
@@ -1110,6 +1187,7 @@ function topbar(){
   const searchB = `<button class="gbtn glass lg" data-a="search" aria-label="search">${IC.search}</button>`;
   const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
+  if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
   if(cur.v==='list' || cur.v==='inbox' && S.tab==='home') return `<div class="grp">${backB}</div><div class="grp">${eye}</div>`;
   if(cur.v==='hub') return `<div class="grp"></div><div class="grp">${searchB}${moreB()}</div>`;
@@ -1157,8 +1235,13 @@ function render(){
   applyTheme();
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  if(S.tab==='home'){ const top=S.hstack[S.hstack.length-1]; if(top.v==='note' && !S.notes.some(n=>n.id===top.id)) S.hstack.pop(); }
   const r=route(); let html='';
+  // a note left empty disappears once you leave it
+  S.notes=S.notes.filter(n=>noteText(n).trim() || (r.v==='note' && r.id===n.id));
+  document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
   if(r.v==='hub') html=viewHub();
+  else if(r.v==='note') html=viewNote(r.id);
   else if(r.v==='home') html=viewHome();
   else if(r.v==='project') html=viewProject(r.id);
   else if(r.v==='list') html=viewList(r.kind);
@@ -1524,8 +1607,14 @@ document.addEventListener('click', e=>{
     case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
     case 'go-tab': switchTab(el.dataset.tab); break;
     case 'go-list': go({v:'list', kind:el.dataset.list}); break;
-    case 'open-project': S.recent=[el.dataset.id, ...S.recent.filter(i=>i!==el.dataset.id)].slice(0,5); go({v:'project', id:el.dataset.id}); break;
+    case 'open-project': go({v:'project', id:el.dataset.id}); break;
     case 'go-inbox': go({v:'inbox'}); break;
+    case 'open-note': openNote(el.dataset.id); break;
+    case 'new-note': newNote(); break;
+    case 'note-delete': { const id=route().id, idx=S.notes.findIndex(v=>v.id===id), n=S.notes[idx];
+      document.activeElement?.blur?.(); back();
+      if(n && noteText(n).trim()){ S.notes.splice(S.notes.indexOf(n),1); render(); toast(t('deleted'), t('undo'), ()=>{ S.notes.splice(idx,0,n); render(); }); }
+      break; }
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
     case 'open-task': openTask(el.dataset.id); break;

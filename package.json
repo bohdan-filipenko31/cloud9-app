@@ -5,6 +5,7 @@
   "description": "Cloud 9 — organizer for Android (Capacitor) and iOS (PWA)",
   "scripts": {
     "start": "node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs --preview",
     "set-version": "node scripts/set-version.mjs",
     "icons": "node branding/generator/gen.mjs",
     "android:sync": "node node_modules/@capacitor/cli/bin/capacitor sync android",
