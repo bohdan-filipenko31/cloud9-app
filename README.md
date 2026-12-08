@@ -1,37 +1,66 @@
 # Cloud 9
 
-Органайзер задач и проектов для телефона: структура в духе Things, нижняя панель в стиле Liquid Glass, RU/EN, светлая и тёмная тема (по умолчанию — как на телефоне).
+Органайзер задач и проектов для телефона: структура в духе Things, нижняя панель в стиле Liquid Glass, три языка (RU / UK / EN), светлая и тёмная тема (по умолчанию — как на телефоне).
+
+Один код на все платформы: веб-приложение в `app/`. На Android оно упаковано в APK с помощью [Capacitor](https://capacitorjs.com), на iPhone ставится как PWA прямо из Safari.
 
 ## 📱 Установить на телефон
 
-**Android** — откройте раздел [Releases](https://github.com/bohdan-filipenko31/cloud9-app/releases/latest), скачайте `Cloud9-x.y.z.apk`, откройте файл и разрешите установку из этого источника. Новая версия ставится поверх старой, данные сохраняются.
+**Android** — откройте [Releases](https://github.com/bohdan-filipenko31/cloud9-app/releases/latest), скачайте `Cloud9-x.y.z.apk`, откройте файл и разрешите установку из этого источника. Новая версия ставится поверх старой, данные сохраняются.
 
 **iPhone / iPad** — откройте в Safari **https://bohdan-filipenko31.github.io/cloud9-app/** → «Поделиться» → **«На экран Домой»**. Работает офлайн, обновляется само.
 
-## Что здесь
+## 🛠 Быстрый старт для разработчика
 
-- `app/` — само приложение (HTML/CSS/JS, PWA: манифест, service worker, иконки).
-- `android/` — Android-обёртка на Capacitor (иконки, тема, подпись из переменных окружения).
-- `prototype/` — превью приложения в рамке телефона для компьютера.
-- `.github/workflows/release.yml` — сборка APK и публикация веб-версии.
-- `docs/SPEC.md` — спецификация: функции, модель данных, дизайн.
-- `app icons/` — иконка Cloud 9 (монограмма C9) для аватарок и магазинов: светлая и тёмная, SVG и PNG 1024 px.
-
-## Запуск на компьютере
+Нужны [Git](https://git-scm.com) и [Node.js](https://nodejs.org) 24+.
 
 ```bash
-node prototype/serve.mjs
+git clone https://github.com/bohdan-filipenko31/cloud9-app.git
+cd cloud9-app
+npm install
+npm start
 ```
 
-http://localhost:5173 — в рамке телефона, http://localhost:5173/app/ — на весь экран.
+Откройте http://localhost:5173 в окне шириной с телефон (или в режиме устройства в DevTools). Правите `app/index.html` → обновляете страницу → видите результат. Сборки нет.
 
-## Выпуск новой версии
+## 📁 Что где лежит
 
-1. Поднять номер версии в `app/index.html` (`APP_VERSION`), `app/sw.js` (`VERSION`) и `package.json`.
-2. Закоммитить и поставить тег:
+```
+app/                  ← само приложение. Почти вся работа — здесь
+├── index.html          весь интерфейс: стили, тексты на трёх языках, логика (один файл, разбит на разделы)
+├── manifest.webmanifest  описание PWA для iPhone и браузера
+├── sw.js               service worker: офлайн-режим и обновления
+└── icons/              иконки приложения (генерируются, руками не править)
+
+android/              ← Android-обёртка Capacitor: иконки, заставка, тема, подпись APK
+branding/             ← логотип Cloud 9: исходник, генератор иконок, файлы для аватарок
+docs/                 ← документация
+├── DEVELOPMENT.md      как устроен код и как вносить изменения
+├── RELEASING.md        как выпустить новую версию, секреты и ключ подписи
+└── native-plan.md      план нативной версии на Kotlin (на будущее, не текущий код)
+scripts/              ← вспомогательные скрипты (локальный сервер, смена версии)
+.github/workflows/    ← GitHub Actions: сборка APK и публикация веб-версии
+```
+
+## ⚡ Команды
+
+| Команда | Что делает |
+|---|---|
+| `npm start` | Локальный сервер на http://localhost:5173 |
+| `npm run set-version -- 0.3.0` | Прописывает номер версии во все нужные файлы |
+| `npm run icons` | Пересобирает все иконки из `branding/generator/mark.mjs` (нужны macOS и Chrome) |
+| `npm run android:sync` | Копирует `app/` в Android-проект (перед сборкой в Android Studio) |
+| `npm run android:open` | Открывает Android-проект в Android Studio |
+
+## 🚀 Выпуск версии — коротко
 
 ```bash
-git tag v0.2.0 && git push && git push --tags
+npm run set-version -- 0.3.0
+git commit -am "Release 0.3.0"
+git tag v0.3.0
+git push && git push --tags
 ```
 
-GitHub Actions соберёт подписанный APK, создаст релиз и обновит веб-версию для iPhone.
+GitHub Actions соберёт подписанный APK, опубликует релиз и обновит веб-версию для iPhone. Подробности — в [docs/RELEASING.md](docs/RELEASING.md).
+
+Каждый пуш в `main` с изменениями в `app/` сразу обновляет веб-версию (iPhone), без нового APK.

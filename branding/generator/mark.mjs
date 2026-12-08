@@ -1,4 +1,6 @@
-// Cloud 9 — C9 monogram (Bauhaus). All geometry in a 1024×1024 icon space.
+// Cloud 9 logo — the C9 monogram (Bauhaus). Single source of truth for every icon:
+// change colours or geometry here, then run `npm run icons`.
+// All geometry is in a 1024×1024 icon space.
 export const PAL = {
   light:  {bg:'#F1EADB', c:'#1F4FA8', r:'#D93A2B', s:'#151515'},
   dark:   {bg:'#151515', c:'#3A6FD8', r:'#E5483A', s:'#F1EADB'},

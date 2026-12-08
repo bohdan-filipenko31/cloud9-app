@@ -1,8 +1,11 @@
-// Regenerates every Cloud 9 icon from mark.mjs (needs Google Chrome + macOS sips):
-//   node "design/c9-icon/gen.mjs" "$PWD" /tmp/c9-render
+// Regenerates every Cloud 9 icon from mark.mjs:  npm run icons
+// Needs macOS (sips) and Google Chrome (renders the SVGs to PNG).
+// Writes: app/icons (iPhone / web), android/.../res/mipmap-* (Android), branding/icons (exports).
 import {PAL, icon, legacySq, legacyRnd, fg, mono} from './mark.mjs';
-import fs from 'fs'; import path from 'path'; import {execFileSync} from 'child_process';
-const ROOT = process.argv[2], TMP = process.argv[3];
+import fs from 'fs'; import os from 'os'; import path from 'path'; import {execFileSync} from 'child_process';
+import {fileURLToPath} from 'url';
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'cloud9-icons-'));
 const CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = (p, s) => { fs.mkdirSync(path.dirname(p), {recursive:true}); fs.writeFileSync(p, s); };
 let n = 0;
@@ -17,7 +20,7 @@ function png(svgText, master, targets){
     else execFileSync('sips', ['-z', String(size), String(size), out, '--out', dst], {stdio:'ignore'});
   }
 }
-const A = p => path.join(ROOT, 'app/icons', p), R = (d, f) => path.join(ROOT, 'android/app/src/main/res', d, f), X = p => path.join(ROOT, 'app icons', p);
+const A = p => path.join(ROOT, 'app/icons', p), R = (d, f) => path.join(ROOT, 'android/app/src/main/res', d, f), X = p => path.join(ROOT, 'branding/icons', p);
 
 // --- web / iPhone ---
 for (const k of Object.keys(PAL)) W(A(`cloud9-${k}.svg`), icon(PAL[k]));
@@ -38,4 +41,5 @@ W(X('cloud9-icon-light.svg'), icon(PAL.light));
 W(X('cloud9-icon-dark.svg'), icon(PAL.dark));
 png(icon(PAL.light), 1024, [[X('cloud9-icon-light-1024.png'),1024]]);
 png(icon(PAL.dark), 1024, [[X('cloud9-icon-dark-1024.png'),1024]]);
-console.log('done', n, 'renders');
+fs.rmSync(TMP, {recursive:true, force:true});
+console.log(`done: ${n} renders`);

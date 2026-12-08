@@ -1,25 +1,11 @@
-# Cloud 9 — спецификация приложения
+# Cloud 9 — план нативной версии (на будущее)
 
-> Органайзер задач и проектов для телефона. Вдохновение: структура Things, нижний бар в стиле Liquid Glass.
-> Превью в рамке телефона: [`prototype/index.html`](../prototype/index.html) (запуск: `node prototype/serve.mjs` → http://localhost:5173).
-
----
-
-## 0. Как устроено сейчас (v0.1)
-
-Решено делать **один код для Android и iPhone**: веб-приложение + обёртка.
-
-| Часть | Решение |
-|---|---|
-| Приложение | `app/index.html` — HTML/CSS/vanilla JS без сборки; данные в `localStorage` (`cloud9.v1`) |
-| iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется через GitHub Pages этого же репозитория (`cloud9-app`); ставится через Safari «На экран Домой» |
-| Android | Capacitor 9 (`android/`, `appId com.cloud9.organizer`, minSdk 26). Подписанный APK собирает GitHub Actions и кладёт в Releases |
-| Тема и иконка | `prefers-color-scheme`; на Android — `mipmap-night-*` / `values-night` (иконка и сплэш меняются с темой телефона) |
-| Подпись | Ключ `~/.cloud9-signing/cloud9-release.p12` (резервная копия, **не в git**), в CI — секреты `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` |
-
-**Выпуск версии:** поднять `APP_VERSION` в `app/index.html`, `VERSION` в `app/sw.js` и `version` в `package.json`, затем `git tag vX.Y.Z && git push --tags`. Workflow `.github/workflows/release.yml` соберёт APK, создаст релиз и обновит веб-версию. Пуш в `main` с изменениями в `app/` обновляет только веб-версию.
-
-Разделы ниже описывают исходный план нативного приложения на Compose — он остаётся вариантом на будущее (если понадобятся виджеты, уведомления и т. п.).
+> **Это не описание текущего приложения.** Сейчас Cloud 9 — веб-приложение в `app/`, которое на Android
+> оборачивается Capacitor, а на iPhone ставится как PWA (см. [README](../README.md) и [DEVELOPMENT.md](DEVELOPMENT.md)).
+>
+> Здесь сохранён исходный план нативного Android-приложения на Kotlin + Jetpack Compose. Он пригодится,
+> если понадобится то, чего нет у веб-версии: виджеты, уведомления, глубокая интеграция с системой.
+> Функции, модель данных и дизайн-токены ниже совпадают с тем, что уже сделано в веб-версии, — их можно брать как спецификацию.
 
 ---
 
@@ -34,7 +20,7 @@
 | Нижний бар | Две стеклянные формы: капсула с 4 табами (Входящие · Сегодня · Проекты · Календарь) + круглая «+» с искрой. «Линза» перетекает между табами с желейным эффектом. При скролле вниз капсула сжимается до активного таба | См. раздел 4 |
 | «+» | Тап → лист быстрого добавления; долгое нажатие → меню (Задача / Проект / Заголовок) | `combinedClickable` |
 | Листы (bottom sheets) | Быстрое добавление, карточка задачи, настройки, поиск — стеклянные, закрываются свайпом вниз | `ModalBottomSheet` с кастомным фоном |
-| Настройки | Язык RU/EN, тема Светлая/Тёмная/Авто, выбор иконки (light/dark/dusk/graphite/sand) | DataStore + per-app language + `activity-alias` для иконок |
+| Настройки | Язык RU/EN/UK, тема Светлая/Тёмная/Авто, выбор иконки (Авто/light/dark/blue/red/yellow) | DataStore + per-app language + `activity-alias` для иконок |
 
 ## 2. Функции
 
@@ -89,7 +75,7 @@
 @Entity(primaryKeys = ["taskId", "tagId"]) data class TaskTag(val taskId: String, val tagId: String)
 ```
 
-Правила списков (как в макете, `prototype/index.html` → блок *Queries*):
+Правила списков (как в веб-версии, `app/index.html` → блок *Queries*):
 - **Входящие:** `projectId == null && whenType == null && !done`
 - **Сегодня:** `whenType in (TODAY, EVENING) || whenDate <= today || deadline <= today`
 - **Планы / Календарь:** `whenType == DATE && whenDate > today`
@@ -123,7 +109,7 @@
 | DI | Hilt |
 | Стекло | Haze (`dev.chrisbanes.haze`) |
 | Язык RU/EN | `values/strings.xml` + `values-ru/strings.xml`, `AppCompatDelegate.setApplicationLocales(...)`, `locales_config.xml` (переключатель в системных настройках Android 13+) |
-| Иконка | Адаптивная из `app icons/orbit-icons.zip` (`*-adaptive-background/foreground.svg` → Vector Drawable) + `monochrome` для тематических иконок Android 13+; ручной выбор варианта — `activity-alias`. По умолчанию следует за темой телефона (см. ниже) |
+| Иконка | Монограмма C9 из `branding/` (адаптивная: фон + передний слой, плюс `monochrome` для тематических иконок Android 13+); ручной выбор варианта — `activity-alias`. По умолчанию следует за темой телефона (см. ниже) |
 | Параметры | `applicationId = com.cloud9.organizer`, `minSdk 26`, `targetSdk 36` |
 
 ### Тема и иконка «как на телефоне»
@@ -132,12 +118,12 @@
 
 - **Тема приложения.** `isSystemInDarkTheme()` в `Cloud9Theme`; настройка в DataStore `theme = SYSTEM | LIGHT | DARK`, по умолчанию `SYSTEM`. При смене темы в шторке Android приложение перерисуется само.
 - **Иконка на рабочем столе.** Два набора ресурсов с квалификатором ночного режима:
-  - `mipmap-anydpi-v26/ic_launcher.xml` → `orbit-light` (кремовый фон, тёмное кольцо);
-  - `mipmap-night-anydpi-v26/ic_launcher.xml` → `orbit-dark` (тёмно-синий фон, кремовое кольцо);
+  - обычные `mipmap-*` → светлая C9 (бумажный фон);
+  - `mipmap-night-*` + `values-night` → тёмная C9 (чёрный фон);
   - плюс слой `<monochrome>`: на Android 13+ при включённых «Тематических значках» система сама красит иконку под тему и обои.
 
   Лаунчер выбирает ресурс по текущему режиму, поэтому иконка меняется вместе с темой телефона без кода. Оговорка: некоторые лаунчеры кешируют иконки и обновляют их с задержкой (иногда только после перезапуска лаунчера), а на Android 7 и ниже адаптивных иконок нет вовсе.
-- **Ручной выбор иконки** (Light / Dark / Dusk / Graphite / Sand) — через `activity-alias` и `PackageManager.setComponentEnabledSetting`. Он отключает «Авто»; переключать alias автоматически при каждой смене темы не стоит: на части устройств это закрывает приложение и убирает ярлык с рабочего стола.
+- **Ручной выбор иконки** (Light / Dark / Blue / Red / Yellow) — через `activity-alias` и `PackageManager.setComponentEnabledSetting`. Он отключает «Авто»; переключать alias автоматически при каждой смене темы не стоит: на части устройств это закрывает приложение и убирает ярлык с рабочего стола.
 
 **Архитектура:** MVVM, пакеты `data` (Room, репозитории) / `domain` (правила списков, use-cases) / `ui` (экраны: `@Composable` + `ViewModel` с `StateFlow`).
 
@@ -177,7 +163,7 @@ app/src/main/java/com/cloud9/organizer/
 
 ## 8. Порядок работы
 
-1. ✅ Утвердить макет (этот прототип).
+1. ✅ Утвердить макет (сделано: веб-версия в `app/`).
 2. Каркас проекта Compose: тема Cloud 9, навигация, стеклянный бар с линзой, пустые экраны.
 3. Room + репозитории + демо-данные; экраны Входящие / Сегодня / Проекты / Проект.
 4. Листы: быстрое добавление, карточка задачи, настройки (язык, тема, иконка).

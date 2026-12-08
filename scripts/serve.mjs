@@ -1,12 +1,13 @@
-// Tiny static server: node prototype/serve.mjs
-//   http://localhost:5173/            → phone-frame preview (prototype/)
-//   http://localhost:5173/app/        → the app itself, full screen
+// Local dev server for the app: npm start  (or: node scripts/serve.mjs)
+//   http://localhost:5173/  → app/index.html, exactly what phones get
+// No caching, so a page reload always shows your latest edits.
+// Open it at a phone-sized window (or DevTools device mode) — the UI is made for phones.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = fileURLToPath(new URL('../app/', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -15,8 +16,7 @@ const types = {
 const port = Number(process.env.PORT || 5173);
 
 http.createServer(async (req, res) => {
-  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  if (path === '/' || path === sep) { res.writeHead(302, { Location: '/prototype/' }).end(); return; }
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   const file = join(root, path.endsWith('/') || path.endsWith(sep) ? path + 'index.html' : path);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   try {

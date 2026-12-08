@@ -5,7 +5,7 @@
 .claude/
 CLAUDE.local.md
 
-# Android (future app)
+# Android build output
 *.iml
 .gradle/
 local.properties
@@ -20,6 +20,6 @@ captures/
 node_modules/
 dist/
 
-# Signing keys (backup lives in ~/.cloud9-signing)
+# Signing keys — never commit them (the owner keeps the backup)
 *.p12
 *.jks

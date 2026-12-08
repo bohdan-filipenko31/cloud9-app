@@ -85,7 +85,6 @@ html,body{margin:0;height:100%}
   --sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
-:root.framed{--sat:38px;--sab:18px}  /* inside the prototype phone frame */
 body{
   font-family:var(--font);color:var(--text);background:var(--bg);
   -webkit-font-smoothing:antialiased;overflow:hidden;
@@ -644,8 +643,6 @@ const I18N = {
     projectName:'Название проекта', area:'Область', headingName:'Название заголовка', noTasksDay:'Нет задач',
     version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Добавьте первую задачу — или загрузите пример, чтобы осмотреться.',
     loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все задачи и проекты? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', overdueN:'просрочено', deleted:'Удалено',
-    capText:'Кликабельный прототип органайзера под Android: стиль Things, нижний бар в стиле Liquid Glass.',
-    capHint:'Попробуйте: прокрутку (бар сожмётся), долгое нажатие на «+», «…» → язык и тема.',
     edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
     projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
   },
@@ -665,8 +662,6 @@ const I18N = {
     projectName:'Project name', area:'Area', headingName:'Heading name', noTasksDay:'No to-dos',
     version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Add your first to-do — or load a sample to look around.',
     loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all to-dos and projects? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', overdueN:'overdue', deleted:'Deleted',
-    capText:'A clickable prototype of an Android organizer: Things-like layout with a Liquid Glass bottom bar.',
-    capHint:'Try: scrolling (the bar shrinks), long-press on “+”, “…” → language & theme.',
     edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
     projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
   },
@@ -686,8 +681,6 @@ const I18N = {
     projectName:'Назва проєкту', area:'Область', headingName:'Назва заголовка', noTasksDay:'Немає завдань',
     version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання — або завантажте приклад, щоб роздивитися.',
     loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі завдання й проєкти? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
-    capText:'Клікабельний прототип органайзера під Android: стиль Things, нижня панель у стилі Liquid Glass.',
-    capHint:'Спробуйте: прокрутку (панель стиснеться), довге натискання на «+», «…» → мова й тема.',
     edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
     projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
   }
@@ -1574,7 +1567,6 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeMenu(); if(document.
   if(isChromium && new URLSearchParams(location.search).get('refract')!=='0') document.documentElement.classList.add('refract');
 })();
 
-if(new URLSearchParams(location.search).has('frame')) document.documentElement.classList.add('framed');
 
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
