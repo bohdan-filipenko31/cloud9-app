@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Launch-screen icon (Android 12+): the planet flies one lap around its orbit,
-  drawing the ring behind it like a pen, then lands with a small spring.
-  Geometry matches mipmap/ic_launcher_foreground (432×432 viewport).
+  Launch-screen icon (Android 12+): the C9 monogram assembles itself —
+  the blue C is drawn, the red bowl of the 9 pops in with a spring,
+  then its stem drops into place.
+  Geometry matches mipmap/ic_launcher_foreground: a 1536×1536 viewport
+  (108dp), the mark sits in its middle 1024×1024 (the visible 72dp).
   The web app (iOS / browser) plays the same animation — keep them in sync.
 -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12,43 +14,49 @@
         <vector
             android:width="108dp"
             android:height="108dp"
-            android:viewportWidth="432"
-            android:viewportHeight="432">
+            android:viewportWidth="1536"
+            android:viewportHeight="1536">
             <group
                 android:name="icon"
-                android:pivotX="216"
-                android:pivotY="216"
+                android:pivotX="768"
+                android:pivotY="768"
                 android:scaleX="0.82"
                 android:scaleY="0.82">
-                <!-- ring starts at the planet (top-right, −45°) and runs clockwise -->
+                <!-- C: three quarters of a ring, drawn from its top end anticlockwise -->
                 <path
-                    android:name="ring"
-                    android:pathData="M287.41,144.59 A100.99,100.99 0 1,1 144.59,287.41 A100.99,100.99 0 1,1 287.41,144.59"
-                    android:strokeColor="@color/splash_ring"
-                    android:strokeWidth="12.92"
-                    android:strokeLineCap="round"
+                    android:name="c"
+                    android:pathData="M871.17,627.09 A213,213 0 1,0 871.17,900.91"
+                    android:strokeColor="@color/splash_c"
+                    android:strokeWidth="98"
+                    android:strokeLineCap="butt"
                     android:trimPathEnd="0" />
+                <!-- bowl of the 9 -->
                 <group
-                    android:name="orbit"
-                    android:pivotX="216"
-                    android:pivotY="216"
-                    android:rotation="-360">
-                    <group
-                        android:name="planet"
-                        android:pivotX="287.41"
-                        android:pivotY="144.59"
-                        android:scaleX="0.3"
-                        android:scaleY="0.3">
-                        <path
-                            android:fillColor="@color/splash_planet"
-                            android:pathData="M260.4,144.59 a27.01,27.01 0 1,0 54.02,0 a27.01,27.01 0 1,0 -54.02,0" />
-                    </group>
+                    android:name="bowl"
+                    android:pivotX="948"
+                    android:pivotY="704"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:pathData="M862,704 a86,86 0 1,0 172,0 a86,86 0 1,0 -172,0"
+                        android:strokeColor="@color/splash_bowl"
+                        android:strokeWidth="80" />
+                </group>
+                <!-- stem of the 9 -->
+                <group
+                    android:name="stem"
+                    android:translateY="-120">
+                    <path
+                        android:name="stemPath"
+                        android:pathData="M1014,704 h60 v330 h-60 z"
+                        android:fillColor="@color/splash_stem"
+                        android:fillAlpha="0" />
                 </group>
             </group>
         </vector>
     </aapt:attr>
 
-    <!-- whole icon gently grows in -->
+    <!-- whole mark gently grows in -->
     <target android:name="icon">
         <aapt:attr name="android:animation">
             <set>
@@ -60,45 +68,47 @@
         </aapt:attr>
     </target>
 
-    <!-- ring is drawn… -->
-    <target android:name="ring">
+    <!-- the C is drawn -->
+    <target android:name="c">
         <aapt:attr name="android:animation">
             <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
                 android:duration="420" android:interpolator="@android:interpolator/fast_out_slow_in" />
         </aapt:attr>
     </target>
 
-    <!-- …by the planet, which runs ahead of it on the same curve -->
-    <target android:name="orbit">
-        <aapt:attr name="android:animation">
-            <objectAnimator android:propertyName="rotation" android:valueFrom="-360" android:valueTo="0"
-                android:duration="420" android:interpolator="@android:interpolator/fast_out_slow_in" />
-        </aapt:attr>
-    </target>
-
-    <!-- planet: pops in, then lands with a spring -->
-    <target android:name="planet">
+    <!-- the bowl pops in a little too big, then springs back -->
+    <target android:name="bowl">
         <aapt:attr name="android:animation">
             <set android:ordering="sequentially">
                 <set>
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0.3" android:valueTo="1"
-                        android:duration="160" android:interpolator="@android:interpolator/decelerate_quad" />
-                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0.3" android:valueTo="1"
-                        android:duration="160" android:interpolator="@android:interpolator/decelerate_quad" />
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1.18"
+                        android:startOffset="120" android:duration="275" android:interpolator="@android:interpolator/decelerate_quad" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1.18"
+                        android:startOffset="120" android:duration="275" android:interpolator="@android:interpolator/decelerate_quad" />
                 </set>
                 <set>
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="1" android:valueTo="1.28"
-                        android:startOffset="220" android:duration="90" android:interpolator="@android:interpolator/decelerate_quad" />
-                    <objectAnimator android:propertyName="scaleY" android:valueFrom="1" android:valueTo="1.28"
-                        android:startOffset="220" android:duration="90" android:interpolator="@android:interpolator/decelerate_quad" />
-                </set>
-                <set>
-                    <objectAnimator android:propertyName="scaleX" android:valueFrom="1.28" android:valueTo="1"
-                        android:duration="160" android:interpolator="@android:interpolator/overshoot" />
-                    <objectAnimator android:propertyName="scaleY" android:valueFrom="1.28" android:valueTo="1"
-                        android:duration="160" android:interpolator="@android:interpolator/overshoot" />
+                    <objectAnimator android:propertyName="scaleX" android:valueFrom="1.18" android:valueTo="1"
+                        android:duration="225" android:interpolator="@android:interpolator/overshoot" />
+                    <objectAnimator android:propertyName="scaleY" android:valueFrom="1.18" android:valueTo="1"
+                        android:duration="225" android:interpolator="@android:interpolator/overshoot" />
                 </set>
             </set>
+        </aapt:attr>
+    </target>
+
+    <!-- the stem drops into place… -->
+    <target android:name="stem">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="translateY" android:valueFrom="-120" android:valueTo="0"
+                android:startOffset="300" android:duration="340" android:interpolator="@android:interpolator/overshoot" />
+        </aapt:attr>
+    </target>
+
+    <!-- …fading in as it falls -->
+    <target android:name="stemPath">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1"
+                android:startOffset="300" android:duration="200" android:interpolator="@android:interpolator/linear" />
         </aapt:attr>
     </target>
 </animated-vector>

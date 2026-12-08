@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+: animated launch icon (orbit drawn by the planet). Older phones keep the static ring from values/styles.xml -->
+    <!-- Android 12+: animated launch icon (the C9 monogram assembles itself). Older phones keep the static icon from values/styles.xml -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
         <item name="windowSplashScreenBackground">@color/app_background</item>

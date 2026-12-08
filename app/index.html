@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Cloud 9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" id="favicon" href="icons/orbit-light-playstore-512.svg">
+<link rel="icon" id="favicon" href="icons/cloud9-light.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -522,29 +522,28 @@ button.srow:active{background:var(--pill)}
 /* =========================================================
    Launch animation (web / iOS). Android plays the same one natively:
    android/app/src/main/res/drawable/splash_icon_animated.xml
-   The planet flies a lap around its orbit drawing the ring, lands with
-   a spring, then the icon zooms towards you and dissolves into the app.
+   The C9 monogram assembles itself: the blue C is drawn, the red bowl
+   of the 9 pops in with a spring, its stem drops into place — then the
+   mark zooms towards you and dissolves into the app.
    ========================================================= */
 #splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg);
-  --sp-ring:#1F2A44;--sp-planet:#E76F51}
-:root[data-theme="dark"] #splash{--sp-ring:#F2E9DC;--sp-planet:#F4A261}
-#splash svg{width:288px;height:288px;overflow:visible}
-#splash g{transform-box:view-box}
-.sp-icon{transform-origin:216px 216px;animation:spGrow .46s cubic-bezier(.2,.7,.3,1) both}
-.sp-ring{fill:none;stroke:var(--sp-ring);stroke-width:12.92;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1;
+  --sp-c:#1F4FA8;--sp-r:#D93A2B;--sp-s:#151515}
+:root[data-theme="dark"] #splash{--sp-c:#3A6FD8;--sp-r:#E5483A;--sp-s:#F1EADB}
+#splash svg{width:240px;height:240px;overflow:visible}
+#splash svg *{transform-box:view-box}
+.sp-icon{transform-origin:512px 512px;animation:spGrow .46s cubic-bezier(.2,.7,.3,1) both}
+.sp-c{fill:none;stroke:var(--sp-c);stroke-width:98;stroke-dasharray:1 2;stroke-dashoffset:1;
   animation:spDraw .42s cubic-bezier(.4,0,.2,1) both}
-.sp-orbit{transform-origin:216px 216px;animation:spOrbit .42s cubic-bezier(.4,0,.2,1) both}
-.sp-planet{fill:var(--sp-planet);transform-origin:287.41px 144.59px;animation:spPlanet .63s both}
+.sp-bowl{fill:none;stroke:var(--sp-r);stroke-width:80;transform-origin:692px 448px;animation:spPop .5s .12s both}
+.sp-stem{fill:var(--sp-s);animation:spDrop .34s .3s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes spGrow{from{transform:scale(.82)}to{transform:scale(1)}}
 @keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spOrbit{from{transform:rotate(-360deg)}to{transform:rotate(0deg)}}
-@keyframes spPlanet{
-  0%{transform:scale(.3);animation-timing-function:cubic-bezier(.25,.46,.45,.94)}
-  25.4%{transform:scale(1)}
-  60.3%{transform:scale(1);animation-timing-function:cubic-bezier(.25,.46,.45,.94)}
-  74.6%{transform:scale(1.28);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+@keyframes spPop{
+  0%{transform:scale(0);animation-timing-function:cubic-bezier(.25,.46,.45,.94)}
+  55%{transform:scale(1.18);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
   100%{transform:scale(1)}
 }
+@keyframes spDrop{from{transform:translateY(-120px);opacity:0}to{transform:none;opacity:1}}
 #splash.out{animation:spFade .26s .04s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
 #splash.out svg{animation:spZoom .3s cubic-bezier(.4,0,.2,1) both}
 @keyframes spFade{to{opacity:0}}
@@ -555,10 +554,11 @@ button.srow:active{background:var(--pill)}
 
 <!-- Launch animation; removed by the script below as soon as it has played (skipped in the Android app, which animates natively) -->
 <div id="splash" aria-hidden="true">
-  <svg viewBox="0 0 432 432">
+  <svg viewBox="0 0 1024 1024">
     <g class="sp-icon">
-      <path class="sp-ring" pathLength="1" d="M287.41,144.59 A100.99,100.99 0 1,1 144.59,287.41 A100.99,100.99 0 1,1 287.41,144.59"/>
-      <g class="sp-orbit"><g class="sp-planet"><circle cx="287.41" cy="144.59" r="27.01"/></g></g>
+      <path class="sp-c" pathLength="1" d="M 615.17 371.09 A 213 213 0 1 0 615.17 644.91"/>
+      <circle class="sp-bowl" cx="692" cy="448" r="86"/>
+      <rect class="sp-stem" x="758" y="448" width="60" height="330"/>
     </g>
   </svg>
 </div>
@@ -574,7 +574,7 @@ button.srow:active{background:var(--pill)}
   document.documentElement.dataset.theme = dark?'dark':'light';
 
   var played=false, ready=false;
-  var hold = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 540;
+  var hold = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 600;
   function leave(){
     if(!played || !ready || sp.classList.contains('out')) return;
     sp.classList.add('out');
@@ -1161,10 +1161,11 @@ function switchTab(k){
    Theme / icon
    ========================================================= */
 /* 'auto' = icon follows the app theme, which by default follows the phone (light ↔ dark) */
-const ICONS=['auto','light','dark','dusk','graphite','sand'];
+const ICONS=['auto','light','dark','blue','red','yellow'];
 const mq = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => S.theme==='dark' || (S.theme==='system' && mq.matches);
-const iconSrc = (v=S.icon) => `icons/orbit-${v==='auto' ? (isDark()?'dark':'light') : v}-playstore-512.svg`;
+/* the C9 monogram; saves from before it may still name an old orbit icon — those fall back to 'auto' */
+const iconSrc = (v=S.icon) => `icons/cloud9-${v==='auto' || !ICONS.includes(v) ? (isDark()?'dark':'light') : v}.svg`;
 function applyTheme(){
   const dark = isDark();
   document.documentElement.dataset.theme = dark?'dark':'light';

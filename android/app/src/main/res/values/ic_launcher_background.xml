@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light phone theme: cream icon with a navy ring -->
-    <color name="ic_launcher_background">#F2E9DC</color>
+    <!-- Light phone theme: C9 monogram on Bauhaus paper -->
+    <color name="ic_launcher_background">#F1EADB</color>
     <color name="app_background">#FBF8F3</color>
     <!-- Animated launch icon (drawable/splash_icon_animated) -->
-    <color name="splash_ring">#1F2A44</color>
-    <color name="splash_planet">#E76F51</color>
+    <color name="splash_c">#1F4FA8</color>
+    <color name="splash_bowl">#D93A2B</color>
+    <color name="splash_stem">#151515</color>
 </resources>

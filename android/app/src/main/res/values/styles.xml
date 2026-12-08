@@ -15,7 +15,7 @@
         <item name="android:windowBackground">@color/app_background</item>
     </style>
 
-    <!-- Launch screen: app background + the Cloud 9 ring (light/dark aware) -->
+    <!-- Launch screen: app background + the C9 monogram (light/dark aware) -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
         <item name="windowSplashScreenBackground">@color/app_background</item>

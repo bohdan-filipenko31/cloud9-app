@@ -1,6 +1,6 @@
 // Cloud 9 service worker: keeps the app working offline.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'cloud9-0.2.1';
+const VERSION = 'cloud9-0.2.1-c9icon';
 const CORE = [
   './',
   './index.html',
@@ -8,11 +8,13 @@ const CORE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './icons/orbit-light-playstore-512.svg',
-  './icons/orbit-dark-playstore-512.svg',
-  './icons/orbit-dusk-playstore-512.svg',
-  './icons/orbit-graphite-playstore-512.svg',
-  './icons/orbit-sand-playstore-512.svg',
+  './icons/icon-maskable-512.png',
+  './icons/cloud9-light.svg',
+  './icons/cloud9-dark.svg',
+  './icons/cloud9-blue.svg',
+  './icons/cloud9-red.svg',
+  './icons/cloud9-yellow.svg',
+  './icons/cloud9-monochrome.svg',
 ];
 
 self.addEventListener('install', (e) => {
