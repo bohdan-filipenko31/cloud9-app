@@ -265,6 +265,18 @@ input,textarea,select{font:inherit;color:inherit}
 .brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .brand h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:0}
 
+.hub-head{margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.tile{background:var(--surface);border-radius:var(--r-card);box-shadow:0 1px 0 var(--line), 0 0 0 .5px var(--line);
+  height:92px;padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tile:active{transform:scale(.96)}
+.tile .ic svg{width:28px;height:28px}
+.tile .tl{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600}
+.tile .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .cnt{color:var(--text-3);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.tile .redb{margin:0}
+.hub-sh{font-size:15px;font-weight:700;margin:0 6px 8px}
 .card{background:var(--surface);border-radius:var(--r-card);padding:4px 0;margin-bottom:14px;
   box-shadow:0 1px 0 var(--line), 0 0 0 .5px var(--line)}
 .row{
@@ -628,7 +640,7 @@ button.srow:active{background:var(--pill)}
 const APP_VERSION='0.2.1';
 const I18N = {
   ru:{
-    inbox:'Входящие', today:'Сегодня', upcoming:'Планы', anytime:'В любое время', someday:'Когда-нибудь', logbook:'Журнал',
+    home:'Домой', recent:'Недавние', inbox:'Входящие', today:'Сегодня', upcoming:'Планы', anytime:'В любое время', someday:'Когда-нибудь', logbook:'Журнал',
     projects:'Проекты', forecast:'Календарь', evening:'Вечер', all:'Все',
     newTask:'Новая задача', newProject:'Новый проект', newHeading:'Новый заголовок', taskTitle:'Что нужно сделать?',
     notes:'Заметки', when:'Когда', tags:'Теги', project:'Проект', deadline:'Дедлайн', checklist:'Чек-лист',
@@ -647,7 +659,7 @@ const I18N = {
     projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
   },
   en:{
-    inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
+    home:'Home', recent:'Recent', inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
     projects:'Projects', forecast:'Calendar', evening:'This Evening', all:'All',
     newTask:'New To-Do', newProject:'New Project', newHeading:'New Heading', taskTitle:'What needs to be done?',
     notes:'Notes', when:'When', tags:'Tags', project:'Project', deadline:'Deadline', checklist:'Checklist',
@@ -666,7 +678,7 @@ const I18N = {
     projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
   },
   uk:{
-    inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
+    home:'Додому', recent:'Нещодавні', inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
     projects:'Проєкти', forecast:'Календар', evening:'Вечір', all:'Усі',
     newTask:'Нове завдання', newProject:'Новий проєкт', newHeading:'Новий заголовок', taskTitle:'Що потрібно зробити?',
     notes:'Нотатки', when:'Коли', tags:'Теги', project:'Проєкт', deadline:'Дедлайн', checklist:'Чек-лист',
@@ -716,6 +728,7 @@ const sv = (inner, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="cu
 const IC = {
   // colored "section" icons (Things-like, filled)
   inboxC:`<svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="4.5" fill="var(--c-inbox)"/><path d="M6 13.2h3.2l1 2h3.6l1-2H18" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 8.5h11" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/></svg>`,
+  homeC:`<svg viewBox="0 0 24 24"><path d="M4.5 11.5c0-.8.4-1.5 1-2l5-4a2.4 2.4 0 0 1 3 0l5 4c.6.5 1 1.2 1 2V18a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2.2" fill="var(--accent)"/></svg>`,
   todayC:`<svg viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.86 6.35.74-4.7 4.37 1.24 6.33L12 16.73 6.36 19.9l1.24-6.33L2.9 9.2l6.35-.74z" fill="var(--c-today)" stroke="var(--c-today)" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
   upcomingC:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4" fill="none" stroke="var(--c-upcoming)" stroke-width="1.8"/><path d="M3.9 9.5h16.2V8a4 4 0 0 0-4-4H7.9a4 4 0 0 0-4 4z" fill="var(--c-upcoming)"/><g fill="var(--c-upcoming)"><circle cx="8" cy="13.4" r="1.15"/><circle cx="12" cy="13.4" r="1.15"/><circle cx="16" cy="13.4" r="1.15"/><circle cx="8" cy="17.1" r="1.15"/><circle cx="12" cy="17.1" r="1.15"/></g></svg>`,
   anytimeC:`<svg viewBox="0 0 24 24"><path d="M12 3.2 21 8l-9 4.8L3 8z" fill="var(--c-anytime)"/><path d="m3 12 9 4.8 9-4.8M3 16l9 4.8 9-4.8" fill="none" stroke="var(--c-anytime)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -723,6 +736,7 @@ const IC = {
   logbookC:`<svg viewBox="0 0 24 24"><rect x="4" y="2.8" width="16" height="18.4" rx="3" fill="var(--c-logbook)"/><path d="M4 6.5h2" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="m9 12.2 2.3 2.3 4.4-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   // line icons
   inbox: sv('<path d="M3.5 13.5h4.2l1.3 2.6h6l1.3-2.6h4.2"/><path d="M5.6 5.8A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3l2.1 7.7V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4.5z"/>'),
+  home: sv('<path d="M4.5 11.5c0-.8.4-1.5 1-2l5-4a2.4 2.4 0 0 1 3 0l5 4c.6.5 1 1.2 1 2V18a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18z"/><circle cx="12" cy="14.5" r="2" fill="currentColor" stroke="none"/>'),
   star: sv('<path d="M12 3.2l2.6 5.5 6 .7-4.45 4.1 1.17 5.97L12 16.5l-5.32 3 1.17-5.98L3.4 9.4l6-.7z"/>'),
   starFill:`<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6l2.75 5.86 6.35.74-4.7 4.37 1.24 6.33L12 16.73 6.36 19.9l1.24-6.33L2.9 9.2l6.35-.74z"/></svg>`,
   orbit: sv('<circle cx="12" cy="12" r="7.5"/><circle cx="17.3" cy="6.7" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2"/>'),
@@ -799,7 +813,7 @@ function emptyState(prev){
     areas:[{id:'a1', name:L('Личное','Personal','Особисте')},{id:'a2', name:L('Работа','Work','Робота')}],
     projects:[], headings:[],
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
-    tasks:[], collapsed:{}, filters:{}, tab:'projects', stack:[{v:'home'}],
+    tasks:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}], recent:[],
   };
 }
 function seed(prev, demo=true){
@@ -894,12 +908,15 @@ function seed(prev, demo=true){
   return {
     v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
     areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
-    tab:'projects', stack:[{v:'home'}],
+    tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}], recent:prev?.recent||[],
   };
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
   if(s.iconV!==2){ s.icon='auto'; s.theme='system'; s.iconV=2; } // older saves: switch to "follow the phone"
   if(!s.profile) s.profile={name:'', color:0};
+  if(!s.hstack) s.hstack=[{v:'hub'}];
+  if(!s.recent) s.recent=[];
+  if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
   if(!I18N[s.lang]) s.lang='en';
   return s; }catch(e){ return null; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -959,26 +976,39 @@ const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(ms
 /* =========================================================
    Views
    ========================================================= */
+/* Home tab: the user's avatar, the main lists as tiles, recently opened projects */
+function viewHub(){
+  const todayN = S.tasks.filter(isTodayT).length, overdueN = S.tasks.filter(isOverdue).length;
+  const tile = (key, icon, n, a, extra='', red=0) =>
+    `<button class="tile" data-a="${a}" ${extra}><span class="ic">${icon}</span><span class="tl"><span class="lbl">${t(key)}</span>${red?`<span class="redb">${red}</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</span></button>`;
+  let h = `<div class="list-title hub-head">${IC.homeC}<h1>${t('home')}</h1></div>`;
+  if(!S.projects.length && !S.tasks.length) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
+    <div class="welcome-actions"><button class="sbtn primary" data-a="quick-add">${t('newTask')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
+  h += `<div class="tiles">
+    ${tile('inbox', IC.inboxC, S.tasks.filter(isInbox).length, 'go-inbox')}
+    ${tile('today', IC.todayC, todayN, 'go-tab', 'data-tab="today"', overdueN)}
+    ${tile('upcoming', IC.upcomingC, S.tasks.filter(isUpcoming).length, 'go-tab', 'data-tab="forecast"')}
+    ${tile('anytime', IC.anytimeC, S.tasks.filter(isAnytime).length, 'go-list', 'data-list="anytime"')}
+  </div>`;
+  const recent = [...S.recent.map(P).filter(Boolean), ...S.projects].filter((p,i,a)=>a.indexOf(p)===i).slice(0,3);
+  if(recent.length) h += `<div class="hub-sh">${t('recent')}</div><div class="card">${recent.map(p=>{
+    const oN = projTasks(p.id).filter(isOverdue).length, n = openCount(p.id);
+    return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</button>`;
+  }).join('')}</div>`;
+  return h;
+}
+
+/* Projects tab: Someday / Logbook and the projects grouped by area */
 function viewHome(){
-  const todayN = S.tasks.filter(isTodayT).length;
-  const overdueN = S.tasks.filter(isOverdue).length;
   const row = (key, icon, right='', a=`go-list`, extra='') =>
     `<button class="row" data-a="${a}" data-list="${key}" ${extra}><span class="ic">${icon}</span><span class="lbl">${t(key)}</span>${right}</button>`;
   const cnt = n => n?`<span class="cnt">${n}</span>`:'';
   let h = `<div class="brand"><img src="${iconSrc()}" alt=""><h1>Cloud 9</h1></div>`;
-  if(!S.projects.length && !S.tasks.length) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
-    <div class="welcome-actions"><button class="sbtn primary" data-a="quick-add">${t('newTask')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
   h += `
   <div class="card">
-    ${row('inbox', IC.inboxC, cnt(S.tasks.filter(isInbox).length), 'go-tab', 'data-tab="inbox"')}
-  </div>
-  <div class="card">
-    ${row('today', IC.todayC, (overdueN?`<span class="redb">${overdueN}</span>`:'')+cnt(todayN), 'go-tab', 'data-tab="today"')}
-    ${row('upcoming', IC.upcomingC, cnt(S.tasks.filter(isUpcoming).length), 'go-tab', 'data-tab="forecast"')}
-    ${row('anytime', IC.anytimeC, cnt(S.tasks.filter(isAnytime).length))}
     ${row('someday', IC.somedayC, cnt(S.tasks.filter(isSomeday).length))}
-  </div>
-  <div class="card">${row('logbook', IC.logbookC)}</div>`;
+    ${row('logbook', IC.logbookC)}
+  </div>`;
   S.areas.forEach(a=>{
     const ps = S.projects.filter(p=>p.areaId===a.id);
     h += `<div class="area ${S.collapsed[a.id]?'collapsed':''}">
@@ -1081,19 +1111,20 @@ function topbar(){
   const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
-  if(cur.v==='list') return `<div class="grp">${backB}</div><div class="grp">${eye}</div>`;
+  if(cur.v==='list' || cur.v==='inbox' && S.tab==='home') return `<div class="grp">${backB}</div><div class="grp">${eye}</div>`;
+  if(cur.v==='hub') return `<div class="grp"></div><div class="grp">${searchB}${moreB()}</div>`;
   return `<div class="grp">${eye}</div><div class="grp">${searchB}${moreB()}</div>`;
 }
-const TABS=[['inbox','inbox'],['today','star'],['projects','orbit'],['forecast','forecast']];
+const TABS=[['home','home'],['today','star'],['projects','orbit'],['forecast','forecast']];
 function renderDock(){
   const cap=document.getElementById('capsule');
   const lens=document.getElementById('lens');
   cap.querySelectorAll('.tab').forEach(e=>e.remove());
-  const inboxN=S.tasks.filter(isInbox).length, todayN=S.tasks.filter(isTodayT).length, od=S.tasks.filter(isOverdue).length;
+  const todayN=S.tasks.filter(isTodayT).length, od=S.tasks.filter(isOverdue).length;
   TABS.forEach(([k,ic])=>{
     const b=document.createElement('button');
     b.className='tab'+(S.tab===k?' active':''); b.dataset.a='tab'; b.dataset.tab=k;
-    const badge = k==='inbox'&&inboxN ? `<em class="badge">${inboxN}</em>` : k==='today'&&todayN ? `<em class="badge ${od?'red':''}">${todayN}</em>` : '';
+    const badge = k==='today'&&todayN ? `<em class="badge ${od?'red':''}">${todayN}</em>` : '';
     b.innerHTML = `${IC[ic]}<span>${t(k)}</span>${badge}`;
     cap.appendChild(b);
   });
@@ -1119,14 +1150,16 @@ function trackLens(ms=520){ // follow the tabs while their widths animate
 /* =========================================================
    Router + render
    ========================================================= */
-function route(){ return S.tab==='projects' ? S.stack[S.stack.length-1] : {v:S.tab}; }
+const stk = () => S.tab==='home' ? S.hstack : S.stack; // home and projects keep their own navigation stacks
+function route(){ return S.tab==='projects'||S.tab==='home' ? stk()[stk().length-1] : {v:S.tab}; }
 let navDir='fade';
 function render(){
   applyTheme();
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   const r=route(); let html='';
-  if(r.v==='home') html=viewHome();
+  if(r.v==='hub') html=viewHub();
+  else if(r.v==='home') html=viewHome();
   else if(r.v==='project') html=viewProject(r.id);
   else if(r.v==='list') html=viewList(r.kind);
   else if(r.v==='inbox') html=viewInbox();
@@ -1142,11 +1175,11 @@ function render(){
   navDir=null;
   save();
 }
-function go(r){ S.stack.push(r); navDir='fwd'; scrollTop(); render(); }
-function back(){ if(S.stack.length>1){ S.stack.pop(); navDir='back'; scrollTop(); render(); } }
+function go(r){ stk().push(r); navDir='fwd'; scrollTop(); render(); }
+function back(){ if(stk().length>1){ stk().pop(); navDir='back'; scrollTop(); render(); } }
 function scrollTop(){ const sc=document.getElementById('screen'); sc.scrollTop=0; setMini(false); }
 function switchTab(k){
-  if(S.tab===k){ if(k==='projects' && S.stack.length>1){ S.stack=[{v:'home'}]; navDir='back'; scrollTop(); render(); } return; }
+  if(S.tab===k){ if((k==='projects'||k==='home') && stk().length>1){ stk().splice(1); navDir='back'; scrollTop(); render(); } return; }
   S.tab=k; navDir='fade'; scrollTop(); render(); placeLens(true);
 }
 
@@ -1488,10 +1521,11 @@ document.addEventListener('click', e=>{
   switch(a){
     case 'tab': switchTab(el.dataset.tab); break;
     case 'quick-add': quickAdd(); break;
-    case 'load-demo': S=seed(S, true); S.tab='projects'; render(); toast(t('demoLoaded')); break;
+    case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
     case 'go-tab': switchTab(el.dataset.tab); break;
     case 'go-list': go({v:'list', kind:el.dataset.list}); break;
-    case 'open-project': go({v:'project', id:el.dataset.id}); break;
+    case 'open-project': S.recent=[el.dataset.id, ...S.recent.filter(i=>i!==el.dataset.id)].slice(0,5); go({v:'project', id:el.dataset.id}); break;
+    case 'go-inbox': go({v:'inbox'}); break;
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
     case 'open-task': openTask(el.dataset.id); break;
@@ -1572,7 +1606,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeMenu(); if(document.
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
   if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
-  if(S.tab==='projects' && S.stack.length>1) return back();
+  if((S.tab==='projects'||S.tab==='home') && stk().length>1) return back();
   window.Capacitor.Plugins.App.exitApp();
 });
 
