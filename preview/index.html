@@ -43,6 +43,7 @@
     <select id="view" aria-label="Экран">
       <option value="">Экран: свободно</option>
       <option value="home">Домой</option>
+      <option value="map">Карта</option>
       <option value="today">Сегодня</option>
       <option value="projects">Проекты</option>
       <option value="project">Проект «Презентация»</option>
@@ -68,7 +69,8 @@ const DEVICES = {
 // screens the "Экран" control opens (ids come from the demo data)
 const VIEWS = {
   home:     "S.tab='home'; S.hstack=[{v:'hub'}]",
-  today:    "S.tab='today'",
+  map:      "S.tab='map'; S.mstack=[{v:'map'}]",
+  today:    "S.tab='home'; S.hstack=[{v:'hub'},{v:'today'}]",
   projects: "S.tab='projects'; S.stack=[{v:'home'}]",
   project:  "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
   forecast: "S.tab='forecast'",
