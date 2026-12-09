@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../app/', import.meta.url));
 const preview = fileURLToPath(new URL('../preview/index.html', import.meta.url));
+const previewDir = fileURLToPath(new URL('../preview/', import.meta.url));
 const types = {
   '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -22,8 +23,10 @@ const port = Number(process.env.PORT || 5173);
 http.createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   const isPreview = path === `${sep}preview`;
-  const file = isPreview ? preview : join(root, path.endsWith('/') || path.endsWith(sep) ? path + 'index.html' : path);
-  if (!isPreview && !file.startsWith(root)) { res.writeHead(403).end(); return; }
+  // /preview/<name> → preview/<name>.html: design concepts shown next to the app, not shipped
+  const concept = !isPreview && path.startsWith(`${sep}preview${sep}`) && join(previewDir, path.slice(9) + '.html');
+  const file = isPreview ? preview : concept || join(root, path.endsWith('/') || path.endsWith(sep) ? path + 'index.html' : path);
+  if (!isPreview && !file.startsWith(concept ? previewDir : root)) { res.writeHead(403).end(); return; }
   try {
     const body = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body);

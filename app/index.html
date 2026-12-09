@@ -292,9 +292,11 @@ input,textarea,select{font:inherit;color:inherit}
 .hub-sh .addn:active{background:var(--accent-soft)}
 .hub-sh .addn svg{width:20px;height:20px}
 /* notes on the Home tab: bold title with a spark, then "date ✱ snippet" */
-.nrow{display:block;width:100%;padding:12px 16px 16px;text-align:left;position:relative}
-.nrow + .nrow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
-.nrow:active{background:var(--pill)}
+/* each note is its own card, with a small gap, so two notes never read as one */
+.notes-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;position:relative;z-index:1}
+.nrow{display:block;width:100%;padding:14px 16px 16px;text-align:left;position:relative;
+  background:var(--surface);border-radius:var(--r-card);box-shadow:var(--card-shadow);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.nrow:active{background:color-mix(in srgb, var(--surface), var(--text) 6%);transform:scale(.985)}
 .nrow .nt{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .nrow .nt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ast{width:15px;height:15px;flex:none;color:var(--text)}
@@ -307,9 +309,65 @@ input,textarea,select{font:inherit;color:inherit}
 .note-title{display:block;width:100%;border:0;outline:0;background:transparent;padding:0 2px;margin:0 0 6px;
   font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--text);caret-color:var(--accent)}
 .note-title::placeholder{color:var(--text-3)}
-.note-ed{width:100%;min-height:calc(100dvh - 260px);border:0;outline:0;background:transparent;resize:none;
-  font-size:17px;line-height:1.5;color:var(--text);padding:0 2px;caret-color:var(--accent)}
-.note-ed::placeholder{color:var(--text-3)}
+.note-ed{position:relative;width:100%;min-height:calc(100dvh - 260px);outline:0;
+  font-size:17px;line-height:1.5;color:var(--text);padding:0 2px;caret-color:var(--accent);
+  -webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.note-ed.empty::before{content:attr(data-ph);position:absolute;left:2px;top:0;color:var(--text-3);pointer-events:none}
+.note-ed p{margin:0 0 8px}
+.note-ed h2{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.3;margin:16px 0 6px}
+.note-ed blockquote{margin:0 0 8px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);color:var(--text-2)}
+.note-ed ul, .note-ed ol{margin:0 0 8px;padding-left:24px}
+.note-ed li::marker{color:var(--accent);font-weight:700}
+.note-ed ul.chk{list-style:none;padding-left:32px}
+.note-ed ul.chk li{position:relative;margin-bottom:4px}
+.note-ed ul.chk li::before{content:"";position:absolute;left:-31px;top:3px;width:20px;height:20px;border-radius:50%;
+  border:1.8px solid var(--check-border);transition:background .2s, border-color .2s}
+.note-ed ul.chk li.done{color:var(--text-3);text-decoration:line-through}
+.note-ed ul.chk li.done::before{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+.note-ed hr{border:0;height:2px;margin:18px 30%;background:var(--text-3);border-radius:2px}
+.note-ed figure{margin:4px 0 12px}
+.note-ed figure img{display:block;max-width:100%;border-radius:var(--r-card)}
+/* a line sent to the Inbox keeps a small tag */
+.note-ed [data-task]::after{content:"● " attr(data-label);display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;
+  font-size:11.5px;font-weight:700;line-height:18px;vertical-align:2px;background:var(--accent-soft);color:var(--accent);text-decoration:none}
+
+/* note editor: a tool strip glued to the top of the keyboard. --kb is the keyboard's height where the
+   window doesn't shrink for it (iOS); on Android the window shrinks, so the strip simply sits at the bottom. */
+.ntb{
+  position:absolute;left:0;right:0;bottom:var(--kb, 0px);z-index:55;border-radius:20px 20px 0 0;padding-bottom:var(--sab);
+  background:var(--glass-bg-strong);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 -1px 0 var(--line), 0 -10px 28px rgba(0,0,0,.07);
+  transform:translateY(calc(100% + 24px));opacity:0;visibility:hidden;
+  transition:transform .28s cubic-bezier(.35,0,.65,1), opacity .2s, visibility 0s .28s, bottom .25s;
+}
+.phone.kb-open .ntb{padding-bottom:0}
+.phone.note-edit .ntb{transform:none;opacity:1;visibility:visible;
+  transition:transform .55s .06s cubic-bezier(.3,1.35,.5,1), opacity .25s .06s, visibility 0s, bottom .25s}
+.phone.note-edit .screen{padding-bottom:calc(var(--kb, 0px) + var(--ntb-h, 70px) + 32px)}
+.phone.note-edit .toast{bottom:calc(var(--kb, 0px) + var(--ntb-h, 70px) + 12px)}
+.ntb-sub{display:flex;gap:6px;padding:0 10px;height:0;overflow:hidden;opacity:0;
+  transition:height .45s cubic-bezier(.3,1.35,.5,1), padding .45s cubic-bezier(.3,1.35,.5,1), opacity .2s}
+.ntb.row-open .ntb-style{height:56px;padding-top:10px;opacity:1}
+.ntb-more{display:grid;grid-template-columns:repeat(4,1fr)}
+.ntb.more-open .ntb-more{height:142px;padding-top:10px;opacity:1}
+.ntb-main{display:flex;padding:4px 6px 2px}
+.ntb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:700;color:var(--text-2);
+  transition:transform .3s cubic-bezier(.3,1.6,.5,1), background .2s, color .2s}
+.ntb button:active{transform:scale(.92)}
+.ntb button svg{width:23px;height:23px;flex:none;color:var(--text)}
+.ntb .gl{height:23px;display:grid;place-items:center;font-size:19px;font-weight:600;line-height:1;color:var(--text)}
+.ntb .gl.h{font-weight:800;font-size:20px} .ntb .gl.b{font-weight:800}
+.ntb .gl.i{font-style:italic;font-weight:500;font-family:Georgia, "Times New Roman", serif;font-size:21px}
+.ntb .gl.s{text-decoration:line-through;text-decoration-thickness:2px}
+.ntb .gl.u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.ntb-main button{flex:1;height:58px;border-radius:14px}
+.ntb-main button:active{background:var(--pill)}
+.ntb-style button{flex:1;height:44px;border-radius:13px;background:var(--pill)}
+.ntb-more button{height:62px;border-radius:14px;background:var(--pill)}
+.ntb .on, .ntb .on svg, .ntb .on .gl{color:var(--accent)}
+.ntb-style .on, .ntb-more .on{background:var(--accent-soft)}
+.ntb .more-ic{transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.ntb.more-open .more-ic{transform:rotate(90deg)}
 .phone.note-mode .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .card{background:var(--surface);border-radius:var(--r-card);padding:4px 0;margin-bottom:14px;
   box-shadow:var(--card-shadow);position:relative;z-index:1}
@@ -685,6 +743,7 @@ button.srow:active{background:var(--pill)}
     </button>
   </nav>
 
+  <div class="ntb" id="ntb"></div>
   <div class="toast glass" id="toast"><span></span><button></button></div>
   <div class="scrim" id="scrim"></div>
   <div class="sheet glass" id="sheet"></div>
@@ -724,6 +783,9 @@ const I18N = {
     edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
     projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
     newNote:'Новая заметка', notePh:'Заметка', titlePh:'Заголовок', yesterday:'Вчера',
+    tStyle:'Стиль', tList:'Список', tPhoto:'Фото', tTask:'В задачу', tMore:'Больше', tHeading:'Заголовок', tBold:'Жирный', tItalic:'Курсив',
+    tStrike:'Зачёркнутый', tNum:'Нумерация', tQuote:'Цитата', tUnder:'Подчеркнуть', tMark:'Маркер', tHr:'Разделитель', tPlain:'Без стиля',
+    tRedo:'Вернуть', taskMade:'Задача во Входящих', taskEmpty:'Сначала напишите строку', noRoom:'Не хватает места для фото', photoFail:'Не удалось открыть фото',
   },
   en:{
     home:'Home', inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
@@ -744,6 +806,9 @@ const I18N = {
     edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
     projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
     newNote:'New note', notePh:'Note', titlePh:'Title', yesterday:'Yesterday',
+    tStyle:'Style', tList:'List', tPhoto:'Photo', tTask:'To task', tMore:'More', tHeading:'Heading', tBold:'Bold', tItalic:'Italic',
+    tStrike:'Strikethrough', tNum:'Numbers', tQuote:'Quote', tUnder:'Underline', tMark:'Highlight', tHr:'Divider', tPlain:'Plain',
+    tRedo:'Redo', taskMade:'Task added to Inbox', taskEmpty:'Write a line first', noRoom:'Not enough space for the photo', photoFail:'Couldn’t open the photo',
   },
   uk:{
     home:'Додому', inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
@@ -764,6 +829,9 @@ const I18N = {
     edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
     projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
     newNote:'Нова нотатка', notePh:'Нотатка', titlePh:'Заголовок', yesterday:'Учора',
+    tStyle:'Стиль', tList:'Список', tPhoto:'Фото', tTask:'У задачу', tMore:'Більше', tHeading:'Заголовок', tBold:'Жирний', tItalic:'Курсив',
+    tStrike:'Закреслений', tNum:'Нумерація', tQuote:'Цитата', tUnder:'Підкреслити', tMark:'Маркер', tHr:'Роздільник', tPlain:'Без стилю',
+    tRedo:'Повернути', taskMade:'Задача у Вхідних', taskEmpty:'Спочатку напишіть рядок', noRoom:'Не вистачає місця для фото', photoFail:'Не вдалося відкрити фото',
   }
 };
 /* settings screen strings */
@@ -824,6 +892,19 @@ const IC = {
   more: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>`,
   close: sv('<path d="M6 6l12 12M18 6 6 18"/>', 'stroke-width="2.2"'),
   back: sv('<path d="m15 5-7 7 7 7"/>', 'stroke-width="2.2"'),
+  // note editor tools
+  nCheck: sv('<circle cx="6.3" cy="7" r="2.9"/><path d="m5 7.1 1 1 1.7-1.9"/><circle cx="6.3" cy="17" r="2.9"/><path d="M12 7h8.5M12 17h8.5"/>'),
+  nList: sv('<path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17.5" r="1.6"/></g>'),
+  nPhoto: sv('<rect x="3.2" y="4.5" width="17.6" height="15" rx="3.4"/><circle cx="15.6" cy="9.4" r="1.9"/><path d="m3.6 17.3 5.5-5.8 4.9 5 2.3-2.2 4.1 3.8"/>'),
+  nTask: sv('<circle cx="15.6" cy="12" r="5.4"/><path d="M2.8 12h7.4M7.4 9.1l2.9 2.9-2.9 2.9"/>'),
+  nMore: `<svg class="more-ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>`,
+  nOl: sv('<path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10"/><g fill="currentColor" stroke="none" font-family="Manrope, sans-serif" font-size="6.5" font-weight="800"><text x="3" y="8.8">1</text><text x="3" y="14.3">2</text><text x="3" y="19.8">3</text></g>'),
+  nQuote: sv('<path d="M5 6h13M9 12h11M9 18h11"/><path d="M5 11v8" stroke-width="2.4"/>'),
+  nMark: sv('<path d="m13.8 4.6 5.6 5.6-7.6 7.6H6.2v-5.6z"/><path d="m11 7.4 5.6 5.6"/><path d="M3.5 21h17" stroke="var(--accent)" stroke-width="2.6"/>'),
+  nHr: sv('<path d="M3.5 12h17" stroke-width="2.2"/><path d="M7 6h10M7 18h10" opacity=".45"/>'),
+  nPlain: sv('<path d="M5 5.5h11M10.5 5.5 7.8 19"/><path d="m14.5 14 5.5 5.5M20 14l-5.5 5.5"/>'),
+  nUndo: sv('<path d="M8.5 6.5 4 11l4.5 4.5"/><path d="M4 11h10.5a5 5 0 0 1 0 10H12"/>'),
+  nRedo: sv('<path d="M15.5 6.5 20 11l-4.5 4.5"/><path d="M20 11H9.5a5 5 0 0 0 0 10H12"/>'),
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
   note: sv('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>'),
   list: sv('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/>'),
@@ -997,7 +1078,11 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
   if(!I18N[s.lang]) s.lang='en';
   return s; }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ clearTimeout(saveT); try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
+/* typing in a note saves a moment later: notes may hold photos, and the whole state is written each time */
+let saveT; const saveSoon = () => { clearTimeout(saveT); saveT=setTimeout(save, 400); };
+addEventListener('pagehide', ()=>save());
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
 let S = load() || seed(null, false);
 
 /* =========================================================
@@ -1084,22 +1169,54 @@ function noteWhen(ms){
   return day;
 }
 function notesBlock(){
-  const list=[...S.notes].filter(n=>noteText(n).trim()).sort((a,b)=>b.updated-a.updated);
+  const list=[...S.notes].filter(noteHas).sort((a,b)=>b.updated-a.updated);
   const row = n => `<button class="nrow" data-a="open-note" data-id="${n.id}">
     <span class="nt">${IC.ast}<span>${esc(noteTitle(n))}</span></span>
     <span class="ns"><span>${esc(noteWhen(n.updated))}</span>${IC.ast}<span>${esc(noteSnip(n) || t('home'))}</span></span></button>`;
   return `<div class="hub-sh with-btn">${t('notes')}<button class="addn" data-a="new-note" aria-label="${esc(t('newNote'))}">${IC.plus}</button></div>
-  <div class="card">${list.map(row).join('')}
+  <div class="notes-list">${list.map(row).join('')}
     <button class="nrow new" data-a="new-note" aria-label="${esc(t('newNote'))}"><span class="nt"><span>${t('titlePh')}</span></span><span class="ns"><span>${t('notePh')}</span></span></button></div>`;
 }
-/* stored as one text: the first line is the title, the rest the note */
+/* n.text stays plain text (title on the first line), for the Home list and search; the body itself,
+   with its styles, lists and photos, lives in n.html. Notes from before formatting have no n.html yet. */
 const noteSplit = n => { const s=noteText(n), i=s.indexOf('\n'); return i<0 ? [s,''] : [s.slice(0,i), s.slice(i+1)]; };
+const noteHas = n => !!noteText(n).trim() || /<(img|hr)\b/i.test(n.html||'');
+const plainToHtml = s => s ? s.split('\n').map(l=>`<p>${esc(l)||'<br>'}</p>`).join('') : '';
+const MARK = 'rgba(217, 164, 65, 0.4)'; // highlighter: the palette's ochre, see-through
+/* only what the toolbar can make survives: anything else is unwrapped to its text */
+const NOTE_TAGS = {P:'p',DIV:'p',H1:'h2',H2:'h2',H3:'h2',BLOCKQUOTE:'blockquote',UL:'ul',OL:'ol',LI:'li',B:'b',STRONG:'b',I:'i',EM:'i',
+  U:'u',S:'s',STRIKE:'s',DEL:'s',BR:'br',HR:'hr',SPAN:'span',FIGURE:'figure',IMG:'img'};
+function cleanNote(html){
+  // built in a detached document: nothing runs or loads while the note is cleaned
+  const doc=document.implementation.createHTMLDocument(''), tpl=doc.createElement('template'); tpl.innerHTML=html||'';
+  const walk=(src, dst)=>{ for(const n of [...src.childNodes]){
+    if(n.nodeType===3){ dst.append(n.data); continue; }
+    if(n.nodeType!==1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|EMBED|SVG|MATH)$/i.test(n.tagName)) continue;
+    const tag=NOTE_TAGS[n.tagName];
+    if(!tag){ walk(n, dst); continue; }
+    if(tag==='img'){ const src=n.getAttribute('src')||''; if(/^data:image\/(png|jpe?g|webp|gif);base64,[\w+/=]+$/i.test(src)){ const im=doc.createElement('img'); im.src=src; dst.append(im); } continue; }
+    if(tag==='span' && !(n.style.backgroundColor && n.style.backgroundColor!=='transparent')){ walk(n, dst); continue; }
+    const el=doc.createElement(tag);
+    if(tag==='span') el.style.backgroundColor=MARK;
+    if(tag==='ul' && n.classList.contains('chk')) el.className='chk';
+    if(tag==='li' && n.classList.contains('done')) el.className='done';
+    if(tag==='figure') el.setAttribute('contenteditable','false');
+    if(/^t[\w-]+$/.test(n.dataset.task||'')){ el.dataset.task=n.dataset.task; el.dataset.label=String(n.dataset.label||'').slice(0,30); }
+    walk(n, el); dst.append(el);
+  } };
+  const out=doc.createElement('div'); walk(tpl.content, out); return out.innerHTML;
+}
 function viewNote(id){
   const n=S.notes.find(v=>v.id===id); if(!n) return viewHub();
-  const d=new Date(n.updated);
+  const d=new Date(n.updated), body = (n.html!=null ? cleanNote(n.html) : plainToHtml(noteSplit(n)[1])) || '<p><br></p>';
   return `<div class="note-date">${esc(fmtLong(iso(d)))}, ${new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(d)}</div>
     <input class="note-title" data-note="${n.id}" placeholder="${esc(t('titlePh'))}" value="${esc(noteSplit(n)[0])}" enterkeyhint="next">
-    <textarea class="note-ed" data-note="${n.id}" placeholder="${esc(t('notePh'))}">${esc(noteSplit(n)[1])}</textarea>`;
+    <div class="note-ed" data-note="${n.id}" data-ph="${esc(t('notePh'))}" contenteditable="true" spellcheck="true">${body}</div>`;
+}
+const noteEd = () => document.querySelector('.note-ed');
+function caretIn(el, atEnd=true){
+  const r=document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd);
+  const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
 }
 /* open a note and put the caret at the end, so typing starts right away (focus inside the tap keeps the keyboard on phones) */
 function openNote(id){
@@ -1107,23 +1224,187 @@ function openNote(id){
   if(typeof n.text==='object') n.text=tr(n.text);
   go({v:'note', id});
   // a new note starts at the title, an existing one at the end of its text
-  const ti=document.querySelector('.note-title'), ta=document.querySelector('.note-ed');
-  const f = ti && !ti.value ? ti : ta;
-  if(f){ f.focus({preventScroll:true}); const e=f.value.length; f.setSelectionRange(e,e); }
+  const ti=document.querySelector('.note-title'), ed=noteEd();
+  if(ti && !ti.value){ ti.focus({preventScroll:true}); }
+  else if(ed){ ed.focus({preventScroll:true}); caretIn(ed.lastElementChild || ed); }
+  markEmpty();
 }
 function newNote(){
-  const id='n'+uid(); S.notes.push({id, text:'', updated:Date.now()}); openNote(id);
+  const id='n'+uid(); S.notes.push({id, text:'', html:'', updated:Date.now()}); openNote(id);
+}
+const markEmpty = () => { const ed=noteEd(); ed?.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img, hr, li')); };
+function saveNote(){
+  const ed=noteEd(), ti=document.querySelector('.note-title'); if(!ed || !ti) return;
+  const n=S.notes.find(v=>v.id===ed.dataset.note); if(!n) return;
+  const body=ed.innerText.replace(/\n{2,}/g, '\n').trim();
+  n.text = body ? ti.value+'\n'+body : ti.value; n.html=ed.innerHTML; n.updated=Date.now();
+  markEmpty(); saveSoon();
 }
 document.addEventListener('input', e=>{
   if(!e.target.matches?.('.note-title, .note-ed')) return;
-  const n=S.notes.find(v=>v.id===e.target.dataset.note); if(!n) return;
-  const ti=document.querySelector('.note-title').value, body=document.querySelector('.note-ed').value;
-  n.text = body ? ti+'\n'+body : ti; n.updated=Date.now(); save();
+  // a line split off a ticked item or a sent line starts clean
+  if(e.target.matches('.note-ed')){ const b=noteBlock(); if(b && (e.inputType==='insertParagraph' || !b.textContent.trim())){ b.classList.remove('done'); delete b.dataset.task; delete b.dataset.label; } }
+  saveNote(); keepCaret();
 });
 /* Enter in the title moves on to the note */
 document.addEventListener('keydown', e=>{
-  if(e.key==='Enter' && e.target.matches?.('.note-title')){ e.preventDefault(); const ta=document.querySelector('.note-ed'); ta.focus(); ta.setSelectionRange(0,0); }
+  if(e.key==='Enter' && e.target.matches?.('.note-title')){ e.preventDefault(); const ed=noteEd(); ed.focus(); caretIn(ed.firstElementChild || ed, false); }
 });
+/* pasted text comes in plain: styles from web pages would not match the note */
+document.addEventListener('paste', e=>{
+  if(!e.target.closest?.('.note-ed')) return;
+  e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+/* tick a checklist item by tapping its circle */
+document.addEventListener('click', e=>{
+  const li=e.target.closest?.('.note-ed ul.chk > li'); if(!li) return;
+  if(e.clientX < li.getBoundingClientRect().left){ li.classList.toggle('done'); saveNote(); }
+});
+
+/* ---------- the tool strip above the keyboard ---------- */
+const noteBlock = () => {
+  const ed=noteEd(), n=getSelection().anchorNode; if(!ed || !n || !ed.contains(n)) return null;
+  const el=(n.nodeType===3 ? n.parentElement : n).closest('li, p, h2, blockquote, div, figure');
+  return el && el!==ed && ed.contains(el) ? el : null;
+};
+document.execCommand('defaultParagraphSeparator', false, 'p');
+let noteRange=null; // where the caret was, so a tool tapped after the editor lost focus still lands there
+function ntbHTML(){
+  const b = (cmd, icon, label) => `<button data-n="${cmd}" aria-label="${esc(label)}">${icon}<span>${esc(label)}</span></button>`;
+  const g = (cls, ch) => `<span class="gl ${cls}">${ch}</span>`;
+  const sb = (cmd, icon, label) => `<button data-n="${cmd}" aria-label="${esc(label)}">${icon}</button>`;
+  return `<div class="ntb-sub ntb-style">${sb('h', g('h','H'), t('tHeading'))}${sb('bold', g('b','B'), t('tBold'))}${sb('italic', g('i','I'), t('tItalic'))}${sb('strikeThrough', g('s','S'), t('tStrike'))}</div>
+    <div class="ntb-sub ntb-more">${b('ol', IC.nOl, t('tNum'))}${b('quote', IC.nQuote, t('tQuote'))}${b('underline', g('u','U'), t('tUnder'))}${b('mark', IC.nMark, t('tMark'))}
+      ${b('hr', IC.nHr, t('tHr'))}${b('plain', IC.nPlain, t('tPlain'))}${b('undo', IC.nUndo, t('undo'))}${b('redo', IC.nRedo, t('tRedo'))}</div>
+    <div class="ntb-main">${b('style', g('aa','Aa'), t('tStyle'))}${b('check', IC.nCheck, t('checklist'))}${b('list', IC.nList, t('tList'))}
+      ${b('photo', IC.nPhoto, t('tPhoto'))}${b('task', IC.nTask, t('tTask'))}${b('more', IC.nMore, t('tMore'))}</div>`;
+}
+const ntb = document.getElementById('ntb');
+function ntbBuild(){ if(ntb.dataset.lang!==S.lang){ ntb.innerHTML=ntbHTML(); ntb.dataset.lang=S.lang; } }
+// tapping the strip must not take focus from the note (that would close the keyboard)
+ntb.addEventListener('mousedown', e=>e.preventDefault());
+ntb.addEventListener('click', e=>{
+  const b=e.target.closest('[data-n]'); if(!b) return;
+  const c=b.dataset.n;
+  if(c==='style' || c==='more'){
+    const k = c==='style' ? 'row-open' : 'more-open';
+    ntb.classList.toggle(k); ntb.classList.remove(c==='style' ? 'more-open' : 'row-open');
+    return ntbSync();
+  }
+  const ed=noteEd(); if(!ed) return;
+  if(document.activeElement!==ed){
+    ed.focus({preventScroll:true});
+    if(noteRange && ed.contains(noteRange.startContainer)){ const s=getSelection(); s.removeAllRanges(); s.addRange(noteRange); }
+    else caretIn(ed.lastElementChild || ed);
+  }
+  const cmd=(x, v) => document.execCommand(x, false, v);
+  // text typed straight into the editor has no line of its own yet: give it one
+  if(!noteBlock() && getSelection().anchorNode && ed.contains(getSelection().anchorNode)) cmd('formatBlock', 'p');
+  const blk=noteBlock();
+  if(['bold','italic','strikeThrough','underline','undo','redo'].includes(c)) cmd(c);
+  else if(c==='h') cmd('formatBlock', blk?.tagName==='H2' ? 'p' : 'h2');
+  else if(c==='quote') cmd('formatBlock', blk?.tagName==='BLOCKQUOTE' ? 'p' : 'blockquote');
+  else if(c==='check' || c==='list') noteList(c==='check');
+  else if(c==='ol') cmd('insertOrderedList');
+  else if(c==='mark'){ cmd('styleWithCSS', true); cmd('hiliteColor', marked() ? 'transparent' : MARK); cmd('styleWithCSS', false); }
+  else if(c==='hr') cmd('insertHTML', '<hr><p><br></p>');
+  else if(c==='plain'){ cmd('removeFormat'); if(blk && !/^(P|LI)$/.test(blk.tagName)) cmd('formatBlock', 'p'); }
+  else if(c==='photo') return pickPhoto();
+  else if(c==='task') return lineToTask(blk);
+  saveNote(); ntbSync(); keepCaret();
+});
+const marked = () => String(document.queryCommandValue('hiliteColor')).replace(/\s/g,'')===MARK.replace(/\s/g,'');
+function noteList(chk){
+  let ul=noteBlock()?.closest('ul');
+  if(ul){ if(ul.classList.contains('chk')===chk) document.execCommand('insertUnorderedList'); else ul.classList.toggle('chk', chk); return; }
+  document.execCommand('insertUnorderedList');
+  ul=noteBlock()?.closest('ul'); if(ul) ul.classList.toggle('chk', chk);
+}
+/* the line under the caret becomes a task in the Inbox; the line stays, with a small tag */
+function lineToTask(blk){
+  const title=blk?.textContent.trim();
+  if(!title || blk.dataset.task) return toast(t('taskEmpty'));
+  const x={id:'t'+uid(), title, notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null};
+  S.tasks.push(x); blk.dataset.task=x.id; blk.dataset.label=t('inbox'); saveNote();
+  toast(t('taskMade'), t('undo'), ()=>{ S.tasks=S.tasks.filter(v=>v!==x); const el=noteEd()?.querySelector(`[data-task="${x.id}"]`); if(el){ delete el.dataset.task; delete el.dataset.label; saveNote(); } else save(); });
+}
+/* photos are shrunk to 1280 px JPEG before they go into the note: everything is kept on the phone */
+function pickPhoto(){
+  const ed=noteEd(), id=ed?.dataset.note, at=noteRange; if(!ed) return;
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const url=URL.createObjectURL(f), img=new Image();
+    img.onerror=()=>{ URL.revokeObjectURL(url); toast(t('photoFail')); };
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const k=Math.min(1, 1280/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement('canvas');
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+      const ed=noteEd(); if(!ed || ed.dataset.note!==id) return; // the note was left meanwhile
+      // the photo goes in as its own block after the line (or the whole list) the caret was in, never inside it
+      let top=at && ed.contains(at.startContainer) ? at.startContainer : null;
+      while(top && top.parentNode!==ed) top=top.parentNode;
+      const fig=document.createElement('figure'), im=document.createElement('img'), p=document.createElement('p');
+      fig.setAttribute('contenteditable','false'); im.src=c.toDataURL('image/jpeg', .8); fig.append(im); p.append(document.createElement('br'));
+      if(top) top.after(fig, p); else ed.append(fig, p);
+      ed.focus({preventScroll:true}); caretIn(p);
+      saveNote();
+      if(!save()){ fig.remove(); p.remove(); saveNote(); save(); toast(t('noRoom')); }
+      keepCaret();
+    };
+    img.src=url;
+  };
+  inp.click();
+}
+/* lit buttons follow the caret */
+function ntbSync(){
+  if(!ntb.firstChild) return;
+  const ed=noteEd(), inEd=!!ed && document.activeElement===ed, blk=inEd ? noteBlock() : null, q=x => inEd && document.queryCommandState(x);
+  const on={ bold:q('bold'), italic:q('italic'), strikeThrough:q('strikeThrough'), underline:q('underline'), mark:inEd && marked(),
+    h:blk?.tagName==='H2', quote:blk?.tagName==='BLOCKQUOTE', check:!!blk?.closest('ul.chk'), list:!!blk?.closest('ul:not(.chk)'), ol:!!blk?.closest('ol'),
+    style:ntb.classList.contains('row-open'), more:ntb.classList.contains('more-open') };
+  ntb.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on', !!on[b.dataset.n]));
+}
+document.addEventListener('selectionchange', ()=>{
+  const ed=noteEd(), s=getSelection();
+  if(ed && s.rangeCount && ed.contains(s.anchorNode)) noteRange=s.getRangeAt(0).cloneRange();
+  ntbSync();
+});
+/* the strip shows while the title or the note has focus */
+function ntbFocus(){
+  const on=!!document.activeElement?.matches?.('.note-ed, .note-title');
+  document.getElementById('phone').classList.toggle('note-edit', on);
+  if(on) ntbBuild(); else ntb.classList.remove('row-open', 'more-open');
+  ntbSync();
+}
+document.addEventListener('focusin', ntbFocus);
+document.addEventListener('focusout', ()=>setTimeout(ntbFocus));
+new ResizeObserver(()=>document.getElementById('phone').style.setProperty('--ntb-h', ntb.offsetHeight+'px')).observe(ntb);
+/* keep the caret above the strip while typing */
+function keepCaret(){
+  requestAnimationFrame(()=>{
+    const s=getSelection(), ed=noteEd(); if(!ed || !s.rangeCount || !ed.contains(s.anchorNode)) return;
+    const r=s.getRangeAt(0), rect=r.getClientRects()[0] || (s.anchorNode.nodeType===1 ? s.anchorNode : s.anchorNode.parentElement).getBoundingClientRect();
+    const limit=ntb.getBoundingClientRect().top-16, sc=document.getElementById('screen');
+    if(rect.bottom>limit) sc.scrollBy({top:rect.bottom-limit, behavior:'smooth'});
+  });
+}
+/* keyboard: on iOS the window keeps its size and the keyboard covers it, so measure the visual viewport;
+   on Android the window shrinks instead. Either way .kb-open says a keyboard is up. */
+let kbMaxH=innerHeight, kbW=innerWidth;
+function kbSync(){
+  if(innerWidth!==kbW){ kbW=innerWidth; kbMaxH=innerHeight; } // rotated
+  kbMaxH=Math.max(kbMaxH, innerHeight);
+  const vv=window.visualViewport, cover=vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
+  const ph=document.getElementById('phone');
+  ph.style.setProperty('--kb', (cover>80 ? cover : 0)+'px');
+  ph.classList.toggle('kb-open', cover>80 || innerHeight<kbMaxH-150);
+}
+window.visualViewport?.addEventListener('resize', kbSync);
+window.visualViewport?.addEventListener('scroll', kbSync);
+addEventListener('resize', kbSync);
+kbSync();
 
 /* Projects tab: Someday / Logbook and the projects grouped by area */
 function viewHome(){
@@ -1289,7 +1570,7 @@ function render(){
   const r=route(); let html='';
   document.documentElement.dataset.route = r.v==='list' ? r.kind : r.v; // picks the title's watermark
   // a note left empty disappears once you leave it
-  S.notes=S.notes.filter(n=>noteText(n).trim() || (r.v==='note' && r.id===n.id));
+  S.notes=S.notes.filter(n=>noteHas(n) || (r.v==='note' && r.id===n.id));
   document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
   if(r.v==='hub') html=viewHub();
   else if(r.v==='note') html=viewNote(r.id);
@@ -1706,7 +1987,7 @@ document.addEventListener('click', e=>{
     case 'new-note': newNote(); break;
     case 'note-delete': { const id=route().id, idx=S.notes.findIndex(v=>v.id===id), n=S.notes[idx];
       document.activeElement?.blur?.(); back();
-      if(n && noteText(n).trim()){ S.notes.splice(S.notes.indexOf(n),1); render(); toast(t('deleted'), t('undo'), ()=>{ S.notes.splice(idx,0,n); render(); }); }
+      if(n && noteHas(n)){ S.notes.splice(S.notes.indexOf(n),1); render(); toast(t('deleted'), t('undo'), ()=>{ S.notes.splice(idx,0,n); render(); }); }
       break; }
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;

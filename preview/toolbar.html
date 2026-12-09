@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud 9 — панель над клавиатурой (варианты)</title>
+<!-- Design concepts for the note editor's keyboard toolbar. Not shipped: lives outside app/.
+     Open with npm start → http://localhost:5173/preview/toolbar -->
+<style>
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+/* tokens: the same as app/index.html */
+:root{
+  --page:#ECE5D8; --bg:#F6F1E7; --surface:#FFFDF8; --text:#23211E;
+  --text-2:rgba(35,33,30,.62); --text-3:rgba(35,33,30,.38); --line:rgba(35,33,30,.10); --pill:rgba(35,33,30,.06);
+  --accent:#C8553D; --accent-soft:rgba(200,85,61,.13); --check-border:rgba(35,33,30,.34); --on-accent:#FFFDF8;
+  --glass-bg:rgba(255,253,248,.28); --glass-bg-strong:rgba(255,253,248,.84);
+  --glass-rim:rgba(255,255,255,.95); --glass-rim-2:rgba(255,255,255,.25);
+  --glass-shadow:0 12px 32px rgba(35,33,30,.14), 0 2px 6px rgba(35,33,30,.06);
+  --lens-bg:rgba(255,253,248,.72); --lens-shadow:0 2px 10px rgba(35,33,30,.10), inset 0 0 0 .5px rgba(35,33,30,.06);
+  --r-btn:14px; --r-dock:20px; --r-lens:15px;
+  --font:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* the system keyboard is not ours: neutral greys like Gboard / iOS */
+  --kb-bg:#D5D7DD; --kb-key:#FFFFFF; --kb-key2:#B4B9C3; --kb-text:#1C1C1E; --kb-sug:#5B5F66;
+  --spring:cubic-bezier(.3,1.35,.5,1);
+}
+:root[data-theme="dark"]{
+  --page:#121110; --bg:#1A1917; --surface:#26241F; --text:#EFE8DA;
+  --text-2:rgba(239,232,218,.62); --text-3:rgba(239,232,218,.36); --line:rgba(239,232,218,.09); --pill:rgba(239,232,218,.08);
+  --accent:#E07A62; --accent-soft:rgba(224,122,98,.16); --check-border:rgba(239,232,218,.38); --on-accent:#1A1917;
+  --glass-bg:rgba(48,45,39,.36); --glass-bg-strong:rgba(38,36,31,.88);
+  --glass-rim:rgba(255,248,235,.40); --glass-rim-2:rgba(255,248,235,.06);
+  --glass-shadow:0 14px 36px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.25);
+  --lens-bg:rgba(255,248,235,.13); --lens-shadow:0 2px 12px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,248,235,.12);
+  --kb-bg:#1F2024; --kb-key:#3A3B41; --kb-key2:#2C2D32; --kb-text:#ECECEF; --kb-sug:#B9BBC2;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--page);color:var(--text);-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:minmax(320px,430px) minmax(0,520px);justify-content:center;gap:48px;padding:24px 32px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- left column: the variants ---------- */
+.side{overflow-y:auto;padding:8px 4px 24px;scrollbar-width:none;align-self:stretch}
+.side h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.lead{margin:10px 0 18px;color:var(--text-2);font-size:15px;line-height:1.45}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--pill);margin-bottom:18px}
+.seg button{padding:7px 14px;border-radius:10px;font-size:14px;font-weight:600;color:var(--text-2)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.vars{list-style:none;display:flex;flex-direction:column;gap:10px}
+.var{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;width:100%;text-align:left;padding:14px 16px 15px;
+  border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(35,33,30,.05);
+  outline:2px solid transparent;transition:outline-color .2s, transform .2s}
+.var:hover{transform:translateY(-1px)}
+.var.on{outline-color:var(--accent)}
+.var .n{grid-row:span 3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:16px;background:var(--pill)}
+.var.on .n{background:var(--accent);color:var(--on-accent)}
+.var b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.var p{font-size:14px;line-height:1.42;color:var(--text-2)}
+.var .pm{font-size:12.5px;line-height:1.4;color:var(--text-3)}
+.var .pm em{font-style:normal;font-weight:700;color:var(--text-2)}
+
+/* ---------- right column: the phone ---------- */
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}
+.fitbox{position:relative}
+.phone{position:absolute;left:0;top:0;transform-origin:0 0;padding:12px;border-radius:64px;background:#111;
+  box-shadow:0 24px 60px #0004, inset 0 0 0 2px #444}
+.screen{position:relative;width:393px;height:852px;border-radius:52px;overflow:hidden;background:var(--bg);isolation:isolate}
+.status{position:absolute;inset:0 0 auto 0;height:59px;padding:0 30px;display:flex;align-items:center;justify-content:space-between;
+  font-weight:700;font-size:15px;z-index:90;pointer-events:none;color:var(--text)}
+.battery{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}
+.battery::after{content:"";display:block;width:75%;height:100%;border-radius:1px;background:currentColor}
+.camera{position:absolute;left:50%;top:11px;width:122px;height:35px;border-radius:20px;transform:translateX(-50%);background:#000;z-index:91}
+.homebar{position:absolute;left:50%;bottom:8px;width:130px;height:5px;border-radius:3px;transform:translateX(-50%);background:var(--text);z-index:91;pointer-events:none}
+.replay{padding:9px 16px;border-radius:12px;background:var(--surface);font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+/* ---------- Liquid Glass (from the app) ---------- */
+.glass{position:relative;background:var(--glass-bg);
+  backdrop-filter:blur(5px) saturate(200%) brightness(1.05);-webkit-backdrop-filter:blur(5px) saturate(200%) brightness(1.05);
+  box-shadow:var(--glass-shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg, var(--glass-rim) 0%, var(--glass-rim-2) 32%, var(--glass-rim-2) 62%, var(--glass-rim) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%);mix-blend-mode:soft-light}
+:root[data-theme="dark"] .glass::after{background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 45%)}
+
+/* ---------- the note screen ---------- */
+.topbar{position:absolute;left:0;right:0;top:65px;z-index:30;height:46px;display:flex;justify-content:space-between;padding:0 16px}
+.gbtn{width:46px;height:46px;border-radius:var(--r-btn);display:grid;place-items:center}
+.gbtn svg{width:21px;height:21px}
+.edge-top{position:absolute;inset:0 0 auto 0;height:128px;z-index:20;pointer-events:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  -webkit-mask-image:linear-gradient(#000 35%, transparent);mask-image:linear-gradient(#000 35%, transparent);
+  background:linear-gradient(var(--bg) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 45%, transparent)}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:122px 22px var(--pb,140px);transition:padding-bottom .32s}
+.note-date{font-size:13px;font-weight:500;color:var(--text-3);text-align:center;margin:0 0 10px}
+.note-title{display:block;width:100%;border:0;outline:0;background:transparent;margin:0 0 8px;font:inherit;
+  font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--text);caret-color:var(--accent)}
+.note-ed{outline:0;font-size:17px;line-height:1.5;caret-color:var(--accent);min-height:420px}
+.note-ed p, .note-ed div{margin:0 0 10px}
+.note-ed h2{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:16px 0 6px;line-height:1.3}
+.note-ed blockquote{margin:0 0 10px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);color:var(--text-2)}
+.note-ed ul{margin:0 0 10px;padding-left:24px}
+.note-ed ul li::marker, .note-ed ol li::marker{color:var(--accent);font-weight:700}
+.note-ed ol{margin:0 0 10px;padding-left:26px}
+.note-ed hr{border:0;height:2px;margin:18px 30%;background:var(--text-3);border-radius:2px}
+.note-ed ul.chk{list-style:none;padding-left:32px}
+.note-ed ul.chk li{position:relative;margin-bottom:4px}
+.note-ed ul.chk li::before{content:"";position:absolute;left:-31px;top:3px;width:20px;height:20px;border-radius:50%;
+  border:1.8px solid var(--check-border);cursor:pointer;transition:background .2s, border-color .2s}
+.note-ed ul.chk li.done{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--text-3)}
+.note-ed ul.chk li.done::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--accent)}
+.note-ed [data-sent]::after{content:attr(data-sent);display:inline-block;margin-left:8px;padding:2px 8px;border-radius:8px;
+  font-size:11.5px;font-weight:700;line-height:18px;vertical-align:2px;background:var(--accent-soft);color:var(--accent);
+  text-decoration:none;animation:pop .45s var(--spring)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.pic{margin:4px 0 12px;border-radius:16px;overflow:hidden;height:150px;animation:pop .45s var(--spring)}
+.pic svg{display:block;width:100%;height:100%}
+
+.hint{position:absolute;left:50%;bottom:44px;z-index:35;transform:translateX(-50%);padding:12px 18px;border-radius:16px;
+  display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap;transition:opacity .2s, transform .3s}
+.hint svg{width:18px;height:18px;color:var(--accent)}
+.editing .hint{opacity:0;transform:translate(-50%,12px)}
+.toast{position:absolute;left:50%;top:124px;z-index:60;max-width:345px;padding:11px 16px;border-radius:15px;
+  font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translate(-50%,-10px) scale(.96);pointer-events:none;transition:opacity .2s, transform .35s var(--spring)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- keyboard + toolbar: one block that slides up together ---------- */
+.kbw{position:absolute;left:0;right:0;bottom:0;z-index:40;transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.35,0,.65,1)}
+.editing .kbw{transform:none;transition:transform .36s cubic-bezier(.2,.9,.25,1)}
+/* the bar lands a beat after the keyboard with a small spring, like a drop settling */
+.tb{position:relative;display:flex;align-items:flex-end;gap:8px;padding:0 12px 8px}
+.tb > :not(.pop, .veil){opacity:0;transform:translateY(16px) scale(.94);transform-origin:50% 100%;transition:opacity .15s, transform .25s}
+.editing .tb > :not(.pop, .veil){opacity:1;transform:none;transition:opacity .25s .1s, transform .6s .08s var(--spring)}
+
+.kb{background:var(--kb-bg);padding:0 4px 38px;color:var(--kb-text);font-family:system-ui,-apple-system,Roboto,sans-serif}
+.sug{display:flex;align-items:center;height:44px;padding:0 6px}
+.sug button{flex:1;font-size:16px;color:var(--kb-sug);height:36px;border-radius:8px}
+.sug button + button{border-left:1px solid color-mix(in srgb, var(--kb-sug) 30%, transparent);border-radius:0}
+.sug .mic{flex:none;width:36px;display:grid;place-items:center}
+.sug .mic svg{width:20px;height:20px}
+.krow{display:flex;gap:5px;margin-bottom:10px}
+.krow:last-child{margin-bottom:0}
+.k{flex:1;height:44px;border-radius:7px;background:var(--kb-key);font-size:21px;display:grid;place-items:center;
+  box-shadow:0 1px 0 rgba(0,0,0,.18);transition:background .08s}
+.k:active{background:var(--kb-key2)}
+.k.sp{background:var(--kb-key2);font-size:15px}
+.k.sp:active{background:var(--kb-key)}
+.k svg{width:22px;height:22px}
+.k.w14{flex:1.45}.k.w5{flex:5;font-size:14px;color:var(--kb-sug)}.k.w16{flex:1.6}
+.kb.up .k.l{text-transform:uppercase}
+.kb.up .k.shift{background:var(--kb-key)}
+
+/* ---------- shared toolbar parts ---------- */
+.cap{height:56px;border-radius:var(--r-dock);padding:5px;display:flex;align-items:center}
+.tbtn{position:relative;width:46px;height:46px;flex:none;border-radius:var(--r-lens);display:grid;place-items:center;color:var(--text);
+  transition:transform .3s var(--spring), background .25s, box-shadow .25s, color .25s}
+.tbtn:active{transform:scale(.9)}
+.tbtn svg{width:23px;height:23px}
+.tbtn.on{background:var(--lens-bg);box-shadow:var(--lens-shadow);color:var(--accent)}
+.hide{width:56px;height:56px;flex:none;border-radius:var(--r-dock);display:grid;place-items:center;transition:transform .3s var(--spring)}
+.hide:active{transform:scale(.9)}
+.hide svg{width:24px;height:24px}
+.gl{font-family:var(--font);font-size:19px;font-weight:600;line-height:1}
+.gl.aa{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.gl.h{font-weight:800;font-size:20px}
+.gl.b{font-weight:800}
+.gl.i{font-style:italic;font-weight:500;font-family:Georgia, "Times New Roman", serif;font-size:21px}
+.gl.s{text-decoration:line-through;text-decoration-thickness:2px}
+
+/* 1 — capsule + popover with styles */
+.v1 .cap{flex:1;justify-content:space-between}
+.pop{position:absolute;left:12px;bottom:72px;height:52px;padding:3px;border-radius:18px;display:flex;gap:2px;
+  opacity:0;transform:translateY(10px) scale(.85);transform-origin:24px 100%;pointer-events:none;
+  transition:opacity .18s, transform .4s var(--spring)}
+.editing.pop-open .v1 .pop{opacity:1;transform:none;pointer-events:auto}
+
+/* 2 — the capsule flows into the style row */
+.v2 .cap{position:relative;overflow:hidden;width:var(--cw,250px);transition:width .5s var(--spring)}
+.v2 .pg{display:flex;flex:none;transition:transform .5s var(--spring), opacity .25s}
+.v2 .pg.fmt{position:absolute;left:5px;top:5px;transform:translateX(70%);opacity:0;pointer-events:none}
+.fmt-open .v2 .pg.main{transform:translateX(-70%);opacity:0;pointer-events:none}
+.fmt-open .v2 .pg.fmt{transform:none;opacity:1;pointer-events:auto}
+.v2 .sp{flex:1}
+
+/* 3 — the bar reads the line under the caret */
+.v3 .chips{flex:1;height:56px;border-radius:var(--r-dock);position:relative;overflow:hidden}
+.v3 .set{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 6px;overflow-x:auto;scrollbar-width:none;
+  transition:opacity .22s, transform .45s var(--spring);
+  -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.v3 .set::-webkit-scrollbar{display:none}
+[data-mode="start"] .v3 .set.line, [data-mode="line"] .v3 .set.start{opacity:0;transform:translateY(14px);pointer-events:none}
+.chip{flex:none;height:44px;padding:0 13px 0 10px;border-radius:15px;display:flex;align-items:center;gap:7px;
+  font-family:var(--font);font-size:14px;font-weight:700;background:var(--pill);transition:transform .3s var(--spring), background .2s, color .2s}
+.chip:active{transform:scale(.93)}
+.chip svg{width:20px;height:20px;flex:none}
+.chip .gl{font-size:16px;width:20px;text-align:center}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.chip.on{background:var(--lens-bg);box-shadow:var(--lens-shadow);color:var(--accent)}
+
+/* 4 — one round button, tools fan out on a quarter circle */
+.v4{justify-content:space-between}
+.v4 .hide{width:48px;height:48px;border-radius:50%;margin-bottom:4px}
+.fan{position:relative;width:60px;height:60px}
+.fan-main{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;z-index:2;transition:transform .45s var(--spring)}
+.fan-main svg{width:26px;height:26px;grid-area:1/1;transition:transform .45s var(--spring), opacity .2s}
+.fan-main .x{opacity:0;transform:rotate(-90deg) scale(.5)}
+.fan-open .fan-main .x{opacity:1;transform:none}
+.fan-open .fan-main .shapes{opacity:0;transform:rotate(90deg) scale(.5)}
+.fi{position:absolute;left:5px;top:5px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+  opacity:0;transform:scale(.3);pointer-events:none;
+  transition:transform .3s cubic-bezier(.4,0,.6,1), opacity .15s}
+.fi svg{width:22px;height:22px}
+.fi .gl{font-size:17px}
+.fi i{position:absolute;top:100%;margin-top:3px;font-style:normal;font-size:10.5px;font-weight:700;color:var(--text-2);white-space:nowrap}
+.fan-open .fi{opacity:1;transform:translate(var(--x),var(--y));pointer-events:auto;
+  transition:transform .55s var(--d) var(--spring), opacity .2s var(--d)}
+.veil{position:absolute;right:-40px;bottom:-20px;width:330px;height:300px;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at 82% 82%, color-mix(in srgb, var(--bg) 92%, transparent) 30%, transparent 70%)}
+.editing.fan-open .v4 .veil{opacity:1}
+
+/* 5 — a strip glued to the keyboard, every button signed */
+.v5{padding:0}
+.strip{width:100%;border-radius:20px 20px 0 0;background:var(--glass-bg-strong);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 -1px 0 var(--line), 0 -10px 28px rgba(0,0,0,.07)}
+.srow2{display:flex;gap:6px;padding:0 10px;height:0;overflow:hidden;opacity:0;transition:height .45s var(--spring), padding .45s var(--spring), opacity .2s}
+.row-open .srow2{height:56px;padding-top:10px;opacity:1}
+.srow2 .tbtn{flex:1;width:auto;height:44px;background:var(--pill);border-radius:13px}
+.srow2 .tbtn.on{background:var(--accent-soft)}
+.srow{display:flex;padding:4px 6px 2px}
+.lb{flex:1;height:58px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:11.5px;font-weight:700;color:var(--text-2);transition:transform .3s var(--spring), background .2s, color .2s}
+.lb:active{transform:scale(.92);background:var(--pill)}
+.lb svg{width:23px;height:23px;color:var(--text)}
+.lb .gl{font-size:18px;height:23px;display:grid;place-items:center;color:var(--text)}
+.lb.on{color:var(--accent)} .lb.on svg, .lb.on .gl{color:var(--accent)}
+.lb .more-ic{transition:transform .45s var(--spring)}
+.more-open .lb .more-ic{transform:rotate(90deg)}
+/* "Больше": a 4×2 grid of extra text tools that slides out inside the strip */
+.smore{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 10px;height:0;overflow:hidden;opacity:0;
+  transition:height .45s var(--spring), padding .45s var(--spring), opacity .2s}
+.more-open .smore{height:142px;padding-top:10px;opacity:1}
+.mb{height:62px;border-radius:14px;background:var(--pill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-size:11px;font-weight:700;color:var(--text-2);transition:transform .3s var(--spring), background .2s, color .2s}
+.mb:active{transform:scale(.92)}
+.mb svg{width:22px;height:22px;color:var(--text)}
+.mb .gl{font-size:18px;height:22px;display:grid;place-items:center;color:var(--text)}
+.mb.on{background:var(--accent-soft);color:var(--accent)} .mb.on svg, .mb.on .gl{color:var(--accent)}
+.gl.u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+</style>
+</head>
+<body>
+<aside class="side">
+  <h1>Панель над клавиатурой</h1>
+  <p class="lead">Пять вариантов для редактора заметок. Нажмите на текст заметки: клавиатура и панель выезжают вместе. Кнопки работают по-настоящему.</p>
+  <div class="seg" id="theme"><button data-t="light">Светлая</button><button data-t="dark">Тёмная</button></div>
+  <ol class="vars" id="vars"></ol>
+</aside>
+
+<main class="stage" id="stage">
+  <div class="fitbox" id="fitbox">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen" data-mode="line">
+        <div class="scroll" id="scroll">
+          <div class="note-date">9 декабря, 18:40</div>
+          <input class="note-title" id="title" value="Блины на выходные" placeholder="Заголовок">
+          <div class="note-ed" id="ed" contenteditable="true" spellcheck="false">
+            <p>Смешать муку, молоко и два яйца. Дать тесту постоять 20 минут. Жарить на горячей сковороде, тонко.</p>
+            <ul class="chk"><li>Мука</li><li class="done">Молоко</li><li>Яйца</li></ul>
+            <p>Подавать со сметаной или вареньем.</p>
+            <p>Позвать Еву в воскресенье</p>
+          </div>
+        </div>
+        <div class="edge-top"></div>
+        <div class="topbar">
+          <button class="gbtn glass" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button class="gbtn glass" aria-label="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/></svg></button>
+        </div>
+        <div class="hint glass" id="hint"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/></svg>Нажмите на текст, чтобы писать</div>
+        <div class="toast glass" id="toast"></div>
+        <div class="kbw" id="kbw">
+          <div class="tb" id="tb"></div>
+          <div class="kb" id="kb"></div>
+        </div>
+        <div class="status"><span id="time"></span><span class="battery"></span></div>
+        <div class="camera"></div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+  <button class="replay" id="replay">Убрать и показать клавиатуру ещё раз</button>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const screen = $('screen'), ed = $('ed'), title = $('title'), tb = $('tb'), kbw = $('kbw');
+document.execCommand('defaultParagraphSeparator', false, 'p');
+
+/* ---------- icons: geometric, stroke 1.75 like the app ---------- */
+const sv = (inner, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
+const I = {
+  aa: '<span class="gl aa">Aa</span>',
+  h: '<span class="gl h">H</span>', b: '<span class="gl b">B</span>', i: '<span class="gl i">I</span>', s: '<span class="gl s">S</span>',
+  check: sv('<circle cx="6.3" cy="7" r="2.9"/><path d="m5 7.1 1 1 1.7-1.9"/><circle cx="6.3" cy="17" r="2.9"/><path d="M12 7h8.5M12 17h8.5"/>'),
+  list: sv('<path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17.5" r="1.6"/></g>'),
+  photo: sv('<rect x="3.2" y="4.5" width="17.6" height="15" rx="3.4"/><circle cx="15.6" cy="9.4" r="1.9"/><path d="m3.6 17.3 5.5-5.8 4.9 5 2.3-2.2 4.1 3.8"/>'),
+  task: sv('<circle cx="15.6" cy="12" r="5.4"/><path d="M2.8 12h7.4M7.4 9.1l2.9 2.9-2.9 2.9"/>'),
+  inbox: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M7.6 13.4h2.3l.9 1.7h2.4l.9-1.7h2.3" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.4v4M10.3 9.8 12 11.5l1.7-1.7" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  today: `<svg viewBox="0 0 24 24"><path d="M12 4.6 20 18.4H4z" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13.9" r="2.3" fill="var(--bg)"/></svg>`,
+  undo: sv('<path d="M8.5 6.5 4 11l4.5 4.5"/><path d="M4 11h10.5a5 5 0 0 1 0 10H12"/>'),
+  redo: sv('<path d="M15.5 6.5 20 11l-4.5 4.5"/><path d="M20 11H9.5a5 5 0 0 0 0 10H12"/>'),
+  more: `<svg class="more-ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>`,
+  ol: sv('<path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10"/><g fill="currentColor" stroke="none" font-family="Manrope, sans-serif" font-size="6.5" font-weight="800"><text x="3" y="8.8">1</text><text x="3" y="14.3">2</text><text x="3" y="19.8">3</text></g>'),
+  u: '<span class="gl u">U</span>',
+  mark: sv('<path d="m13.8 4.6 5.6 5.6-7.6 7.6H6.2v-5.6z"/><path d="m11 7.4 5.6 5.6"/><path d="M3.5 21h17" stroke="var(--accent)" stroke-width="2.6"/>'),
+  hr: sv('<path d="M3.5 12h17" stroke-width="2.2"/><path d="M7 6h10M7 18h10" opacity=".45"/>'),
+  clear: sv('<path d="M5 5.5h11M10.5 5.5 7.8 19"/><path d="m14.5 14 5.5 5.5M20 14l-5.5 5.5"/>'),
+  quote: sv('<path d="M5 6h13M9 12h11M9 18h11"/><path d="M5 11v8" stroke-width="2.4"/>'),
+  back: sv('<path d="m14.5 6-6 6 6 6"/>', 'stroke-width="2.1"'),
+  kbdown: sv('<rect x="3" y="3.5" width="18" height="11.5" rx="2.8"/><path d="M7 7.6h.01M10.3 7.6h.01M13.7 7.6h.01M17 7.6h.01M8.5 11.3h7"/><path d="m9 18.3 3 2.7 3-2.7"/>'),
+  shapes: sv('<circle cx="8" cy="8" r="4.2"/><path d="M16.5 3.8 21 11.5h-9z"/><rect x="3.8" y="14.2" width="8" height="7" rx="1.8"/><path d="M14.5 17.7h6.5M17.75 14.5v6.5" stroke-width="2"/>', 'class="shapes"'),
+  x: sv('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', 'class="x" stroke-width="2.2"'),
+  mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+  shift: sv('<path d="M12 4 4 12h4.5v7h7v-7H20z"/>'),
+  del: sv('<path d="M8 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8l-6-7z"/><path d="m11 9 6 6M17 9l-6 6"/>'),
+  enter: sv('<path d="M19 5v6a3 3 0 0 1-3 3H5"/><path d="m9 10-4 4 4 4"/>'),
+};
+const tbtn = (cmd, icon, label, cls='') => `<button class="tbtn ${cls}" data-cmd="${cmd}" aria-label="${label}" title="${label}">${icon}</button>`;
+const chip = (cmd, icon, label, cls='') => `<button class="chip ${cls}" data-cmd="${cmd}">${icon}<span>${label}</span></button>`;
+const mb = (cmd, icon, label) => `<button class="mb" data-cmd="${cmd}" aria-label="${label}">${icon}<span>${label}</span></button>`;
+const lb = (cmd, icon, label) => `<button class="lb" data-cmd="${cmd}">${icon}<span>${label}</span></button>`;
+const hideBtn = (cls='') => `<button class="hide glass ${cls}" data-cmd="hide" aria-label="Убрать клавиатуру" title="Убрать клавиатуру">${I.kbdown}</button>`;
+const STYLES = tbtn('h', I.h, 'Заголовок') + tbtn('bold', I.b, 'Жирный') + tbtn('italic', I.i, 'Курсив') + tbtn('strikeThrough', I.s, 'Зачёркнутый');
+
+/* ---------- the five variants ---------- */
+const VARIANTS = [
+  { name:'Капсула', idea:'Та же стеклянная капсула, что и нижняя панель приложения, только над клавиатурой. «Aa» открывает над ней маленькое окно стилей.',
+    plus:'сразу знакома, всё на виду', minus:'шесть значков без подписей',
+    html:() => `<div class="pop glass">${STYLES}</div>
+      <div class="cap glass">${tbtn('pop', I.aa, 'Стиль текста')}${tbtn('check', I.check, 'Чек-лист')}${tbtn('list', I.list, 'Список')}${tbtn('photo', I.photo, 'Фото')}${tbtn('inbox', I.task, 'Сделать задачей')}${tbtn('undo', I.undo, 'Отменить')}</div>
+      ${hideBtn()}` },
+  { name:'Перетекание', idea:'Пять главных кнопок. «Aa» не открывает окно: капсула сама перетекает в ряд стилей и растягивается под него. Стрелка возвращает обратно.',
+    plus:'мало кнопок, нет второго слоя поверх текста', minus:'стили на одно нажатие дальше',
+    html:() => `<div class="cap glass" id="cap">
+        <div class="pg main">${tbtn('fmt', I.aa, 'Стиль текста')}${tbtn('check', I.check, 'Чек-лист')}${tbtn('list', I.list, 'Список')}${tbtn('photo', I.photo, 'Фото')}${tbtn('inbox', I.task, 'Сделать задачей')}</div>
+        <div class="pg fmt">${tbtn('fmt', I.back, 'Назад')}${STYLES}${tbtn('quote', I.quote, 'Цитата')}</div>
+      </div><span class="sp"></span>${hideBtn()}` },
+  { name:'Умная строка', idea:'Панель смотрит, где курсор. На пустой строке предлагает, с чего начать. На строке с текстом предлагает сделать из неё задачу во Входящие или на Сегодня.',
+    plus:'заметка и задачи связаны, у других приложений такого нет', minus:'кнопки меняются, нужно пару раз увидеть',
+    html:() => `<div class="chips glass">
+        <div class="set start">${chip('check', I.check, 'Чек-лист')}${chip('list', I.list, 'Список')}${chip('h', I.h, 'Заголовок')}${chip('photo', I.photo, 'Фото')}</div>
+        <div class="set line">${chip('inbox', I.inbox, 'Во Входящие', 'acc')}${chip('today', I.today, 'На сегодня', 'acc')}${chip('check', I.check, 'Чек-лист')}${chip('bold', I.b, 'Жирный')}</div>
+      </div>${hideBtn()}` },
+  { name:'Веер', idea:'Над клавиатурой одна круглая кнопка с фигурами. Нажатие раскрывает инструменты четвертью круга, как на плакате Баухауса.',
+    plus:'текст почти ничем не закрыт', minus:'инструменты спрятаны, лишнее нажатие',
+    html:() => { const items = [['check',I.check,'Чек-лист'],['list',I.list,'Список'],['h',I.h,'Заголовок'],['photo',I.photo,'Фото'],['inbox',I.task,'В задачу']];
+      const r = 132, fan = items.map(([c,ic,l],i) => { const a = (180 - i*22.5) * Math.PI/180;
+        return `<button class="fi glass" data-cmd="${c}" aria-label="${l}" style="--x:${(Math.cos(a)*r).toFixed(1)}px;--y:${(-Math.sin(a)*r - 14).toFixed(1)}px;--d:${i*35}ms">${ic}<i>${l}</i></button>`; }).join('');
+      return `<div class="veil"></div>${hideBtn()}<div class="fan">${fan}<button class="fan-main glass" data-cmd="fan" aria-label="Инструменты">${I.shapes}${I.x}</button></div>`; } },
+  { name:'С подписями', idea:'Полоса прилегает к клавиатуре, у каждой кнопки есть подпись. «Стиль» выдвигает ряд H B I S. «Больше» открывает остальные инструменты для текста.',
+    plus:'понятно с первого взгляда любому, крупные кнопки', minus:'на 20 px выше, тексту меньше места',
+    html:() => `<div class="strip"><div class="srow2">${STYLES}</div>
+      <div class="smore">${mb('ol', I.ol, 'Нумерация')}${mb('quote', I.quote, 'Цитата')}${mb('underline', I.u, 'Подчеркнуть')}${mb('mark', I.mark, 'Маркер')}${mb('hr', I.hr, 'Разделитель')}${mb('clear', I.clear, 'Без стиля')}${mb('undo', I.undo, 'Отменить')}${mb('redo', I.redo, 'Вернуть')}</div>
+      <div class="srow">${lb('row', I.aa, 'Стиль')}${lb('check', I.check, 'Чек-лист')}${lb('list', I.list, 'Список')}${lb('photo', I.photo, 'Фото')}${lb('inbox', I.task, 'В задачу')}${lb('more', I.more, 'Больше')}</div></div>` },
+];
+
+let V = Math.min(+localStorage.getItem('cloud9.tb.v') || 5, VARIANTS.length);
+function renderVars(){
+  $('vars').innerHTML = VARIANTS.map((v, i) => `<li><button class="var ${V===i+1?'on':''}" data-v="${i+1}">
+    <span class="n">${i+1}</span><b>${v.name}</b><p>${v.idea}</p>
+    <span class="pm"><em>Плюс:</em> ${v.plus}. <em>Минус:</em> ${v.minus}.</span></button></li>`).join('');
+}
+function renderBar(){
+  screen.classList.remove('pop-open', 'fmt-open', 'row-open', 'more-open', 'fan-open');
+  tb.className = 'tb v' + V;
+  tb.innerHTML = VARIANTS[V-1].html();
+  fitCap(); sync(); pad();
+}
+// keep focus in the note: buttons on the bar and the keyboard never steal it
+document.querySelector('.side').addEventListener('mousedown', e => { if (e.target.closest('.var, .seg')) e.preventDefault(); });
+$('vars').addEventListener('click', e => {
+  const b = e.target.closest('.var'); if (!b) return;
+  V = +b.dataset.v; localStorage.setItem('cloud9.tb.v', V); renderVars(); renderBar();
+  if (!editing()) setTimeout(focusEnd, 60);
+});
+kbw.addEventListener('mousedown', e => e.preventDefault());
+
+/* ---------- keyboard ---------- */
+const ROWS = [[...'йцукенгшщзх'], [...'фывапролджэ'], ['shift', ...'ячсмитьбю', 'del'], ['123', ',', 'space', '.', 'enter']];
+const SUG = ['тонко', 'тонкий', 'тонкое'];
+$('kb').innerHTML = `<div class="sug">${SUG.map(w => `<button data-w="${w}">${w}</button>`).join('')}<span class="mic">${I.mic}</span></div>` +
+  ROWS.map(r => `<div class="krow">${r.map(k => {
+    if (k === 'shift') return `<button class="k sp w14 shift" data-k="shift">${I.shift}</button>`;
+    if (k === 'del') return `<button class="k sp w14" data-k="del">${I.del}</button>`;
+    if (k === '123') return `<button class="k sp w14" data-k="123">?123</button>`;
+    if (k === 'space') return `<button class="k w5" data-k="space">Русский</button>`;
+    if (k === 'enter') return `<button class="k sp w16" data-k="enter">${I.enter}</button>`;
+    return `<button class="k ${/[а-яё]/.test(k) ? 'l' : 'sp'}" data-k="${k}">${k}</button>`;
+  }).join('')}</div>`).join('');
+let shift = false;
+$('kb').addEventListener('click', e => {
+  const w = e.target.closest('[data-w]'), k = e.target.closest('.k');
+  if (!w && !k) return;
+  if (!editing()) focusEnd();
+  if (w) return type(w.dataset.w + ' ');
+  const v = k.dataset.k;
+  if (v === 'shift') { shift = !shift; $('kb').classList.toggle('up', shift); return; }
+  if (v === '123') return;
+  if (v === 'del') return document.execCommand('delete');
+  if (v === 'enter') { if (document.activeElement === title) { ed.focus(); caretTo(ed.firstElementChild, true); } else document.execCommand('insertParagraph'); return; }
+  type(v === 'space' ? ' ' : shift ? v.toUpperCase() : v);
+  if (shift) { shift = false; $('kb').classList.remove('up'); }
+});
+const type = s => document.execCommand('insertText', false, s);
+
+/* ---------- show / hide with focus ---------- */
+const editing = () => document.activeElement === ed || document.activeElement === title;
+function caretTo(el, start){
+  const r = document.createRange(); r.selectNodeContents(el || ed); r.collapse(!!start);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+function focusEnd(){ ed.focus(); caretTo(ed.lastElementChild, false); }
+function onFocus(){ screen.classList.toggle('editing', editing()); if (!editing()) screen.classList.remove('pop-open', 'fan-open'); pad(); sync(); }
+for (const el of [ed, title]) { el.addEventListener('focus', onFocus); el.addEventListener('blur', () => setTimeout(onFocus)); }
+$('scroll').addEventListener('click', e => { if (e.target === $('scroll')) focusEnd(); });
+// leave room for keyboard + bar so the caret never ends up behind them
+function pad(){ $('scroll').style.setProperty('--pb', (screen.classList.contains('editing') ? kbw.offsetHeight + 24 : 140) + 'px'); }
+$('replay').onclick = () => { document.activeElement.blur(); setTimeout(focusEnd, 700); };
+
+/* ---------- toolbar actions ---------- */
+function curBlock(){
+  const n = getSelection().anchorNode; if (!n || !ed.contains(n)) return null;
+  const el = (n.nodeType === 3 ? n.parentElement : n).closest('li, p, h2, blockquote, div, figure');
+  return el && el !== ed && ed.contains(el) ? el : null;
+}
+tb.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]'); if (!b) return;
+  const c = b.dataset.cmd;
+  if (c === 'hide') return document.activeElement.blur();
+  if (c === 'pop') { screen.classList.toggle('pop-open'); return sync(); }
+  if (c === 'fmt') { screen.classList.toggle('fmt-open'); fitCap(); return sync(); }
+  if (c === 'row' || c === 'more') {
+    screen.classList.toggle(c + '-open'); screen.classList.remove(c === 'row' ? 'more-open' : 'row-open');
+    setTimeout(pad, 460); return sync();
+  }
+  if (c === 'fan') return screen.classList.toggle('fan-open');
+  if (document.activeElement !== ed) { ed.focus(); caretTo(ed.firstElementChild, true); }
+  const blk = curBlock();
+  if (['bold', 'italic', 'strikeThrough', 'underline', 'undo', 'redo'].includes(c)) document.execCommand(c);
+  else if (c === 'ol') document.execCommand('insertOrderedList');
+  else if (c === 'mark') { document.execCommand('styleWithCSS', false, true); document.execCommand('hiliteColor', false, marked() ? 'transparent' : MARK); document.execCommand('styleWithCSS', false, false); }
+  else if (c === 'hr') document.execCommand('insertHTML', false, '<hr><p><br></p>');
+  else if (c === 'clear') { document.execCommand('removeFormat'); if (blk && blk.tagName !== 'P' && blk.tagName !== 'LI') document.execCommand('formatBlock', false, 'p'); }
+  else if (c === 'h') document.execCommand('formatBlock', false, blk?.tagName === 'H2' ? 'p' : 'h2');
+  else if (c === 'quote') document.execCommand('formatBlock', false, blk?.tagName === 'BLOCKQUOTE' ? 'p' : 'blockquote');
+  else if (c === 'check' || c === 'list') toggleList(c === 'check');
+  else if (c === 'photo') document.execCommand('insertHTML', false, `<figure class="pic" contenteditable="false">${PIC}</figure><p><br></p>`);
+  else if (c === 'inbox' || c === 'today') toTask(c);
+  screen.classList.remove('fan-open');
+  sync();
+});
+// highlighter: ochre from the palette, see-through so the text stays readable
+const MARK = 'rgba(217, 164, 65, 0.4)';
+const marked = () => String(document.queryCommandValue('hiliteColor')).replace(/\s/g, '') === MARK.replace(/\s/g, '');
+function toggleList(chk){
+  let ul = curBlock()?.closest('ul');
+  if (ul) { if (ul.classList.contains('chk') === chk) document.execCommand('insertUnorderedList'); else ul.classList.toggle('chk', chk); return; }
+  document.execCommand('insertUnorderedList');
+  ul = curBlock()?.closest('ul'); if (ul) ul.classList.toggle('chk', chk);
+}
+function toTask(kind){
+  const blk = curBlock(), text = blk?.textContent.trim();
+  if (!text) return toast('Сначала напишите строку, из неё получится задача');
+  blk.dataset.sent = kind === 'today' ? '▲ Сегодня' : '● Входящие';
+  toast(`«${text.length > 18 ? text.slice(0, 17) + '…' : text}» ${kind === 'today' ? 'теперь в Сегодня' : 'теперь во Входящих'}`);
+}
+let tt;
+function toast(s){ const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+// tick a checklist item by tapping its circle
+ed.addEventListener('click', e => {
+  const li = e.target.closest('ul.chk > li'); if (!li) return;
+  if (e.clientX - li.getBoundingClientRect().left < 0) li.classList.toggle('done');
+});
+// a new line split off a ticked item or a sent task starts clean
+ed.addEventListener('input', e => { const b = curBlock(); if (b && (e.inputType === 'insertParagraph' || !b.textContent.trim())) { b.classList.remove('done'); delete b.dataset.sent; } });
+
+/* the lit state of buttons follows the caret; variant 3 also swaps its set */
+function sync(){
+  const blk = editing() ? curBlock() : null, inEd = document.activeElement === ed;
+  const on = {
+    bold: inEd && document.queryCommandState('bold'), italic: inEd && document.queryCommandState('italic'),
+    strikeThrough: inEd && document.queryCommandState('strikeThrough'),
+    h: blk?.tagName === 'H2', quote: blk?.tagName === 'BLOCKQUOTE',
+    check: !!blk?.closest('ul.chk'), list: !!blk?.closest('ul:not(.chk)'),
+    underline: inEd && document.queryCommandState('underline'), ol: !!blk?.closest('ol'), mark: inEd && marked(),
+    pop: screen.classList.contains('pop-open'), row: screen.classList.contains('row-open'), more: screen.classList.contains('more-open'),
+  };
+  tb.querySelectorAll('[data-cmd]').forEach(b => b.classList.toggle('on', !!on[b.dataset.cmd]));
+  screen.dataset.mode = blk && blk.textContent.trim() ? 'line' : 'start';
+}
+document.addEventListener('selectionchange', sync);
+// variant 2: the capsule takes the width of the row it shows
+function fitCap(){
+  const cap = $('cap'); if (!cap) return;
+  const pg = cap.querySelector(screen.classList.contains('fmt-open') ? '.fmt' : '.main');
+  cap.style.setProperty('--cw', pg.scrollWidth + 10 + 'px');
+}
+
+/* the "photo" a tap inserts: Bauhaus shapes in the app's palette */
+const PIC = `<svg viewBox="0 0 350 150" preserveAspectRatio="xMidYMid slice"><rect width="350" height="150" fill="#D9A441"/>
+  <circle cx="110" cy="80" r="58" fill="#3557A8"/><path d="M210 140 262 40 314 140z" fill="#C8553D"/><rect x="40" y="112" width="80" height="22" rx="4" fill="#23211E"/></svg>`;
+
+/* ---------- theme, clock, fitting the phone ---------- */
+function setTheme(t){
+  document.documentElement.dataset.theme = t; localStorage.setItem('cloud9.tb.theme', t);
+  $('theme').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+}
+$('theme').onclick = e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); };
+setTheme(localStorage.getItem('cloud9.tb.theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+const tick = () => $('time').textContent = new Date().toLocaleTimeString('ru', { hour:'2-digit', minute:'2-digit' });
+setInterval(tick, 5000); tick();
+function fit(){
+  const st = $('stage'), k = Math.min(1, (st.clientHeight - 60) / 876, st.clientWidth / 417);
+  $('phone').style.transform = `scale(${k})`;
+  Object.assign($('fitbox').style, { width: 417 * k + 'px', height: 876 * k + 'px' });
+}
+addEventListener('resize', fit); fit();
+renderVars(); renderBar();
+</script>
+</body>
+</html>
