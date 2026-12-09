@@ -8,12 +8,14 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
-  body{display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;
+  body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px;
     background:#dfe3ea;color:#1c1c1e;font:14px -apple-system,system-ui,sans-serif}
-  .controls{display:flex;gap:8px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   select,button{font:inherit;color:inherit;background:#fff;border:1px solid #c5cad3;border-radius:8px;padding:6px 12px;cursor:pointer}
   .stage{flex:1;min-height:0;width:100%;position:relative}
-  .phone{position:absolute;top:50%;left:50%;padding:12px;background:#111;box-shadow:0 24px 60px #0004, inset 0 0 0 2px #444}
+  .rack{position:absolute;top:50%;left:50%;display:grid;gap:44px 40px;justify-items:center}
+  .unit{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .phone{position:relative;padding:12px;background:#111;box-shadow:0 24px 60px #0004, inset 0 0 0 2px #444}
   .screen{position:relative;overflow:hidden;background:#fff}
   iframe{display:block;width:100%;height:100%;border:0}
   .status{position:absolute;inset:0 0 auto 0;display:flex;align-items:center;justify-content:space-between;
@@ -33,18 +35,28 @@
 <body>
   <div class="controls">
     <select id="device" aria-label="Устройство"></select>
+    <select id="theme" aria-label="Тема">
+      <option value="system">Тема: как в системе</option>
+      <option value="light">Тема: светлая</option>
+      <option value="dark">Тема: тёмная</option>
+    </select>
+    <select id="view" aria-label="Экран">
+      <option value="">Экран: свободно</option>
+      <option value="home">Домой</option>
+      <option value="today">Сегодня</option>
+      <option value="projects">Проекты</option>
+      <option value="project">Проект «Презентация»</option>
+      <option value="forecast">Календарь</option>
+      <option value="inbox">Входящие</option>
+      <option value="anytime">В любое время</option>
+      <option value="someday">Когда-нибудь</option>
+      <option value="logbook">Журнал</option>
+      <option value="task">Карточка задачи</option>
+      <option value="settings">Настройки</option>
+    </select>
     <button id="reload">Перезагрузить</button>
   </div>
-  <div class="stage" id="stage">
-    <div class="phone" id="phone">
-      <div class="screen" id="screen">
-        <iframe id="app" src="/" title="Cloud 9"></iframe>
-        <div class="status" id="status"><span id="time"></span><span class="battery"></span></div>
-        <div class="camera" id="camera"></div>
-        <div class="home" id="home"></div>
-      </div>
-    </div>
-  </div>
+  <div class="stage" id="stage"><div class="rack" id="rack"></div></div>
 <script>
 // w/h: CSS pixels of the screen; top/bottom: system insets the app must avoid
 const DEVICES = {
@@ -53,47 +65,114 @@ const DEVICES = {
   android: { name:'Android (412×915)',    w:412, h:915, top:40, bottom:24, radius:40, camera:[14,14,13] },
   se:      { name:'iPhone SE (375×667)',  w:375, h:667, top:20, bottom:0,  radius:4,  camera:null },
 };
+// screens the "Экран" control opens (ids come from the demo data)
+const VIEWS = {
+  home:     "S.tab='home'; S.hstack=[{v:'hub'}]",
+  today:    "S.tab='today'",
+  projects: "S.tab='projects'; S.stack=[{v:'home'}]",
+  project:  "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
+  forecast: "S.tab='forecast'",
+  inbox:    "S.tab='projects'; S.stack=[{v:'home'},{v:'inbox'}]",
+  anytime:  "S.tab='projects'; S.stack=[{v:'home'},{v:'list', kind:'anytime'}]",
+  someday:  "S.tab='projects'; S.stack=[{v:'home'},{v:'list', kind:'someday'}]",
+  logbook:  "S.tab='projects'; S.stack=[{v:'home'},{v:'list', kind:'logbook'}]",
+  task:     "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
+  settings: "S.tab='home'; S.hstack=[{v:'hub'}]",
+};
+const AFTER = { task:"openTask('t11')", settings:'settingsSheet()' };
+
 const $ = id => document.getElementById(id);
-let d;
+const pref = (k, def) => localStorage.getItem('cloud9.preview.' + k) ?? def;
+const setPref = (k, v) => localStorage.setItem('cloud9.preview.' + k, v);
+let d, units = [];
 
 for (const [id, dev] of Object.entries(DEVICES)) $('device').add(new Option(dev.name, id));
 $('device').value = DEVICES[localStorage.getItem('cloud9.preview')] ? localStorage.getItem('cloud9.preview') : 'iphone';
+$('view').value = VIEWS[pref('view')] ? pref('view') : '';
+try { $('theme').value = JSON.parse(localStorage.getItem('cloud9.v1'))?.theme || 'system'; } catch {}
 
-function applyInsets(){
-  const root = $('app').contentDocument?.documentElement;
+function build(){
+  $('rack').innerHTML = '';
+  units = [0].map(() => {
+    const el = document.createElement('div');
+    el.className = 'unit';
+    el.innerHTML = `<div class="phone"><div class="screen"><iframe src="/" title="Cloud 9"></iframe>
+        <div class="status"><span class="time"></span><span class="battery"></span></div>
+        <div class="camera"></div><div class="home"></div></div></div>`;
+    $('rack').appendChild(el);
+    const u = { el, ifr: el.querySelector('iframe') };
+    u.ifr.addEventListener('load', () => setup(u));
+    return u;
+  });
+  select();
+}
+
+// runs after the app loads: system insets, then the chosen screen
+function setup(u){
+  if (!u.ifr.contentDocument) return;
+  insets(u);
+  if ($('view').value) openView(u, $('view').value);
+  tick();
+}
+function run(u, code){ try { u.ifr.contentWindow.eval(code); } catch (e) { console.warn(e); } }
+function openView(u, view){
+  run(u, `if(document.getElementById('sheet').classList.contains('on')) closeSheet();
+    ${VIEWS[view]}; navDir='fade'; document.getElementById('screen').scrollTop=0; render(); placeLens(false);
+    ${AFTER[view] || ''}`);
+}
+
+function insets(u){
+  const root = u.ifr.contentDocument?.documentElement;
   if (!root) return;
   root.style.setProperty('--safe-area-inset-top', d.top + 'px');
   root.style.setProperty('--safe-area-inset-bottom', d.bottom + 'px');
 }
+// pick the grid (one row, two rows…) that lets the phones be the largest
 function fit(){
-  const k = Math.min(1, $('stage').clientWidth / (d.w + 24), $('stage').clientHeight / (d.h + 24));
-  $('phone').style.transform = `translate(-50%,-50%) scale(${k})`;
+  const n = units.length, W = d.w + 24, H = d.h + 24, gx = 40, gy = 44;
+  const sw = $('stage').clientWidth, sh = $('stage').clientHeight;
+  let best = { k:0, cols:1 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const k = Math.min(1, sw / (cols * W + (cols - 1) * gx), sh / (rows * H + (rows - 1) * gy));
+    if (k > best.k + 1e-6) best = { k, cols };
+  }
+  $('rack').style.gridTemplateColumns = `repeat(${best.cols}, auto)`;
+  $('rack').style.transform = `translate(-50%,-50%) scale(${best.k})`;
 }
 function select(){
   d = DEVICES[$('device').value];
   localStorage.setItem('cloud9.preview', $('device').value);
-  Object.assign($('screen').style, { width:d.w+'px', height:d.h+'px', borderRadius:d.radius+'px' });
-  // SE has a physical bezel above and below the screen instead of rounded corners
-  Object.assign($('phone').style, { borderRadius:(d.radius+12)+'px' });
-  Object.assign($('status').style, { height:d.top+'px', padding:d.top > 30 ? '0 28px' : '0 8px' });
-  const c = $('camera');
-  c.hidden = !d.camera;
-  if (d.camera) Object.assign(c.style, { width:d.camera[0]+'px', height:d.camera[1]+'px', top:d.camera[2]+'px', borderRadius:d.camera[1]+'px' });
-  $('home').hidden = !d.bottom;
-  applyInsets(); fit();
+  for (const u of units) {
+    const q = s => u.el.querySelector(s);
+    Object.assign(q('.screen').style, { width:d.w+'px', height:d.h+'px', borderRadius:d.radius+'px' });
+    // SE has a physical bezel above and below the screen instead of rounded corners
+    q('.phone').style.borderRadius = (d.radius + 12) + 'px';
+    Object.assign(q('.status').style, { height:d.top+'px', padding:d.top > 30 ? '0 28px' : '0 8px' });
+    const c = q('.camera');
+    c.hidden = !d.camera;
+    if (d.camera) Object.assign(c.style, { width:d.camera[0]+'px', height:d.camera[1]+'px', top:d.camera[2]+'px', borderRadius:d.camera[1]+'px' });
+    q('.home').hidden = !d.bottom;
+    insets(u);
+  }
+  fit();
 }
-// clock and status-bar colour follow the app's current theme
+// clock and status-bar colour follow each app's current theme
 function tick(){
-  $('time').textContent = new Date().toLocaleTimeString('ru', { hour:'2-digit', minute:'2-digit' });
-  $('status').classList.toggle('dark', $('app').contentDocument?.documentElement.dataset.theme === 'dark');
+  const time = new Date().toLocaleTimeString('ru', { hour:'2-digit', minute:'2-digit' });
+  for (const u of units) {
+    u.el.querySelector('.time').textContent = time;
+    u.el.querySelector('.status').classList.toggle('dark', u.ifr.contentDocument?.documentElement?.dataset.theme === 'dark');
+  }
 }
 
 $('device').onchange = select;
-$('reload').onclick = () => $('app').contentWindow.location.reload();
-$('app').addEventListener('load', () => { applyInsets(); tick(); });
+$('theme').onchange = () => { for (const u of units) run(u, `S.theme='${$('theme').value}'; render();`); tick(); };
+$('view').onchange = () => { setPref('view', $('view').value); if ($('view').value) for (const u of units) openView(u, $('view').value); };
+$('reload').onclick = () => units.forEach(u => u.ifr.contentWindow.location.reload());
 addEventListener('resize', fit);
 setInterval(tick, 500);
-select(); tick();
+build();
 </script>
 </body>
 </html>

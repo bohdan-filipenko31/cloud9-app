@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Cloud 9</title>
-<meta name="theme-color" id="themeColor" content="#FBF8F3">
+<meta name="theme-color" id="themeColor" content="#F6F1E7">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,67 +15,77 @@
 <link rel="icon" id="favicon" href="icons/cloud9-light.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
 <style>
 /* =========================================================
    Cloud 9 — design tokens
    ========================================================= */
 :root{
-  --navy:#1F2A44; --cream:#F2E9DC; --coral:#E76F51; --amber:#F4A261;
+  --page:#ECE5D8;
+  --bg:#F6F1E7;
+  --surface:#FFFDF8;
+  --text:#23211E;
+  --text-2:rgba(35,33,30,.62);
+  --text-3:rgba(35,33,30,.38);
+  --line:rgba(35,33,30,.10);
+  --pill:rgba(35,33,30,.06);
+  --accent:#C8553D;
+  --accent-soft:rgba(200,85,61,.13);
+  --heading:var(--text);
+  --check-border:rgba(35,33,30,.34);
+  --danger:#B23A2A;
+  --on-accent:#FFFDF8; /* text and marks on accent fills */
+  --on-danger:#FFFDF8;
+  --card-shadow:0 1px 2px rgba(35,33,30,.05);
 
-  --page:#E9E1D5;
-  --bg:#FBF8F3;
-  --surface:#FFFFFF;
-  --text:#1F2A44;
-  --text-2:rgba(31,42,68,.58);
-  --text-3:rgba(31,42,68,.36);
-  --line:rgba(31,42,68,.09);
-  --pill:rgba(31,42,68,.065);
-  --accent:#E76F51;
-  --accent-soft:rgba(231,111,81,.13);
-  --heading:#E76F51;
-  --check-border:rgba(31,42,68,.32);
-  --danger:#E5484D;
-
-  --glass-bg:rgba(255,255,255,.26);
-  --glass-bg-strong:rgba(255,255,255,.72);
+  --glass-bg:rgba(255,253,248,.28);
+  --glass-bg-strong:rgba(255,253,248,.78);
   --glass-rim:rgba(255,255,255,.95);
   --glass-rim-2:rgba(255,255,255,.25);
-  --glass-shadow:0 12px 32px rgba(31,42,68,.16), 0 2px 6px rgba(31,42,68,.07);
-  --lens-bg:rgba(255,255,255,.7);
-  --lens-shadow:0 2px 10px rgba(31,42,68,.12), inset 0 0 0 .5px rgba(31,42,68,.06);
-  --scrim:rgba(20,27,45,.22);
+  --glass-shadow:0 12px 32px rgba(35,33,30,.14), 0 2px 6px rgba(35,33,30,.06);
+  --lens-bg:rgba(255,253,248,.72);
+  --lens-shadow:0 2px 10px rgba(35,33,30,.10), inset 0 0 0 .5px rgba(35,33,30,.06);
+  --scrim:rgba(35,33,30,.24);
 
-  --c-inbox:#2F80ED; --c-today:#F5B301; --c-upcoming:#E5484D; --c-anytime:#14A38B;
-  --c-someday:#C3A56B; --c-logbook:#3DAA5C; --c-area:rgba(31,42,68,.45);
+  /* sections are told apart by shape, not colour: circle = Inbox, triangle = Today,
+     calendar = Upcoming, semicircle = Anytime; the icons are drawn in ink */
+  --c-inbox:var(--text); --c-today:var(--text); --c-upcoming:var(--text); --c-anytime:var(--text);
+  --c-someday:var(--text-2); --c-logbook:var(--text-2); --c-evening:var(--text-2); --c-area:rgba(35,33,30,.45);
 
-  --r-card:20px;
-  --r-btn:14px; --r-plus:20px; --r-dock:22px; --r-lens:16px; /* "soft square" controls */
-  --font:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* watermark: the section's icon, huge and faint, behind the screen title (see .list-title::after) */
+  --wm-a:.06;
+
+  --r-card:16px;
+  --r-btn:14px; --r-plus:20px; --r-dock:20px; --r-lens:15px; /* "soft square" controls */
+  --font:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 :root[data-theme="dark"]{
-  --page:#0B0F1A;
-  --bg:#121A2B;
-  --surface:#1A2438;
-  --text:#F2E9DC;
-  --text-2:rgba(242,233,220,.62);
-  --text-3:rgba(242,233,220,.36);
-  --line:rgba(242,233,220,.09);
-  --pill:rgba(242,233,220,.09);
-  --accent:#F4A261;
-  --accent-soft:rgba(244,162,97,.16);
-  --heading:#F4A261;
-  --check-border:rgba(242,233,220,.38);
+  --page:#121110;
+  --bg:#1A1917;
+  --surface:#26241F;
+  --text:#EFE8DA;
+  --text-2:rgba(239,232,218,.62);
+  --text-3:rgba(239,232,218,.36);
+  --line:rgba(239,232,218,.09);
+  --pill:rgba(239,232,218,.08);
+  --accent:#E07A62;
+  --accent-soft:rgba(224,122,98,.16);
+  --check-border:rgba(239,232,218,.38);
+  --danger:#E8735E;
+  --on-accent:#1A1917;
+  --on-danger:#1A1917;
+  --card-shadow:none;
 
-  --glass-bg:rgba(36,48,76,.34);
-  --glass-bg-strong:rgba(30,40,64,.78);
-  --glass-rim:rgba(255,255,255,.42);
-  --glass-rim-2:rgba(255,255,255,.06);
+  --glass-bg:rgba(48,45,39,.36);
+  --glass-bg-strong:rgba(38,36,31,.84);
+  --glass-rim:rgba(255,248,235,.40);
+  --glass-rim-2:rgba(255,248,235,.06);
   --glass-shadow:0 14px 36px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.25);
-  --lens-bg:rgba(255,255,255,.14);
-  --lens-shadow:0 2px 12px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,255,255,.12);
+  --lens-bg:rgba(255,248,235,.13);
+  --lens-shadow:0 2px 12px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(255,248,235,.12);
   --scrim:rgba(0,0,0,.45);
-  --c-area:rgba(242,233,220,.5);
+  --c-area:rgba(239,232,218,.5);
+  --wm-a:.07;
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -199,7 +209,7 @@ input,textarea,select{font:inherit;color:inherit}
   background:var(--text);color:var(--bg);font-size:11px;font-weight:700;font-style:normal;display:grid;place-items:center;
   box-shadow:0 0 0 2px color-mix(in srgb, var(--bg) 50%, transparent);
 }
-.tab .badge.red{background:var(--danger);color:#fff}
+.tab .badge.red{background:var(--danger);color:var(--on-danger)}
 
 /* the lens: a glass droplet that flows between tabs */
 .lens{
@@ -264,7 +274,8 @@ input,textarea,select{font:inherit;color:inherit}
 
 .hub-head{margin-bottom:18px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
-.tile{background:var(--surface);border-radius:var(--r-card);box-shadow:0 1px 0 var(--line), 0 0 0 .5px var(--line);
+.tile{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--card-shadow);
+  position:relative;overflow:hidden;isolation:isolate;
   height:92px;padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;
   transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .tile:active{transform:scale(.96)}
@@ -299,7 +310,7 @@ input,textarea,select{font:inherit;color:inherit}
 .note-ed::placeholder{color:var(--text-3)}
 .phone.note-mode .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .card{background:var(--surface);border-radius:var(--r-card);padding:4px 0;margin-bottom:14px;
-  box-shadow:0 1px 0 var(--line), 0 0 0 .5px var(--line)}
+  box-shadow:var(--card-shadow);position:relative;z-index:1}
 .row{
   display:flex;align-items:center;gap:13px;width:100%;min-height:48px;padding:0 16px;text-align:left;
   position:relative;font-size:17px;font-weight:500;
@@ -310,10 +321,10 @@ input,textarea,select{font:inherit;color:inherit}
 .row .ic svg{width:24px;height:24px}
 .row .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .cnt{color:var(--text-3);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
-.redb{background:var(--danger);color:#fff;font-size:12.5px;font-weight:700;min-width:22px;height:22px;border-radius:11px;padding:0 7px;display:inline-grid;place-items:center;margin-right:6px}
+.redb{background:var(--danger);color:var(--on-danger);font-size:12.5px;font-weight:700;min-width:22px;height:22px;border-radius:11px;padding:0 7px;display:inline-grid;place-items:center;margin-right:6px}
 
 .area-head{display:flex;align-items:center;gap:10px;width:100%;padding:14px 6px 8px;font-size:15px;font-weight:700;color:var(--text);text-align:left}
-.area-head svg.cube{width:20px;height:20px;color:var(--c-area)}
+.area-head .area-sq{width:10px;height:10px;border-radius:3px;background:var(--c-area);margin:0 4px;flex:none}
 .area-head .chev{margin-left:auto;width:18px;height:18px;color:var(--text-3);transition:transform .3s}
 .area.collapsed .chev{transform:rotate(-90deg)}
 .area.collapsed .card{display:none}
@@ -325,6 +336,40 @@ input,textarea,select{font:inherit;color:inherit}
 .list-title{display:flex;align-items:center;gap:12px;margin:6px 2px 6px}
 .list-title svg{width:30px;height:30px;flex:none}
 .list-title h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:0}
+
+/* watermark: each screen's section icon, huge and faint, behind the title; a smaller copy sits in each Home tile */
+:root{
+  --ic-inbox:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m'><rect width='24' height='24' fill='white'/><path d='M7.2 13.6h2.5l.9 1.8h2.8l.9-1.8h2.5' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/><path d='M12 7.2v4.2M10.2 9.7 12 11.5l1.8-1.8' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></mask></defs><circle cx='12' cy='12' r='9.6' mask='url(%23m)'/></svg>");
+  --ic-today:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m'><rect width='24' height='24' fill='white'/><circle cx='12' cy='14.1' r='2.5' fill='black'/></mask></defs><path d='M12 4.3 20.4 18.9H3.6z' stroke='black' stroke-width='2.4' stroke-linejoin='round' mask='url(%23m)'/></svg>");
+  --ic-anytime:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 13.2a9 9 0 0 1 18 0z'/><path d='M3.8 16.8h16.4M7.2 20.2h9.6' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'/></svg>");
+  --ic-someday:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8.6' fill='none' stroke='black' stroke-width='2' stroke-dasharray='2.7 3' stroke-linecap='round'/><circle cx='12' cy='12' r='3.2'/></svg>");
+  --ic-logbook:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m'><rect width='24' height='24' fill='white'/><path d='m8 12.4 2.8 2.8 5.4-5.8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></mask></defs><rect x='3.2' y='3.2' width='17.6' height='17.6' rx='4.2' mask='url(%23m)'/></svg>");
+  --ic-projects:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m'><rect width='24' height='24' fill='white'/><circle cx='17.66' cy='6.34' r='3.9' fill='black'/></mask></defs><g mask='url(%23m)'><circle cx='12' cy='12' r='8' fill='none' stroke='black' stroke-width='2.2'/></g><circle cx='12' cy='12' r='3'/><circle cx='17.66' cy='6.34' r='3'/></svg>");
+  --ic-house:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m'><rect width='24' height='24' fill='white'/><circle cx='12' cy='16.6' r='2' fill='black'/></mask></defs><path d='M12 3.6 20.6 10.8H3.4z' stroke='black' stroke-width='1.6' stroke-linejoin='round'/><rect x='5.4' y='12.4' width='13.2' height='8.4' rx='1.8' mask='url(%23m)'/></svg>");
+  --ic-calendar:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m'><rect width='24' height='24' fill='white'/><rect y='8.4' width='24' height='1.5' fill='black'/><rect x='6.5' y='1' width='3.4' height='6.6' rx='1.7' fill='black'/><rect x='14.1' y='1' width='3.4' height='6.6' rx='1.7' fill='black'/><g fill='black'><rect x='5.6' y='12' width='3' height='3' rx='.8'/><rect x='10.5' y='12' width='3' height='3' rx='.8'/><rect x='15.4' y='12' width='3' height='3' rx='.8'/><rect x='5.6' y='16.6' width='3' height='3' rx='.8'/><rect x='10.5' y='16.6' width='3' height='3' rx='.8'/></g></mask></defs><rect x='2' y='3.6' width='20' height='19' rx='4.4' mask='url(%23m)'/><rect x='7.4' y='1.4' width='1.6' height='5' rx='.8'/><rect x='15' y='1.4' width='1.6' height='5' rx='.8'/></svg>");
+  --wm:var(--ic-inbox);
+}
+:root[data-route="hub"]{--wm:var(--ic-house)}
+:root[data-route="today"]{--wm:var(--ic-today)}
+:root[data-route="forecast"]{--wm:var(--ic-calendar)}
+:root[data-route="anytime"]{--wm:var(--ic-anytime);--wm-top:-162px} /* the lines under the dome stay behind the title */
+:root[data-route="someday"]{--wm:var(--ic-someday)}
+:root[data-route="logbook"]{--wm:var(--ic-logbook)}
+:root:is([data-route="home"], [data-route="project"]){--wm:var(--ic-projects);--wm-right:4px;--wm-top:-66px} /* keeps the satellite on screen */
+:is(.list-title, .ph){position:relative;isolation:isolate}
+:is(.list-title, .ph)::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;width:240px;height:240px;
+  right:var(--wm-right, -64px);top:var(--wm-top, -120px);
+  background:var(--text);opacity:var(--wm-a);-webkit-mask:var(--wm) center/contain no-repeat;mask:var(--wm) center/contain no-repeat;
+}
+.tile::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;width:96px;height:96px;right:-22px;top:-24px;
+  background:var(--text);opacity:calc(var(--wm-a) + .02);-webkit-mask:var(--tw) center/contain no-repeat;mask:var(--tw) center/contain no-repeat;
+}
+.tile[data-a="go-inbox"]{--tw:var(--ic-inbox)}
+.tile[data-tab="today"]{--tw:var(--ic-today)}
+.tile[data-tab="forecast"]{--tw:var(--ic-calendar)}
+.tile[data-list="anytime"]{--tw:var(--ic-anytime)}
 .subtitle{color:var(--text-2);font-size:14.5px;margin:0 2px 14px}
 .notes{color:var(--text-2);font-size:16px;line-height:1.45;margin:0 2px 16px}
 
@@ -336,7 +381,7 @@ input,textarea,select{font:inherit;color:inherit}
 }
 .chip.on{background:var(--text);color:var(--bg)}
 .chip.soft{background:var(--pill)}
-.chip.soft.on{background:var(--accent);color:#fff}
+.chip.soft.on{background:var(--text);color:var(--bg)}
 
 .section{margin-top:22px}
 .sh{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
@@ -351,10 +396,10 @@ input,textarea,select{font:inherit;color:inherit}
 .task{display:flex;align-items:flex-start;gap:12px;padding:10px 2px;position:relative;
   transition:opacity .35s, transform .35s, max-height .4s .25s, padding .4s .25s;max-height:200px}
 .check{
-  width:22px;height:22px;flex:none;margin-top:1px;border-radius:7px;border:1.6px solid var(--check-border);
+  width:22px;height:22px;flex:none;margin-top:1px;border-radius:6px;border:1.6px solid var(--check-border);
   display:grid;place-items:center;transition:background .2s, border-color .2s, transform .25s cubic-bezier(.3,1.8,.5,1);
 }
-.check svg{width:14px;height:14px;color:#fff;opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.8,.5,1)}
+.check svg{width:14px;height:14px;color:var(--on-accent);opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.8,.5,1)}
 .task.done .check, .task.checking .check{background:var(--accent);border-color:var(--accent)}
 .task.done .check svg, .task.checking .check svg{opacity:1;transform:none}
 .task.checking .check{transform:scale(1.15)}
@@ -365,10 +410,10 @@ input,textarea,select{font:inherit;color:inherit}
 .tline > *{display:inline-block;vertical-align:-2px;margin-right:6px}
 .tline > .tt{display:inline;vertical-align:baseline}
 .tline > .pill,.tline > .tag{vertical-align:1px}
-.tt{font-weight:450}
+.tt{font-weight:500}
 .tsub{font-size:13.5px;color:var(--text-2);margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .star{width:17px;height:17px;color:var(--c-today);flex:none}
-.moon{width:16px;height:16px;color:#7C8CC9;flex:none}
+.moon{width:16px;height:16px;color:var(--c-evening);flex:none}
 .pill{font-size:13px;font-weight:600;color:var(--text-2);background:var(--pill);border-radius:7px;padding:2px 7px;line-height:1.35}
 .tag{font-size:12.5px;font-weight:500;color:var(--text-3);border:1px solid color-mix(in srgb, var(--text) 18%, transparent);border-radius:999px;padding:1px 8px;line-height:1.35}
 .tag.hot{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
@@ -383,17 +428,17 @@ input,textarea,select{font:inherit;color:inherit}
 .empty svg{width:54px;height:54px;display:block;margin:0 auto 12px;opacity:.5}
 
 /* forecast */
-.days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 6px;padding:4px 18px 10px;scrollbar-width:none}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 6px;padding:4px 18px 10px;scrollbar-width:none;position:relative;z-index:1}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;width:52px;height:70px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  background:var(--surface);box-shadow:0 0 0 .5px var(--line)}
+  background:var(--surface)}
 .day small{font-size:11.5px;font-weight:600;color:var(--text-2);text-transform:uppercase}
 .day b{font-size:20px;font-weight:700}
 .day .dots{display:flex;gap:3px;height:5px}
-.day .dots i{width:5px;height:5px;border-radius:50%;background:var(--accent)}
-.day.today{background:var(--accent);color:#fff}
-.day.today small{color:rgba(255,255,255,.85)}
-.day.today .dots i{background:#fff}
+.day .dots i{width:5px;height:5px;border-radius:50%;background:var(--text-3)}
+.day.today{background:var(--text);color:var(--bg)}
+.day.today small{color:color-mix(in srgb, var(--bg) 75%, transparent)}
+.day.today .dots i{background:var(--bg)}
 .nodate{color:var(--text-3);font-size:14px;padding:10px 2px}
 
 /* =========================================================
@@ -423,7 +468,7 @@ input,textarea,select{font:inherit;color:inherit}
 .sheet-head > :last-child{justify-self:end}
 .sheet-head h2{margin:0;font-size:18px;font-weight:700;text-align:center}
 .sbtn{height:38px;padding:0 16px;border-radius:19px;font-weight:600;font-size:15px;background:var(--pill)}
-.sbtn.primary{background:var(--accent);color:#fff}
+.sbtn.primary{background:var(--accent);color:var(--on-accent)}
 .sbtn.danger{color:var(--danger)}
 .sbtn:disabled{opacity:.4}
 .field{width:100%;border:0;outline:0;background:transparent;resize:none}
@@ -469,7 +514,7 @@ input,textarea,select{font:inherit;color:inherit}
 .profile-hero b{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:8px}
 .profile-hero small{font-size:13.5px;color:var(--text-2)}
 .avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:32px;font-weight:700;letter-spacing:-.02em;flex:none;
-  background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4), 0 8px 22px rgba(0,0,0,.18)}
+  background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.25), 0 8px 22px rgba(0,0,0,.14)}
 .avatar svg{width:44%;height:44%}
 .avatar.big{width:104px;height:104px;font-size:40px}
 .sgroup{background:color-mix(in srgb, var(--surface) 72%, transparent);border-radius:20px;overflow:hidden;box-shadow:0 0 0 .5px var(--line);margin-top:12px}
@@ -479,7 +524,7 @@ input,textarea,select{font:inherit;color:inherit}
 .srow.plain + .srow.plain::before{left:16px}
 button.srow:active{background:var(--pill)}
 .srow .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.srow .txt b{font-size:16.5px;font-weight:550}
+.srow .txt b{font-size:16.5px;font-weight:600}
 .srow .txt small{font-size:13.5px;color:var(--text-2);line-height:1.3}
 .srow .val{font-size:16px;color:var(--text-2);font-weight:500}
 .srow .chevr{width:18px;height:18px;color:var(--text-3);flex:none}
@@ -488,7 +533,7 @@ button.srow:active{background:var(--pill)}
 .srow input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16.5px;text-align:right}
 .srow input::placeholder{color:var(--text-3)}
 .sq{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;
-  background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 2px 6px rgba(0,0,0,.14)}
+  background:linear-gradient(160deg,var(--a),var(--b))}
 .sq svg{width:19px;height:19px}
 /* theme picker: segmented control with a sliding thumb */
 .tseg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:15px;background:var(--pill)}
@@ -666,13 +711,13 @@ const I18N = {
     save:'Добавить', create:'Создать', cancel:'Отмена', done:'Готово', delete:'Удалить', completed:'Задача выполнена', undo:'Отменить',
     settings:'Настройки', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
     appIcon:'Иконка приложения', reset:'Сбросить демо-данные', resetDone:'Демо-данные восстановлены',
-    search:'Поиск задач и проектов', empty:'Здесь пока пусто', inboxEmpty:'Всё разобрано — входящие пусты',
-    todayEmpty:'На сегодня всё. Отдыхайте', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показать панель', later:'Позже', clear:'Убрать', noProject:'Без проекта (Входящие)',
+    search:'Поиск задач и проектов', empty:'Здесь пока пусто', inboxEmpty:'Входящие пусты',
+    todayEmpty:'На сегодня задач нет', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показать панель', later:'Позже', clear:'Убрать', noProject:'Без проекта (Входящие)',
     addTask:'Добавить задачу', deleteHeading:'Удалить заголовок', deleteProject:'Удалить проект', addHeading:'Добавить заголовок',
     addItem:'Добавить пункт', showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
     daysLeft:n=>`осталось ${n} дн.`, dueToday:'дедлайн сегодня', overdue:'просрочено',
     projectName:'Название проекта', area:'Область', headingName:'Название заголовка', noTasksDay:'Нет задач',
-    version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Добавьте первую задачу — или загрузите пример, чтобы осмотреться.',
+    version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Добавьте первую задачу или загрузите пример с проектами и задачами.',
     loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все задачи и проекты? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', overdueN:'просрочено', deleted:'Удалено',
     edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
     projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
@@ -686,13 +731,13 @@ const I18N = {
     save:'Add', create:'Create', cancel:'Cancel', done:'Done', delete:'Delete', completed:'To-do completed', undo:'Undo',
     settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
     appIcon:'App icon', reset:'Reset demo data', resetDone:'Demo data restored',
-    search:'Search to-dos and projects', empty:'Nothing here yet', inboxEmpty:'All sorted — inbox zero',
-    todayEmpty:'All done for today. Relax', tomorrow:'Tomorrow', pickDate:'Date…', showBar:'Show tab bar', later:'Later', clear:'Clear', noProject:'No project (Inbox)',
+    search:'Search to-dos and projects', empty:'Nothing here yet', inboxEmpty:'Inbox is empty',
+    todayEmpty:'No to-dos for today', tomorrow:'Tomorrow', pickDate:'Date…', showBar:'Show tab bar', later:'Later', clear:'Clear', noProject:'No project (Inbox)',
     addTask:'Add to-do', deleteHeading:'Delete heading', deleteProject:'Delete project', addHeading:'Add heading',
     addItem:'Add item', showDone:'Showing completed', hideDone:'Completed hidden',
     daysLeft:n=>`${n} days left`, dueToday:'due today', overdue:'overdue',
     projectName:'Project name', area:'Area', headingName:'Heading name', noTasksDay:'No to-dos',
-    version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Add your first to-do — or load a sample to look around.',
+    version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Add your first to-do or load a sample with projects and to-dos.',
     loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all to-dos and projects? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', overdueN:'overdue', deleted:'Deleted',
     edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
     projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
@@ -706,13 +751,13 @@ const I18N = {
     save:'Додати', create:'Створити', cancel:'Скасувати', done:'Готово', delete:'Видалити', completed:'Завдання виконано', undo:'Скасувати',
     settings:'Налаштування', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
     appIcon:'Іконка застосунку', reset:'Скинути демо-дані', resetDone:'Демо-дані відновлено',
-    search:'Пошук завдань і проєктів', empty:'Тут поки порожньо', inboxEmpty:'Усе розібрано — вхідні порожні',
-    todayEmpty:'На сьогодні все. Відпочивайте', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати', noProject:'Без проєкту (Вхідні)',
+    search:'Пошук завдань і проєктів', empty:'Тут поки порожньо', inboxEmpty:'Вхідні порожні',
+    todayEmpty:'На сьогодні завдань немає', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати', noProject:'Без проєкту (Вхідні)',
     addTask:'Додати завдання', deleteHeading:'Видалити заголовок', deleteProject:'Видалити проєкт', addHeading:'Додати заголовок',
     addItem:'Додати пункт', showDone:'Виконані показано', hideDone:'Виконані приховано',
     daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
     projectName:'Назва проєкту', area:'Область', headingName:'Назва заголовка', noTasksDay:'Немає завдань',
-    version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання — або завантажте приклад, щоб роздивитися.',
+    version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання або завантажте приклад із проєктами й завданнями.',
     loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі завдання й проєкти? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
     edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
     projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
@@ -748,22 +793,22 @@ const tr = v => (v && typeof v === 'object') ? (v[S.lang] ?? v.en) : (v ?? '');
    ========================================================= */
 const sv = (inner, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
 const IC = {
-  // colored "section" icons (Things-like, filled)
-  inboxC:`<svg viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="4.5" fill="var(--c-inbox)"/><path d="M6 13.2h3.2l1 2h3.6l1-2H18" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 8.5h11" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/></svg>`,
-  projectsC:`<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="var(--accent)" stroke="none"/><circle cx="17.3" cy="6.7" r="2.8" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.6"/></svg>`,
-  homeC:`<svg viewBox="0 0 24 24"><path d="M4.5 11.5c0-.8.4-1.5 1-2l5-4a2.4 2.4 0 0 1 3 0l5 4c.6.5 1 1.2 1 2V18a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18z" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="14.5" r="2.2" fill="var(--accent)"/></svg>`,
-  todayC:`<svg viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.86 6.35.74-4.7 4.37 1.24 6.33L12 16.73 6.36 19.9l1.24-6.33L2.9 9.2l6.35-.74z" fill="var(--c-today)" stroke="var(--c-today)" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
-  upcomingC:`<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4" fill="none" stroke="var(--c-upcoming)" stroke-width="1.8"/><path d="M3.9 9.5h16.2V8a4 4 0 0 0-4-4H7.9a4 4 0 0 0-4 4z" fill="var(--c-upcoming)"/><g fill="var(--c-upcoming)"><circle cx="8" cy="13.4" r="1.15"/><circle cx="12" cy="13.4" r="1.15"/><circle cx="16" cy="13.4" r="1.15"/><circle cx="8" cy="17.1" r="1.15"/><circle cx="12" cy="17.1" r="1.15"/></g></svg>`,
-  anytimeC:`<svg viewBox="0 0 24 24"><path d="M12 3.2 21 8l-9 4.8L3 8z" fill="var(--c-anytime)"/><path d="m3 12 9 4.8 9-4.8M3 16l9 4.8 9-4.8" fill="none" stroke="var(--c-anytime)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  somedayC:`<svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="5" rx="1.6" fill="var(--c-someday)"/><path d="M4 9.5h16v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z" fill="var(--c-someday)" opacity=".55"/><path d="M9.5 13h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-  logbookC:`<svg viewBox="0 0 24 24"><rect x="4" y="2.8" width="16" height="18.4" rx="3" fill="var(--c-logbook)"/><path d="M4 6.5h2" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="m9 12.2 2.3 2.3 4.4-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  // section icons: geometric, in ink (circle = Inbox, triangle = Today, calendar = Upcoming, semicircle = Anytime)
+  inboxC:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="var(--c-inbox)"/><path d="M7.2 13.6h2.5l.9 1.8h2.8l.9-1.8h2.5" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.2v4.2M10.2 9.7 12 11.5l1.8-1.8" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  projectsC:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--text)" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="var(--c-inbox)"/><circle cx="17.66" cy="6.34" r="3" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.6"/></svg>`,
+  homeC:`<svg viewBox="0 0 24 24"><path d="M12 3.6 20.6 10.8H3.4z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/><rect x="5.4" y="12.4" width="13.2" height="8.4" rx="1.8" fill="var(--text)"/><circle cx="12" cy="16.6" r="2" fill="var(--bg)"/></svg>`,
+  todayC:`<svg viewBox="0 0 24 24"><path d="M12 4.3 20.4 18.9H3.6z" fill="var(--c-today)" stroke="var(--c-today)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="14.1" r="2.5" fill="var(--bg)"/></svg>`,
+  upcomingC:`<svg viewBox="0 0 24 24"><rect x="3" y="3.2" width="18" height="17.6" rx="4.2" fill="var(--c-upcoming)"/><path d="M3.4 8.7h17.2" stroke="var(--bg)" stroke-width="1.6"/><rect x="6.6" y="11.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="10.6" y="11.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="14.6" y="11.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="6.6" y="15.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="10.6" y="15.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/></svg>`,
+  anytimeC:`<svg viewBox="0 0 24 24"><path d="M3 13.2a9 9 0 0 1 18 0z" fill="var(--c-anytime)"/><path d="M3.8 16.8h16.4M7.2 20.2h9.6" fill="none" stroke="var(--c-anytime)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  somedayC:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="var(--c-someday)" stroke-width="2" stroke-dasharray="2.7 3" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="var(--c-someday)"/></svg>`,
+  logbookC:`<svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.2" fill="var(--c-logbook)"/><path d="m8 12.4 2.8 2.8 5.4-5.8" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   // line icons
   inbox: sv('<path d="M3.5 13.5h4.2l1.3 2.6h6l1.3-2.6h4.2"/><path d="M5.6 5.8A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3l2.1 7.7V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4.5z"/>'),
-  home: sv('<path d="M4.5 11.5c0-.8.4-1.5 1-2l5-4a2.4 2.4 0 0 1 3 0l5 4c.6.5 1 1.2 1 2V18a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 4.5 18z"/><circle cx="12" cy="14.5" r="2" fill="currentColor" stroke="none"/>'),
-  star: sv('<path d="M12 3.2l2.6 5.5 6 .7-4.45 4.1 1.17 5.97L12 16.5l-5.32 3 1.17-5.98L3.4 9.4l6-.7z"/>'),
-  starFill:`<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6l2.75 5.86 6.35.74-4.7 4.37 1.24 6.33L12 16.73 6.36 19.9l1.24-6.33L2.9 9.2l6.35-.74z"/></svg>`,
+  home:sv('<path d="M3.6 11 12 4.2l8.4 6.8"/><path d="M6 9.6V20h12V9.6"/><circle cx="12" cy="15.1" r="1.9" fill="currentColor" stroke="none"/>'),
+  star:sv('<path d="M12 4.4 20.3 18.8H3.7z"/><circle cx="12" cy="14" r="1.9" fill="currentColor" stroke="none"/>'),
+  starFill:`<svg viewBox="0 0 24 24"><path d="M12 4.8 20 18.6H4z" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
   orbit: sv('<circle cx="12" cy="12" r="7.5"/><circle cx="17.3" cy="6.7" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2"/>'),
-  forecast: sv('<rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>'),
+  forecast:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/><g fill="currentColor" stroke="none"><rect x="7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="7" y="15.9" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="15.9" width="2.6" height="2.6" rx=".5"/></g>'),
   plus: sv('<path d="M12 5v14M5 12h14"/>'),
   search: sv('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'),
   eye: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
@@ -777,9 +822,8 @@ const IC = {
   flag: sv('<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>'),
   moon: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8z"/></svg>`,
   tag: sv('<path d="M3.5 12.4V5.5a2 2 0 0 1 2-2h6.9l8.6 8.6a2 2 0 0 1 0 2.8l-6.1 6.1a2 2 0 0 1-2.8 0z"/><circle cx="8.2" cy="8.2" r="1.4"/>'),
-  cal: sv('<rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4"/>'),
+  cal:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/>'),
   folder: sv('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
-  cube: sv('<path d="m12 2.8 8.2 4.6v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="m3.8 7.4 8.2 4.6 8.2-4.6M12 12v9.2"/>'),
   chev: sv('<path d="m6 9 6 6 6-6"/>'),
   trash: sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/>'),
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
@@ -1087,7 +1131,7 @@ function viewHome(){
   S.areas.forEach(a=>{
     const ps = S.projects.filter(p=>p.areaId===a.id);
     h += `<div class="area ${S.collapsed[a.id]?'collapsed':''}">
-      <button class="area-head" data-a="toggle-area" data-id="${a.id}"><svg class="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m12 2.8 8.2 4.6v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="m3.8 7.4 8.2 4.6 8.2-4.6M12 12v9.2"/></svg>${esc(tr(a.name))}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="area-head" data-a="toggle-area" data-id="${a.id}"><span class="area-sq"></span>${esc(tr(a.name))}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="card">${ps.map(p=>{
         const tN = projTasks(p.id).filter(isTodayT).length, oN = projTasks(p.id).filter(isOverdue).length;
         return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${cnt(openCount(p.id))}</button>`;
@@ -1235,6 +1279,7 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   if(S.tab==='home'){ const top=S.hstack[S.hstack.length-1]; if(top.v==='note' && !S.notes.some(n=>n.id===top.id)) S.hstack.pop(); }
   const r=route(); let html='';
+  document.documentElement.dataset.route = r.v==='list' ? r.kind : r.v; // picks the title's watermark
   // a note left empty disappears once you leave it
   S.notes=S.notes.filter(n=>noteText(n).trim() || (r.v==='note' && r.id===n.id));
   document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
@@ -1277,7 +1322,7 @@ function applyTheme(){
   const dark = isDark();
   document.documentElement.dataset.theme = dark?'dark':'light';
   document.getElementById('favicon').href=iconSrc();
-  document.getElementById('themeColor').content = dark ? '#121A2B' : '#FBF8F3';
+  document.getElementById('themeColor').content = dark ? '#1A1917' : '#F6F1E7';
   const SB = window.Capacitor?.Plugins?.StatusBar;
   SB?.setStyle?.({ style: dark ? 'DARK' : 'LIGHT' }).catch?.(()=>{});
 }
@@ -1480,8 +1525,8 @@ function newHeadingSheet(pid){
 }
 
 /* Settings: a glass sheet with a list of sections (Telegram-like); each section slides in as its own page */
-const AVATARS=[['#F4A261','#E76F51'],['#7DB5FF','#2F6FE0'],['#7CD3A0','#2E9E6A'],['#C4A8FF','#7C5CE0'],['#FF9AB0','#E5484D'],['#9AA6BF','#4A5675']];
-const SQ={ appearance:['#F7B267','#E76F51'], language:['#B79CFF','#7C5CE0'], data:['#6AB0FF','#2F6FE0'], sample:['#7CD3A0','#2E9E6A'], erase:['#FF8A8E','#E5484D'] };
+const AVATARS=[['#D46B52','#C8553D'],['#4A6BB8','#3557A8'],['#E2B55A','#C9922E'],['#55514A','#23211E'],['#8A9A78','#6F805E'],['#B98A7A','#9E6E5E']];
+const SQ={ appearance:['#E2B55A','#D9A441'], language:['#4A6BB8','#3557A8'], data:['#6B665C','#4F4B44'], sample:['#6F8AC4','#5673B4'], erase:['#D46B52','#C8553D'] };
 const sqIcon=(c, icon)=>`<span class="sq" style="--a:${SQ[c][0]};--b:${SQ[c][1]}">${icon}</span>`;
 const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 function avatarHTML(cls=''){
