@@ -10,7 +10,11 @@ import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
-public class MainActivity extends BridgeActivity {
+/**
+ * The app's only screen. It has no launcher entry of its own: the home-screen icons are the
+ * <activity-alias> entries in AndroidManifest.xml (one per icon in Settings → Appearance), all opening this.
+ */
+public class AppActivity extends BridgeActivity {
 
     /** Let the orbit finish drawing before leaving (see drawable/splash_icon_animated). */
     private static final long MIN_SPLASH_MS = 560;
@@ -25,6 +29,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         final long start = SystemClock.uptimeMillis();
 
+        registerPlugin(AppIconPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

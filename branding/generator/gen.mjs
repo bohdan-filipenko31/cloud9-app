@@ -2,6 +2,7 @@
 // Needs macOS (sips) and Google Chrome (renders the SVGs to PNG).
 // Writes: app/icons (iPhone / web), android/.../res/mipmap-* (Android), branding/icons (exports).
 import {PAL, icon, legacySq, legacyRnd, fg, mono} from './mark.mjs';
+import {writeAndroidVariants} from './android-variants.mjs';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import {execFileSync} from 'child_process';
 import {fileURLToPath} from 'url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -35,6 +36,7 @@ png(legacyRnd(PAL.light), 1024, D.map(([d,s]) => [R(`mipmap-${d}`,'ic_launcher_r
 png(fg(PAL.light), 1536, D.map(([d,,s]) => [R(`mipmap-${d}`,'ic_launcher_foreground.png'), s]));
 png(fg(PAL.dark), 1536, D.map(([d,,s]) => [R(`mipmap-night-${d}`,'ic_launcher_foreground.png'), s]));
 png(mono(), 1536, D.map(([d,,s]) => [R(`mipmap-${d}`,'ic_launcher_monochrome.png'), s]));
+writeAndroidVariants(ROOT); // icons you can pick in Settings (vector, no render needed)
 
 // --- exports for avatars / stores ---
 W(X('cloud9-icon-light.svg'), icon(PAL.light));

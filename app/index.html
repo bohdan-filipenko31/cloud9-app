@@ -770,18 +770,24 @@ Object.assign(I18N.ru, {
   tapToEdit:'Нажмите, чтобы изменить', name:'Имя', avatarColor:'Цвет аватара',
   themeAutoHint:'Как на телефоне', tasksN:'Задачи', projectsN:'Проекты', dataSub:(a,b)=>`Задач: ${a} · Проектов: ${b}`,
   sampleHint:'Проекты и задачи, чтобы осмотреться', eraseHint:'Задачи и проекты удалятся навсегда', actions:'Действия', stats:'Статистика',
+  iconHintApp:'Иконка на рабочем столе сменится, когда вы выйдете из приложения',
+  iconHintWeb:'На iPhone иконку на экране «Домой» сменить нельзя: iOS не даёт этого веб-приложениям',
 });
 Object.assign(I18N.en, {
   appearance:'Appearance', appearanceSub:'Theme and app icon', data:'Data', profile:'Profile', back:'Back',
   tapToEdit:'Tap to edit', name:'Name', avatarColor:'Avatar color',
   themeAutoHint:'Like your phone', tasksN:'To-dos', projectsN:'Projects', dataSub:(a,b)=>`To-dos: ${a} · Projects: ${b}`,
   sampleHint:'Projects and to-dos to look around', eraseHint:'To-dos and projects are deleted for good', actions:'Actions', stats:'Overview',
+  iconHintApp:'The home screen icon changes once you leave the app',
+  iconHintWeb:'iPhone doesn’t let web apps change their Home Screen icon',
 });
 Object.assign(I18N.uk, {
   appearance:'Оформлення', appearanceSub:'Тема й іконка застосунку', data:'Дані', profile:'Профіль', back:'Назад',
   tapToEdit:'Натисніть, щоб змінити', name:'Ім’я', avatarColor:'Колір аватара',
   themeAutoHint:'Як на телефоні', tasksN:'Завдання', projectsN:'Проєкти', dataSub:(a,b)=>`Завдань: ${a} · Проєктів: ${b}`,
   sampleHint:'Проєкти й завдання, щоб роздивитися', eraseHint:'Завдання й проєкти буде видалено назавжди', actions:'Дії', stats:'Статистика',
+  iconHintApp:'Іконка на робочому столі зміниться, коли ви вийдете із застосунку',
+  iconHintWeb:'На iPhone іконку на екрані «Додому» змінити не можна: iOS не дозволяє цього вебзастосункам',
 });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
@@ -1327,6 +1333,12 @@ function applyTheme(){
   SB?.setStyle?.({ style: dark ? 'DARK' : 'LIGHT' }).catch?.(()=>{});
 }
 mq.addEventListener?.('change', ()=>{ if(S.theme==='system') render(); });
+/* Android: the icon on the home screen. AppIconPlugin (android/.../AppIconPlugin.java) switches it when
+   the app goes to the background. iPhone web apps can't change their icon after "Add to Home Screen". */
+const launcherIcon = () => window.Capacitor?.Plugins?.AppIcon;
+function syncLauncherIcon(){
+  launcherIcon()?.set?.({ name: ICONS.includes(S.icon) ? S.icon : 'auto' })?.catch?.(()=>{});
+}
 
 /* =========================================================
    Toast, menu, sheets
@@ -1601,7 +1613,8 @@ function settingsSheet(){
     appearance:()=>head(t('appearance'))+`
       ${themePicker()}
       <div class="set-label">${t('appIcon')}</div>
-      <div class="sgroup pad"><div class="icons">${ICONS.map(v=>`<button data-icon="${v}" class="${S.icon===v?'on':''}"><img src="${iconSrc(v)}" alt="">${iconName(v)}</button>`).join('')}</div></div>`,
+      <div class="sgroup pad"><div class="icons">${ICONS.map(v=>`<button data-icon="${v}" class="${S.icon===v?'on':''}"><img src="${iconSrc(v)}" alt="">${iconName(v)}</button>`).join('')}</div></div>
+      <div class="set-note">${t(launcherIcon() ? 'iconHintApp' : 'iconHintWeb')}</div>`,
 
     language:()=>head(t('language'))+`
       <div class="sgroup">${LANGS.map(([v,native])=>`<button class="srow plain" data-lang="${v}"><span class="txt"><b>${native}</b><small>${LANG_IN[S.lang][v]}</small></span>
@@ -1627,7 +1640,8 @@ function settingsSheet(){
     const bk=$('[data-x="back"]'); if(bk) bk.onclick=()=>go('main','back');
     $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,''));
     $$('[data-lang]').forEach(b=>b.onclick=()=>{ S.lang=b.dataset.lang; dir='still'; redraw(); });
-    $$('[data-theme-set]').forEach(b=>b.onclick=e=>switchTheme(b.dataset.themeSet, e, sh));    $$('[data-icon]').forEach(b=>b.onclick=()=>{ S.icon=b.dataset.icon; dir='still'; redraw(); });
+    $$('[data-theme-set]').forEach(b=>b.onclick=e=>switchTheme(b.dataset.themeSet, e, sh));
+    $$('[data-icon]').forEach(b=>b.onclick=()=>{ S.icon=b.dataset.icon; syncLauncherIcon(); dir='still'; redraw(); });
     $$('[data-color]').forEach(b=>b.onclick=()=>{ S.profile.color=+b.dataset.color; dir='still'; redraw(); });
     const nm=$('[data-x="name"]');
     if(nm){ nm.oninput=()=>{ S.profile.name=nm.value; $('.avatar').outerHTML=avatarHTML('big'); save(); };
@@ -1781,6 +1795,7 @@ if('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && lo
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
+syncLauncherIcon(); // also brings the home-screen icon in line with an icon picked before it could follow
 window.splashDone?.();
 </script>
 </body>
