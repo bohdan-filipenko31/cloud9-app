@@ -15,6 +15,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
 };
 const port = Number(process.env.PORT || 5173);
 

@@ -15,6 +15,10 @@ const CORE = [
   './icons/cloud9-red.svg',
   './icons/cloud9-yellow.svg',
   './icons/cloud9-monochrome.svg',
+  './fonts/manrope-latin.woff2',
+  './fonts/manrope-latin-ext.woff2',
+  './fonts/manrope-cyrillic.woff2',
+  './fonts/manrope-cyrillic-ext.woff2',
 ];
 
 self.addEventListener('install', (e) => {
