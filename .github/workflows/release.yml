@@ -86,18 +86,15 @@ jobs:
           EOF
           gh release create "$GITHUB_REF_NAME" dist/*.apk --title "Cloud 9 ${{ steps.ver.outputs.name }}" --notes-file notes.md
 
+  # The web app is packed and published in two jobs, as in GitHub's own Pages template. In one job the
+  # deploy step asked for the package half a second after upload and GitHub didn't list it yet
+  # ("No artifacts named github-pages"); re-running that job then uploaded a second copy
+  # ("Multiple artifacts"). Now web-deploy starts after web finished and can be re-run on its own.
   web:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    concurrency:
-      group: pages-deploy
-      cancel-in-progress: false
+      pages: read   # configure-pages reads the site's settings
     steps:
       - uses: actions/checkout@v4
 
@@ -110,5 +107,18 @@ jobs:
         with:
           path: app
 
+  web-deploy:
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
