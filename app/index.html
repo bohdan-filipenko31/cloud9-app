@@ -490,20 +490,18 @@ button.srow:active{background:var(--pill)}
 .sq{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;
   background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 0 1px 0 rgba(255,255,255,.38), 0 2px 6px rgba(0,0,0,.14)}
 .sq svg{width:19px;height:19px}
-.themes{display:flex;gap:10px}
-.themes button{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--text-2)}
-.themes button.on{color:var(--text)}
-.tprev{width:100%;aspect-ratio:.82;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--line);transition:box-shadow .25s}
-.themes button.on .tprev{box-shadow:0 0 0 2.5px var(--bg), 0 0 0 5px var(--accent)}
-.tprev > div{position:absolute;inset:0;padding:14% 12%;display:flex;flex-direction:column;gap:9%}
-.tprev i{display:block;height:9%;border-radius:4px}
-.tprev i:first-child{width:55%;height:11%}
-.tprev .tl{background:#FBF8F3}.tprev .tl i{background:rgba(31,42,68,.14)}.tprev .tl i:first-child{background:#E76F51}
-.tprev .td{background:#121A2B}.tprev .td i{background:rgba(242,233,220,.16)}.tprev .td i:first-child{background:#F4A261}
-.tprev .half{clip-path:polygon(100% 0,100% 100%,0 100%)}
-.tradio{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--check-border);display:grid;place-items:center}
-.themes button.on .tradio{background:var(--accent);box-shadow:none;color:#fff}
-.tradio svg{width:12px;height:12px}
+/* theme picker: segmented control with a sliding thumb */
+.tseg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:15px;background:var(--pill)}
+.tseg-pill{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:12px;background:var(--surface);
+  box-shadow:0 1px 4px rgba(0,0,0,.1), 0 0 0 .5px var(--line);transform:translateX(calc(var(--i) * 100%));transition:transform .42s cubic-bezier(.3,1.25,.5,1)}
+:root[data-theme="dark"] .tseg-pill{background:rgba(242,233,220,.13)}
+.tseg button{position:relative;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--text-2);transition:color .25s}
+.tseg button.on{color:var(--text)}
+.tseg svg{width:17px;height:17px;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.tseg button.on svg{transform:rotate(-20deg) scale(1.08)}
+/* theme change: the new theme spreads out in a circle from the tapped button (View Transitions) */
+:root[data-vt]::view-transition-old(root),
+:root[data-vt]::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .swatches{display:flex;justify-content:space-between;gap:8px}
 .swatches button{width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,var(--a),var(--b));transition:box-shadow .2s}
 .swatches button.on{box-shadow:0 0 0 2.5px var(--bg), 0 0 0 5px var(--accent)}
@@ -1492,6 +1490,45 @@ function avatarHTML(cls=''){
 }
 const iconName=v=>v==='auto'?t('system'):v[0].toUpperCase()+v.slice(1);
 
+/* =========================================================
+   Theme picker (Settings → Appearance): a segmented control whose
+   thumb slides; the new theme spreads out in a circle from the tap.
+   ========================================================= */
+const THEMES=['light','dark','system'];
+const TIC={
+  light: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  dark: sv('<path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/>'),
+  system: sv('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>'),
+};
+function themePicker(){
+  return `<div class="set-label">${t('theme')}</div>
+    <div class="tseg" role="radiogroup" aria-label="${t('theme')}" style="--i:${THEMES.indexOf(S.theme)}"><span class="tseg-pill"></span>${THEMES.map(v=>
+      `<button data-theme-set="${v}" class="${S.theme===v?'on':''}" role="radio" aria-checked="${S.theme===v}">${TIC[v]}<span>${t(v)}</span></button>`).join('')}</div>
+    <div class="set-note">${t('system')} — ${t('themeAutoHint').toLowerCase()}</div>`;
+}
+/* update the open sheet in place (no re-render), so the thumb can slide */
+function syncThemeUI(sh){
+  sh.querySelectorAll('[data-theme-set]').forEach(b=>{ const sel=S.theme===b.dataset.themeSet;
+    b.classList.toggle('on', sel); b.setAttribute('aria-checked', sel); });
+  sh.querySelectorAll('.tseg').forEach(e=>e.style.setProperty('--i', THEMES.indexOf(S.theme)));
+  sh.querySelectorAll('[data-icon]').forEach(b=>{ const img=b.querySelector('img'); if(img) img.src=iconSrc(b.dataset.icon); });
+}
+function switchTheme(v, ev, sh){
+  if(S.theme===v) return;
+  const wasDark=isDark(), willDark=v==='dark' || (v==='system' && mq.matches);
+  const apply=()=>{ S.theme=v; render(); syncThemeUI(sh); };
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(wasDark===willDark || calm || !document.startViewTransition){ apply(); return; }
+  const root=document.documentElement;
+  root.dataset.vt='circle';
+  const vt=document.startViewTransition(apply);
+  const b=ev.currentTarget.getBoundingClientRect(), x=b.left+b.width/2, y=b.top+b.height/2;
+  const r=Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y));
+  vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]},
+    {duration:620, easing:'cubic-bezier(.45,0,.15,1)', pseudoElement:'::view-transition-new(root)'}));
+  vt.finished.finally(()=>{ delete root.dataset.vt; });
+}
+
 function settingsSheet(){
   let page='main', dir='';
   const head=title=>`<div class="sheet-head">${page==='main'?'<span></span>':`<button class="sbtn ico" data-x="back" aria-label="${t('back')}">${IC.back}</button>`}<h2>${title}</h2><button class="sbtn primary" data-x="close">${t('done')}</button></div>`;
@@ -1517,11 +1554,7 @@ function settingsSheet(){
       <div class="sgroup pad"><div class="swatches">${AVATARS.map(([a,b],i)=>`<button data-color="${i}" class="${S.profile.color===i?'on':''}" style="--a:${a};--b:${b}" aria-label="${i+1}"></button>`).join('')}</div></div>`,
 
     appearance:()=>head(t('appearance'))+`
-      <div class="set-label">${t('theme')}</div>
-      <div class="sgroup pad"><div class="themes">${['light','dark','system'].map(v=>`<button data-theme-set="${v}" class="${S.theme===v?'on':''}">
-        <span class="tprev">${v==='dark'?'':'<div class="tl"><i></i><i></i><i></i><i></i></div>'}${v==='light'?'':`<div class="td ${v==='system'?'half':''}"><i></i><i></i><i></i><i></i></div>`}</span>
-        ${t(v)}<span class="tradio">${S.theme===v?IC.check:''}</span></button>`).join('')}</div></div>
-      <div class="set-note">${t('system')} — ${t('themeAutoHint').toLowerCase()}</div>
+      ${themePicker()}
       <div class="set-label">${t('appIcon')}</div>
       <div class="sgroup pad"><div class="icons">${ICONS.map(v=>`<button data-icon="${v}" class="${S.icon===v?'on':''}"><img src="${iconSrc(v)}" alt="">${iconName(v)}</button>`).join('')}</div></div>`,
 
@@ -1549,8 +1582,7 @@ function settingsSheet(){
     const bk=$('[data-x="back"]'); if(bk) bk.onclick=()=>go('main','back');
     $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,''));
     $$('[data-lang]').forEach(b=>b.onclick=()=>{ S.lang=b.dataset.lang; dir='still'; redraw(); });
-    $$('[data-theme-set]').forEach(b=>b.onclick=()=>{ S.theme=b.dataset.themeSet; dir='still'; redraw(); });
-    $$('[data-icon]').forEach(b=>b.onclick=()=>{ S.icon=b.dataset.icon; dir='still'; redraw(); });
+    $$('[data-theme-set]').forEach(b=>b.onclick=e=>switchTheme(b.dataset.themeSet, e, sh));    $$('[data-icon]').forEach(b=>b.onclick=()=>{ S.icon=b.dataset.icon; dir='still'; redraw(); });
     $$('[data-color]').forEach(b=>b.onclick=()=>{ S.profile.color=+b.dataset.color; dir='still'; redraw(); });
     const nm=$('[data-x="name"]');
     if(nm){ nm.oninput=()=>{ S.profile.name=nm.value; $('.avatar').outerHTML=avatarHTML('big'); save(); };
