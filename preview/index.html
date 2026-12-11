@@ -42,16 +42,11 @@
     </select>
     <select id="view" aria-label="Экран">
       <option value="">Экран: свободно</option>
-      <option value="home">Домой</option>
-      <option value="map">Карта</option>
-      <option value="today">Сегодня</option>
-      <option value="projects">Проекты</option>
+      <option value="home">Заметки</option>
+      <option value="note">Заметка</option>
+      <option value="projects">Задачи</option>
       <option value="project">Проект «Презентация»</option>
-      <option value="forecast">Календарь</option>
-      <option value="inbox">Входящие</option>
-      <option value="anytime">В любое время</option>
-      <option value="someday">Когда-нибудь</option>
-      <option value="logbook">Журнал</option>
+      <option value="search">Поиск</option>
       <option value="task">Карточка задачи</option>
       <option value="settings">Настройки</option>
     </select>
@@ -69,15 +64,10 @@ const DEVICES = {
 // screens the "Экран" control opens (ids come from the demo data)
 const VIEWS = {
   home:     "S.tab='home'; S.hstack=[{v:'hub'}]",
-  map:      "S.tab='map'; S.mstack=[{v:'map'}]",
-  today:    "S.tab='home'; S.hstack=[{v:'hub'},{v:'today'}]",
+  note:     "S.tab='home'; S.hstack=[{v:'hub'},{v:'note', id:(S.notes.find(noteHas)||{}).id}]",
   projects: "S.tab='projects'; S.stack=[{v:'home'}]",
   project:  "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
-  forecast: "S.tab='forecast'",
-  inbox:    "S.tab='projects'; S.stack=[{v:'home'},{v:'inbox'}]",
-  anytime:  "S.tab='projects'; S.stack=[{v:'home'},{v:'list', kind:'anytime'}]",
-  someday:  "S.tab='projects'; S.stack=[{v:'home'},{v:'list', kind:'someday'}]",
-  logbook:  "S.tab='projects'; S.stack=[{v:'home'},{v:'list', kind:'logbook'}]",
+  search:   "S.tab='search'",
   task:     "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
   settings: "S.tab='home'; S.hstack=[{v:'hub'}]",
 };

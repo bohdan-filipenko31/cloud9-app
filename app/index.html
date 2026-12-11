@@ -221,12 +221,17 @@ input,textarea,select{font:inherit;color:inherit}
   60%{transform:scale(.94,1.06)}
   100%{transform:scale(1,1)}
 }
-.plus{
-  width:64px;height:64px;flex:none;border-radius:var(--r-dock);display:grid;place-items:center;
-  transition:transform .3s cubic-bezier(.3,1.6,.5,1);touch-action:none;color:var(--text);
-}
-.plus:active{transform:scale(1.1)}
-.plus .ring{width:30px;height:30px}
+/* the search field: the rest of the bar, and the search input itself */
+.sfield{flex:1;min-width:0;height:100%;border-radius:var(--r-dock);display:flex;align-items:center;gap:11px;padding:0 14px 0 20px;color:var(--text-3);cursor:text}
+.sfield > svg{width:23px;height:23px;flex:none;position:relative;z-index:2}
+.sfield.on > svg{color:var(--accent)}
+.sfield input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:500 18px var(--font);color:var(--text);position:relative;z-index:2}
+.sfield input::placeholder{color:var(--text-3)}
+.sfield input::-webkit-search-cancel-button{display:none}
+.sfield .x{display:none;width:28px;height:28px;flex:none;border-radius:50%;background:var(--pill);color:var(--text-2);place-items:center;position:relative;z-index:2}
+.sfield.has .x{display:grid}
+.sfield .x svg{width:14px;height:14px}
+#capsule{flex:none;width:128px}
 .expand{display:none}
 
 /* =========================================================
@@ -245,14 +250,6 @@ input,textarea,select{font:inherit;color:inherit}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 
-/* Home: the lists as one short scrolling row */
-.lpills{display:flex;gap:8px;overflow-x:auto;margin:-4px -18px 26px;padding:2px 18px;scrollbar-width:none}
-.lpills::-webkit-scrollbar{display:none}
-.lpill{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--r-btn);
-  background:var(--surface);font-size:15px;font-weight:600;letter-spacing:-.01em;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.lpill:active{transform:scale(.95)}
-.lpill .cnt{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--text-2)}
-.lpill .redb{margin:0}
 .hub-sh{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);margin:0 4px 12px}
 .hub-sh .hub-n{color:var(--text-3)}
 /* notes: a two-column wall of cards; each card is as tall as its text */
@@ -347,11 +344,6 @@ input,textarea,select{font:inherit;color:inherit}
 .row .cnt{color:var(--text-2);font-family:var(--mono);font-size:13px}
 .redb{background:var(--danger);color:var(--on-danger);font-family:var(--mono);font-size:11.5px;font-weight:500;min-width:20px;height:20px;border-radius:6px;padding:0 6px;display:inline-grid;place-items:center;margin-right:6px}
 
-.area-head{display:flex;align-items:center;gap:10px;width:100%;padding:16px 4px 10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);text-align:left}
-.area-head .area-sq{width:14px;height:3px;border-radius:0;background:var(--c-area);margin:0 2px;flex:none}
-.area-head .chev{margin-left:auto;width:18px;height:18px;color:var(--text-3);transition:transform .3s}
-.area.collapsed .chev{transform:rotate(-90deg)}
-.area.collapsed .card{display:none}
 
 /* screen titles: a big, tight grotesque, then a short ink rule that closes the header */
 .list-title, .ph{position:relative;display:flex;align-items:flex-end;gap:12px;margin:8px 2px 20px;padding-bottom:20px}
@@ -422,18 +414,6 @@ input,textarea,select{font:inherit;color:inherit}
 .empty{padding:28px 2px;text-align:left;color:var(--text-2);font-size:17px;font-weight:500;letter-spacing:-.01em}
 .empty svg{display:none}
 
-/* forecast */
-.days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 6px;padding:4px 18px 10px;scrollbar-width:none;position:relative;z-index:1}
-.days::-webkit-scrollbar{display:none}
-.day{flex:none;width:52px;height:74px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  background:var(--surface)}
-.day small{font-family:var(--mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px;color:var(--text-2)}
-.day b{font-size:21px;font-weight:700;letter-spacing:-.03em}
-.day .dots{display:flex;gap:3px;height:5px}
-.day .dots i{width:5px;height:5px;border-radius:50%;background:var(--text-3)}
-.day.today{background:var(--accent);color:var(--on-accent)}
-.day.today small{color:color-mix(in srgb, var(--on-accent) 75%, transparent)}
-.day.today .dots i{background:var(--on-accent)}
 .nodate{color:var(--text-3);font-size:15px;padding:12px 2px}
 
 /* =========================================================
@@ -565,73 +545,15 @@ button.srow:active{background:var(--pill)}
 .search svg{width:19px;height:19px;color:var(--text-2)}
 .search input{flex:1;border:0;outline:0;background:transparent;font-size:17px}
 
-/* =========================================================
-   Map tab: notes, projects and to-dos as dots, joined by links
-   ========================================================= */
-:root{--m-n:#2F4A6B;--m-p:#1C2230;--m-t:#9A7B3E;--m-new:#9A7B3E;--m-edge:rgba(28,34,48,.18);--m-edge-on:rgba(28,34,48,.72)}
-:root[data-theme="dark"]{--m-n:#A9BEDB;--m-p:#ECE7DD;--m-t:#D2B27A;--m-new:#D2B27A;--m-edge:rgba(236,231,221,.18);--m-edge-on:rgba(236,231,221,.72)}
-.phone.map-mode .screen{overflow:hidden;padding:0}
-.phone.map-mode .view{position:absolute;inset:0;padding:0}
-/* on the map the bottom belongs to the card, so toasts drop in under the filters */
-.phone.map-mode .toast{bottom:auto;top:calc(max(var(--sat), 8px) + 200px);transform:translate(-50%,-30px) scale(.9)}
-.phone.map-mode .toast.on{transform:translate(-50%,0)}
-.map{position:absolute;inset:0;touch-action:none;overflow:hidden}
-.map > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.map text{font-family:var(--font);font-weight:600;fill:var(--text-2);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
-.map text.on{fill:var(--text)}
-.map .e{stroke:var(--m-edge);stroke-linecap:round}
-.map .e.on{stroke:var(--m-edge-on)}
-.map .e.u{stroke-dasharray:none}
-.map .e.s{stroke-dasharray:3 4}
-.map .e.new{stroke:var(--m-new)}
-.map .k-n{fill:var(--m-n)} .map .k-p{fill:var(--m-p)} .map .k-t{fill:var(--m-t)}
-.map .k-t.done{fill:none;stroke:var(--m-t);stroke-width:1.5}
-.map .sel{stroke:var(--text);stroke-width:2.5}
-.map .arm{fill:none;stroke:var(--m-new);stroke-width:2}
-.map .rub{stroke:var(--accent);stroke-width:2;stroke-dasharray:5 5}
-.map .rub.ok{stroke:var(--m-new)}
-.map .dim{opacity:.18}
-.map-top{position:absolute;left:0;right:0;top:calc(max(var(--sat), 8px) + 58px);padding:0 18px;pointer-events:none;z-index:2}
-.map-top > *{pointer-events:auto}
-.map-top .list-title{pointer-events:none}
-.map-top .list-title .cnt{margin-left:auto;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
-.map-top .search{height:40px;margin:-6px 0 8px;background:color-mix(in srgb, var(--surface) 92%, transparent);box-shadow:var(--card-shadow)}
-.map-top .search input{font-size:15px;min-width:0}
-.map-top .chips{margin-bottom:0}
-.map-top .chip{height:30px;font-size:13.5px;padding:0 12px;background:color-mix(in srgb, var(--surface) 88%, transparent)}
-.map-top .chip.on{background:var(--text);color:var(--bg)}
-.shp{display:inline-block;width:9px;height:9px;flex:none;background:var(--m-n);border-radius:50%}
-.shp.p{background:var(--m-p);border-radius:2px}
-.shp.t{background:var(--m-t);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.map-zoom{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
-.map-zoom .gbtn{height:40px;min-width:40px;padding:0}
-.map-zoom .gbtn.glass{background:var(--sheet);box-shadow:0 0 0 1px var(--line)}
-.map-card{position:absolute;left:14px;right:14px;bottom:calc(max(var(--sab), 8px) + 82px);z-index:3;
-  background:var(--surface);border-radius:var(--r-card);box-shadow:var(--float-shadow);padding:14px 16px 16px;
-  transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.3,1.3,.5,1), opacity .2s}
-.map-card.on{transform:none;opacity:1;pointer-events:auto}
-.map-card .ty{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:6px;color:var(--text-2)}
-.map-card .nm{font-size:20px;font-weight:700;letter-spacing:-.025em;margin:3px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.map-card .hint{font-size:14px;color:var(--text-2);line-height:1.4}
-.lk-chips{display:flex;flex-wrap:wrap;gap:6px}
-.map-card .lk-chips{max-height:68px;overflow-y:auto;margin-bottom:10px}
-.lk{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:30px;padding:0 10px;border-radius:10px;background:var(--pill);font-size:13.5px;font-weight:600;color:var(--text)}
-.lk > span:not(.shp){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lk .x{width:18px;height:18px;margin-right:-4px;display:grid;place-items:center;color:var(--text-3)}
-.lk .x svg{width:13px;height:13px}
-.lk.add{color:var(--accent);background:var(--accent-soft)}
-.map-card .acts{display:flex;gap:8px}
-.map-card .acts .sbtn{flex:1}
-.note-ed:has(~ .links-block){min-height:140px} /* the links sit right under the text, not a screen below */
-.links-block{margin:24px 0 8px;padding-top:14px;border-top:.5px solid var(--line)}
-.links-block h3{margin:0 2px 10px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);display:flex;gap:6px}
-.links-block h3 span{color:var(--text-3)}
-.lk-pick .row .ic{width:24px}
-.lk-pick .row .on{color:var(--accent)}
-.lk-pick .row .ck{width:22px;height:22px;border-radius:50%;border:1.8px solid var(--check-border);display:grid;place-items:center;flex:none}
-.lk-pick .row .ck.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.lk-pick .row .ck svg{width:13px;height:13px}
-.lk-pick .row .ck.fixed{opacity:.45}
+/* "New to-do" / "New project": the way in, now that the bar has no "+" */
+.newbtn{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 18px;padding:14px 15px;border-radius:var(--r-card);
+  box-shadow:inset 0 0 0 1.5px var(--line);color:var(--accent);font-size:15px;font-weight:600;text-align:left}
+.newbtn svg{width:18px;height:18px;flex:none}
+.card .row.add{color:var(--accent)}
+.card .row.add .ic svg{width:18px;height:18px}
+/* search screen */
+.sres .card{margin-bottom:18px}
+.sres .row .ic svg{width:20px;height:20px;color:var(--text-2)}
 
 .menu{
   position:absolute;z-index:90;min-width:220px;border-radius:18px;padding:6px;
@@ -742,9 +664,11 @@ button.srow:active{background:var(--pill)}
       </button>
       <div class="lens" id="lens"><i></i></div>
     </div>
-    <button class="plus glass lg" id="plus" aria-label="+">
-      <svg class="ring" viewBox="0 0 30 30"><path d="M15 8v14M8 15h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="6" r="3.6" fill="var(--accent)"/></svg>
-    </button>
+    <label class="sfield glass lg" id="sfield">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>
+      <input id="sq" type="search" autocomplete="off" enterkeyhint="search">
+      <button class="x" id="sqx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </label>
   </nav>
 
   <div class="ntb" id="ntb"></div>
@@ -864,28 +788,10 @@ Object.assign(I18N.uk, {
   iconHintApp:'Іконка на робочому столі зміниться, коли ви вийдете із застосунку',
   iconHintWeb:'На iPhone іконку на екрані «Додому» змінити не можна: iOS не дозволяє цього вебзастосункам',
 });
-/* map tab and links */
-Object.assign(I18N.ru, {
-  map:'Карта', mapFind:'Найти на карте', kn:'Заметка', kp:'Проект', kt:'Задача', fNotes:'Заметки', fProjects:'Проекты', fTasks:'Задачи', fLonely:'Одиночки',
-  mapHint:'Зажми точку и тяни к другой, чтобы связать их. Тап по точке покажет её связи.', mapEmpty:'Здесь появятся заметки, проекты и задачи',
-  linked:'Связано', alreadyLinked:'Уже связаны', unlinked:'Связь убрана', open:'Открыть', neighbors:'Соседи', wholeMap:'Вся карта',
-  links:'Связи', linkAdd:'Связать', noLinksYet:'Пока ни с чем не связано', inProject:'В проекте', fromNote:'Строка заметки',
-  zoomIn:'Приблизить', zoomOut:'Отдалить', zoomFit:'Показать всё',
-});
-Object.assign(I18N.en, {
-  map:'Map', mapFind:'Find on the map', kn:'Note', kp:'Project', kt:'To-do', fNotes:'Notes', fProjects:'Projects', fTasks:'To-dos', fLonely:'Unlinked',
-  mapHint:'Press and hold a dot, then drag it to another to link them. Tap a dot to see its links.', mapEmpty:'Your notes, projects, and to-dos show up here',
-  linked:'Linked', alreadyLinked:'Already linked', unlinked:'Link removed', open:'Open', neighbors:'Neighbors', wholeMap:'Whole map',
-  links:'Links', linkAdd:'Link', noLinksYet:'Not linked to anything yet', inProject:'In project', fromNote:'Line of a note',
-  zoomIn:'Zoom in', zoomOut:'Zoom out', zoomFit:'Show all',
-});
-Object.assign(I18N.uk, {
-  map:'Мапа', mapFind:'Знайти на мапі', kn:'Нотатка', kp:'Проєкт', kt:'Завдання', fNotes:'Нотатки', fProjects:'Проєкти', fTasks:'Завдання', fLonely:'Самотні',
-  mapHint:'Затисни точку й тягни до іншої, щоб зв’язати їх. Тап по точці покаже її зв’язки.', mapEmpty:'Тут з’являться нотатки, проєкти й завдання',
-  linked:'Зв’язано', alreadyLinked:'Уже зв’язані', unlinked:'Зв’язок прибрано', open:'Відкрити', neighbors:'Сусіди', wholeMap:'Уся мапа',
-  links:'Зв’язки', linkAdd:'Зв’язати', noLinksYet:'Поки ні з чим не зв’язано', inProject:'У проєкті', fromNote:'Рядок нотатки',
-  zoomIn:'Наблизити', zoomOut:'Віддалити', zoomFit:'Показати все',
-});
+/* the bar: Notes, To-do, Search */
+Object.assign(I18N.ru, { todo:'Задачи', find:'Поиск', recentNotes:'Недавние заметки' });
+Object.assign(I18N.en, { todo:'To-do', find:'Search', recentNotes:'Recent notes' });
+Object.assign(I18N.uk, { todo:'Завдання', find:'Пошук', recentNotes:'Нещодавні нотатки' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -916,6 +822,9 @@ const IC = {
   forecast:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/><g fill="currentColor" stroke="none"><rect x="7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="7" y="15.9" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="15.9" width="2.6" height="2.6" rx=".5"/></g>'),
   plus: sv('<path d="M12 5v14M5 12h14"/>'),
   search: sv('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'),
+  // the two tabs: a pencil for Notes, a ticked square for To-do
+  tabNotes: sv('<path d="M15.5 4.5 19.5 8.5 9 19H5v-4z"/><path d="m13 7 4 4"/>'),
+  tabTodo: sv('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.3 12.3 2.6 2.6 5-5.2"/>'),
   eye: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   eyeOff: sv('<path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.6M6.4 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.5 4.6-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   more: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>`,
@@ -999,7 +908,7 @@ function emptyState(prev){
     areas:[{id:'a1', name:L('Личное','Personal','Особисте')},{id:'a2', name:L('Работа','Work','Робота')}],
     projects:[], headings:[],
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
-    tasks:[], notes:[], links:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}], mstack:[{v:'map'}],
+    tasks:[], notes:[], links:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
   };
 }
 function seed(prev, demo=true){
@@ -1059,7 +968,7 @@ function seed(prev, demo=true){
     T({projectId:'p1', headingId:'h4', title:L('Забронировать квартиру','Book the apartment','Забронювати квартиру'), done:true, doneAt:ago(60)}),
     T({projectId:'p1', headingId:'h4', title:L('Оформить страховку','Get travel insurance','Оформити страховку'), when:dayISO(1), tags:['g1']}),
     T({projectId:'p1', headingId:'h5', title:L('Билеты в Ватиканские музеи','Vatican Museums tickets','Квитки до Ватиканських музеїв'), when:dayISO(5)}),
-    T({projectId:'p1', headingId:'h5', title:L('Найти лучшую пиццерию','Find the best pizzeria','Знайти найкращу піцерію'), when:'someday'}),
+    T({projectId:'p1', headingId:'h5', title:L('Найти лучшую пиццерию','Find the best pizzeria','Знайти найкращу піцерію')}),
     // Bike
     T({projectId:'p2', title:L('Сравнить три модели','Compare three models','Порівняти три моделі'), done:true, doneAt:ago(90)}),
     T({projectId:'p2', title:L('Тест-драйв в субботу','Test ride on Saturday','Тест-драйв у суботу'), when:dayISO(4)}),
@@ -1081,21 +990,21 @@ function seed(prev, demo=true){
     T({projectId:'p7', title:L('Утвердить макет принта','Approve print design','Затвердити макет принта')}),
     // Italian
     T({projectId:'p8', title:L('20 минут в Duolingo','20 minutes of Duolingo','20 хвилин у Duolingo'), when:'evening'}),
-    T({projectId:'p8', title:L('Посмотреть фильм на итальянском','Watch a movie in Italian','Подивитися фільм італійською'), when:'someday'}),
+    T({projectId:'p8', title:L('Посмотреть фильм на итальянском','Watch a movie in Italian','Подивитися фільм італійською')}),
     // Marathon
     T({projectId:'p9', title:L('Пробежка 8 км','8 km run','Пробіжка 8 км'), when:dayISO(2)}),
-    T({projectId:'p9', title:L('Купить беговые кроссовки','Buy running shoes','Купити бігові кросівки'), when:'someday'}),
+    T({projectId:'p9', title:L('Купить беговые кроссовки','Buy running shoes','Купити бігові кросівки')}),
     T({projectId:'p9', title:L('Записаться на забег','Sign up for the race','Записатися на забіг'), deadline:dayISO(9)}),
     // Inbox
     T({title:L('Позвонить в автосервис','Call the car service','Зателефонувати в автосервіс'), tags:['g4']}),
     T({title:L('Идея: вести дневник благодарности','Idea: keep a gratitude journal','Ідея: вести щоденник вдячності')}),
-    T({title:L('Вернуть книгу в библиотеку','Return the library book','Повернути книжку до бібліотеки'), when:'someday', tags:['g3']}),
+    T({title:L('Вернуть книгу в библиотеку','Return the library book','Повернути книжку до бібліотеки'), tags:['g3']}),
   ];
   return {
     v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
     areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
     notes:prev?.notes||[], links:prev?.links||[],
-    tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}], mstack:[{v:'map'}],
+    tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
   };
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
@@ -1107,7 +1016,11 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
   if(s.tab==='today') s.tab='home'; // Today moved to a Home tile; its tab became the Map
   if(!s.links) s.links=[];
-  if(!s.mstack) s.mstack=[{v:'map'}];
+  // the Map and Calendar tabs are gone, and so is Someday: those to-dos simply have no date now
+  if(!['home','projects','search'].includes(s.tab)) s.tab='home';
+  delete s.mstack;
+  s.tasks.forEach(x=>{ if(x.when==='someday') x.when=null; });
+  if(s.stack.some(r=>r.v!=='home' && r.v!=='project')) s.stack=[{v:'home'}];
   if(!I18N[s.lang]) s.lang='en';
   return s; }catch(e){ return null; } }
 function save(){ clearTimeout(saveT); try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
@@ -1126,8 +1039,6 @@ const TG = id => S.tags.find(x=>x.id===id);
 const isInbox   = x => !x.done && !x.projectId && !x.when;
 const isTodayT  = x => !x.done && (x.when==='today' || x.when==='evening' || (isDate(x.when) && x.when<=TODAY()) || (x.deadline && x.deadline<=TODAY()));
 const isUpcoming= x => !x.done && isDate(x.when) && x.when>TODAY();
-const isSomeday = x => !x.done && x.when==='someday';
-const isAnytime = x => !x.done && x.when!=='someday' && !isInbox(x) && !isUpcoming(x);
 const isOverdue = x => !x.done && x.deadline && x.deadline<=TODAY();
 const projTasks = id => S.tasks.filter(x=>x.projectId===id);
 const progress  = id => { const a=projTasks(id); return a.length ? a.filter(x=>x.done).length/a.length : 0; };
@@ -1174,20 +1085,10 @@ const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(ms
 /* Home tab: notes come first. The four lists sit in one short scrolling row on top,
    the rest of the screen is a wall of note cards. */
 function viewHub(){
-  const todayN = S.tasks.filter(isTodayT).length, overdueN = S.tasks.filter(isOverdue).length;
-  const pill = (key, n, a, extra='', red=0) =>
-    `<button class="lpill" data-a="${a}" ${extra}><span class="lbl">${t(key)}</span>${red?`<span class="redb">${red}</span>`:''}<span class="cnt">${n}</span></button>`;
-  let h = `<div class="list-title hub-head">${IC.homeC}<h1>${t('home')}</h1></div>`;
+  let h = `<div class="list-title hub-head"><h1>${t('notes')}</h1></div>`;
   if(!S.projects.length && !S.tasks.length && !S.notes.some(noteHas)) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
-    <div class="welcome-actions"><button class="sbtn primary" data-a="quick-add">${t('newTask')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
-  h += `<div class="lpills">
-    ${pill('inbox', S.tasks.filter(isInbox).length, 'go-inbox')}
-    ${pill('today', todayN, 'go-today', '', overdueN)}
-    ${pill('upcoming', S.tasks.filter(isUpcoming).length, 'go-tab', 'data-tab="forecast"')}
-    ${pill('anytime', S.tasks.filter(isAnytime).length, 'go-list', 'data-list="anytime"')}
-  </div>`;
-  h += notesBlock();
-  return h;
+    <div class="welcome-actions"><button class="sbtn primary" data-a="new-note">${t('newNote')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
+  return h + notesBlock();
 }
 
 /* notes: first line is the title, the rest the body */
@@ -1207,8 +1108,7 @@ function notesBlock(){
     return `<button class="nrow" data-a="open-note" data-id="${n.id}">
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
     <span class="nd">${esc(noteWhen(n.updated))}</span></button>`; };
-  return `<div class="hub-sh">${t('notes')}<span class="hub-n">${list.length||''}</span></div>
-  <div class="notes-list">
+  return `<div class="notes-list">
     <button class="nrow new" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
     ${list.map(card).join('')}</div>`;
 }
@@ -1246,8 +1146,7 @@ function viewNote(id){
   const d=new Date(n.updated), body = (n.html!=null ? cleanNote(n.html) : plainToHtml(noteSplit(n)[1])) || '<p><br></p>';
   return `<div class="note-date">${esc(fmtLong(iso(d)))}, ${new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(d)}</div>
     <input class="note-title" data-note="${n.id}" placeholder="${esc(t('titlePh'))}" value="${esc(noteSplit(n)[0])}" enterkeyhint="next">
-    <div class="note-ed" data-note="${n.id}" data-ph="${esc(t('notePh'))}" contenteditable="true" spellcheck="true">${body}</div>
-    ${noteHas(n) ? linksBlock('n:'+n.id) : ''}`;
+    <div class="note-ed" data-note="${n.id}" data-ph="${esc(t('notePh'))}" contenteditable="true" spellcheck="true">${body}</div>`;
 }
 const noteEd = () => document.querySelector('.note-ed');
 function caretIn(el, atEnd=true){
@@ -1443,38 +1342,36 @@ window.visualViewport?.addEventListener('scroll', kbSync);
 addEventListener('resize', kbSync);
 kbSync();
 
-/* Projects tab: Someday / Logbook and the projects grouped by area */
-function viewHome(){
-  const row = (key, icon, right='', a=`go-list`, extra='') =>
-    `<button class="row" data-a="${a}" data-list="${key}" ${extra}><span class="ic">${icon}</span><span class="lbl">${t(key)}</span>${right}</button>`;
-  const cnt = n => n?`<span class="cnt">${n}</span>`:'';
-  let h = `<div class="list-title hub-head">${IC.projectsC}<h1>${t('projects')}</h1></div>`;
-  h += `
-  <div class="card">
-    ${row('someday', IC.somedayC, cnt(S.tasks.filter(isSomeday).length))}
-    ${row('logbook', IC.logbookC)}
-  </div>`;
-  S.areas.forEach(a=>{
-    const ps = S.projects.filter(p=>p.areaId===a.id);
-    h += `<div class="area ${S.collapsed[a.id]?'collapsed':''}">
-      <button class="area-head" data-a="toggle-area" data-id="${a.id}"><span class="area-sq"></span>${esc(tr(a.name))}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="card">${ps.map(p=>{
-        const tN = projTasks(p.id).filter(isTodayT).length, oN = projTasks(p.id).filter(isOverdue).length;
-        return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${cnt(openCount(p.id))}</button>`;
-      }).join('') || `<div class="nodate" style="padding:12px 16px">${t('empty')}</div>`}</div>
-    </div>`;
+/* To-do: one list — Inbox, Today, the days ahead — and the projects under it */
+function viewTodo(){
+  const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
+  const inbox = S.tasks.filter(x=> isInbox(x) || (S.showDone && x.done && !x.projectId && !x.when));
+  const today = S.tasks.filter(x=> isTodayT(x) || (S.showDone && x.done && x.doneAt && iso(new Date(x.doneAt))===TODAY() && x.when));
+  const ahead = S.tasks.filter(isUpcoming).sort((a,b)=> a.when<b.when ? -1 : 1);
+  let h = `<div class="list-title"><h1>${t('todo')}</h1></div>
+    <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>`;
+  if(inbox.length) h += `<div class="section">${sh(t('inbox'), inbox.length)}${inbox.map(x=>taskRow(x)).join('')}</div>`;
+  h += `<div class="section">${sh(t('today')+' · '+fmtLong(TODAY()), today.length)}${today.length ? today.map(x=>taskRow(x,{project:true, star:false})).join('') : `<div class="nodate">${t('todayEmpty')}</div>`}</div>`;
+  [...new Set(ahead.map(x=>x.when))].forEach(d=>{
+    h += `<div class="section">${sh(d===dayISO(1) ? t('tomorrow') : fmtLong(d))}${ahead.filter(x=>x.when===d).map(x=>taskRow(x,{project:true, date:false})).join('')}</div>`;
   });
+  const ps = S.projects;
+  h += `<div style="height:14px"></div>${sh(t('projects'), ps.length)}<div class="card">${ps.map(p=>{
+      const oN = projTasks(p.id).filter(isOverdue).length, n = openCount(p.id);
+      return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</button>`;
+    }).join('')}<button class="row add" data-a="new-project"><span class="ic">${IC.plus}</span><span class="lbl">${t('newProject')}</span></button></div>`;
   return h;
 }
 
 function viewProject(id){
-  const p=P(id); if(!p) return viewHome();
+  const p=P(id); if(!p) return viewTodo();
   const f = S.filters[id] || 'all';
   const all = projTasks(id);
   const usedTags = [...new Set(all.flatMap(x=>x.tags))].map(TG).filter(Boolean);
   const visible = x => (S.showDone || !x.done) && (f==='all' || x.tags.includes(f));
   let h = `<div class="ph">${orbitIcon(progress(id),30)}<h1>${esc(tr(p.title))}</h1></div>`;
   if(tr(p.notes)) h += `<p class="notes">${esc(tr(p.notes))}</p>`;
+  h += `<button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>`;
   if(usedTags.length) h += `<div class="chips">
     <button class="chip ${f==='all'?'on':''}" data-a="filter" data-p="${id}" data-f="all">${t('all')}</button>
     ${usedTags.map(g=>`<button class="chip ${f===g.id?'on':''}" data-a="filter" data-p="${id}" data-f="${g.id}">${esc(tr(g.name))}</button>`).join('')}
@@ -1488,326 +1385,32 @@ function viewProject(id){
       ${items.map(x=>taskRow(x)).join('') || `<div class="nodate">${t('empty')}</div>`}</div>`;
   });
   if(!all.some(visible) && !S.headings.some(hd=>hd.projectId===id)) h += emptyBlock(t('empty'));
-  return h + linksBlock('p:'+id);
-}
-
-function grouped(list, o={}){
-  // group tasks by project (no-project first)
-  const groups = new Map();
-  list.forEach(x=>{ const k=x.projectId||''; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(x); });
-  let h='';
-  [...groups.entries()].sort((a,b)=> (a[0]===''?-1:b[0]===''?1:0)).forEach(([pid, items])=>{
-    if(pid) h += `<div class="section"><div class="sh muted"><h3>${orbitIcon(progress(pid),18)}${esc(tr(P(pid)?.title))}</h3></div>`;
-    else h += `<div class="section" style="margin-top:6px">`;
-    h += items.map(x=>taskRow(x,o)).join('') + `</div>`;
-  });
   return h;
 }
 
-function viewToday(){
-  const list = S.tasks.filter(x=> isTodayT(x) || (S.showDone && x.done && x.doneAt && iso(new Date(x.doneAt))===TODAY()));
-  const day = list.filter(x=>x.when!=='evening'), eve = list.filter(x=>x.when==='evening');
-  let h = `<div class="list-title">${IC.todayC}<h1>${t('today')}</h1></div><p class="subtitle">${fmtLong(TODAY())}</p>`;
-  if(!list.length) return h + emptyBlock(t('todayEmpty'), IC.sun);
-  h += grouped(day, {star:false});
-  if(eve.length) h += `<div class="section" style="margin-top:30px"><div class="sh"><h3><span class="moon" style="width:18px;height:18px">${IC.moon}</span>${t('evening')}</h3></div>${eve.map(x=>taskRow(x,{star:false, project:true})).join('')}</div>`;
-  return h;
-}
 
-function viewInbox(){
-  const list = S.tasks.filter(x=> isInbox(x) || (S.showDone && x.done && !x.projectId));
-  let h = `<div class="list-title">${IC.inboxC}<h1>${t('inbox')}</h1></div><div style="height:10px"></div>`;
-  return h + (list.length ? list.map(x=>taskRow(x)).join('') : emptyBlock(t('inboxEmpty')));
-}
-
-function viewForecast(){
-  const days=[...Array(7)].map((_,i)=>dayISO(i));
-  const onDay = d => S.tasks.filter(x=>!x.done && ((d===TODAY() ? isTodayT(x) && x.when!=='evening' || (x.when==='evening') : x.when===d) || (d!==TODAY() && x.deadline===d && x.when!==d)));
-  let h = `<div class="list-title">${IC.upcomingC}<h1>${t('forecast')}</h1></div><div style="height:12px"></div>
-  <div class="days">${days.map((d,i)=>{ const n=onDay(d).length;
-    return `<button class="day ${i===0?'today':''}" data-a="scroll-day" data-day="${d}"><small>${fmtWd(d)}</small><b>${parseISO(d).getDate()}</b><span class="dots">${'<i></i>'.repeat(Math.min(n,3))}</span></button>`;}).join('')}</div>`;
-  days.forEach((d,i)=>{
-    const items=onDay(d);
-    const label = i===0?t('today'):i===1?t('tomorrow'):fmtLong(d);
-    h += `<div class="section" id="day-${d}"><div class="sh ${i===0?'':'muted'}"><h3>${label}</h3><span class="cnt" style="color:var(--text-3);font-size:14px">${i>1?'':fmtShort(d)}</span></div>
-      ${items.length? items.map(x=>taskRow(x,{project:true, date:false, star:false})).join('') : `<div class="nodate">${t('noTasksDay')}</div>`}</div>`;
-  });
-  const later = S.tasks.filter(x=>!x.done && isDate(x.when) && x.when>days[6]);
-  if(later.length) h += `<div class="section"><div class="sh muted"><h3>${t('later')}</h3></div>${later.map(x=>taskRow(x,{project:true})).join('')}</div>`;
-  return h;
-}
-
-function viewList(kind){
-  const meta = {anytime:[IC.anytimeC,isAnytime], someday:[IC.somedayC,isSomeday], logbook:[IC.logbookC, x=>x.done]}[kind];
-  let list = S.tasks.filter(meta[1]);
-  if(kind==='logbook') list.sort((a,b)=>b.doneAt-a.doneAt);
-  let h = `<div class="list-title">${meta[0]}<h1>${t(kind)}</h1></div><div style="height:8px"></div>`;
-  if(!list.length) return h + emptyBlock(kind==='logbook'?t('logbookEmpty'):t('empty'));
-  return h + (kind==='logbook' ? list.map(x=>taskRow(x,{project:true, doneDate:true})).join('') : grouped(list,{}));
-}
-
-/* =========================================================
-   Links and the Map tab
-   ========================================================= */
-/* A link joins two things by key: 'n:<note>', 'p:<project>', 't:<to-do>' (S.links = [{a, b, at}]).
-   Links the data already implies are drawn too but can't be removed here: a to-do sits in its project,
-   and a note line sent to the Inbox points at its to-do. Links to deleted things are simply skipped,
-   so "Undo" after a delete brings them back. */
-function lkItem(k){ const id=k.slice(2); return k[0]==='n' ? S.notes.find(n=>n.id===id && noteHas(n)) : k[0]==='p' ? P(id) : k[0]==='t' ? TK(id) : null; }
-const lkLabel = k => { const x=lkItem(k); return !x ? '' : k[0]==='n' ? noteTitle(x) : String(tr(x.title)); };
-const pairKey = (a,b) => a<b ? a+'|'+b : b+'|'+a;
-const trunc = (s,n=26) => s.length>n ? s.slice(0,n-1)+'…' : s;
-function allEdges(){
-  const out=new Map();
-  const add=(a,b,user)=>{ if(a===b) return; const k=pairKey(a,b), o=out.get(k);
-    if(o){ if(user) o.user=true; return; } if(lkItem(a) && lkItem(b)) out.set(k,{a,b,user}); };
-  S.tasks.forEach(x=>{ if(x.projectId) add('p:'+x.projectId, 't:'+x.id, false); });
-  S.notes.forEach(n=>{ for(const m of String(n.html||'').matchAll(/data-task="(t[\w-]+)"/g)) add('n:'+n.id, 't:'+m[1], false); });
-  S.links.forEach(l=>add(l.a, l.b, true));
-  return [...out.values()];
-}
-const linksOf = k => allEdges().filter(e=>e.a===k||e.b===k).map(e=>({key:e.a===k?e.b:e.a, user:e.user}));
-function linkAdd(a,b){
-  if(a===b || allEdges().some(e=>pairKey(e.a,e.b)===pairKey(a,b))) return null;
-  const l={a,b,at:Date.now()}; S.links.push(l); save(); return l;
-}
-function linkRemove(a,b){
-  const i=S.links.findIndex(l=>pairKey(l.a,l.b)===pairKey(a,b)); if(i<0) return null;
-  const [l]=S.links.splice(i,1); save(); return {l,i};
-}
-/* open whatever a key points at; from a tab without its own stack the note or project opens on Home */
-function openKey(k){
-  const id=k.slice(2);
-  if(k[0]==='t') return openTask(id);
-  if(!STACKED(S.tab)) S.tab='home';
-  if(k[0]==='n') openNote(id, {focus:false}); else go({v:'project', id});
-}
-const lkChip = k => `<button class="lk" data-a="open-link" data-k="${k}"><span class="shp ${k[0]}"></span><span>${esc(trunc(lkLabel(k)))}</span></button>`;
-const lkAddBtn = (k, attr='data-a="link-pick"') => `<button class="lk add" ${attr} data-k="${k}">${IC.plus.replace('<svg','<svg width="14" height="14"')}${t('linkAdd')}</button>`;
-/* what a screen lists under "Links": a project doesn't list its own to-dos, a to-do its project */
-const shownLinks = k => linksOf(k).filter(l=>l.user || (k[0]!=='p' && l.key[0]!=='p'));
-function linksBlock(k){
-  const ls=shownLinks(k);
-  return `<div class="links-block"><h3>${t('links')}${ls.length?`<span>${ls.length}</span>`:''}</h3>
-    <div class="lk-chips">${ls.map(l=>lkChip(l.key)).join('')}${lkAddBtn(k)}</div></div>`;
-}
-/* pick what to link with: every note, project and to-do, linked ones first; a tap links or unlinks */
-function linkPicker(k, after){
-  let q='';
-  openSheet(`<div class="sheet-head"><span></span><h2>${t('links')}</h2><button class="sbtn primary" data-x="done">${t('done')}</button></div>
-    <label class="search">${IC.search}<input placeholder="${esc(t('search'))}" data-x="q"></label><div class="lk-pick" data-x="res"></div>`, sh=>{
-    const res=sh.querySelector('[data-x="res"]'), inp=sh.querySelector('[data-x="q"]');
-    const all=()=>[...S.notes.filter(noteHas).map(n=>'n:'+n.id), ...S.projects.map(p=>'p:'+p.id),
-      ...S.tasks.filter(x=>!x.done||S.showDone).map(x=>'t:'+x.id)].filter(x=>x!==k);
-    const draw=()=>{
-      const mine=new Map(linksOf(k).map(l=>[l.key,l.user])), s=q.trim().toLowerCase();
-      const list=all().filter(x=>!s || lkLabel(x).toLowerCase().includes(s)).sort((a,b)=>mine.has(b)-mine.has(a)).slice(0,80);
-      res.innerHTML=list.map(x=>{ const on=mine.has(x), fixed=on && !mine.get(x);
-        return `<button class="row" data-pk="${x}" ${fixed?'disabled':''}><span class="ic"><span class="shp ${x[0]}"></span></span><span class="lbl">${esc(lkLabel(x))}</span><span class="ck ${on?'on':''} ${fixed?'fixed':''}">${on?IC.check:''}</span></button>`; }).join('')
-        || `<div class="empty">${t('nothingFound')}</div>`;
-      res.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ const x=b.dataset.pk; if(mine.has(x)) linkRemove(k,x); else linkAdd(k,x); draw(); });
-    };
-    inp.oninput=()=>{ q=inp.value; draw(); };
-    sh.querySelector('[data-x="done"]').onclick=closeSheet;
-    draw();
-  }, after ? ()=>setTimeout(after, 320) : null);
-}
-
-/* ---------- the map: a force layout drawn in SVG ----------
-   Positions, zoom, selection and filters live in MAP for the session (not saved); render() rebuilds
-   the drawing from S each time, so a new link or note shows up at once and dots stay where they were. */
-const MAP={pos:new Map(), V:null, sel:null, local:false, q:'', show:{n:1,p:1,t:1,o:1}, raf:0, root:null, fresh:null, warm:false, fitted:false};
-function viewMap(){
-  const f=(k,l,sh)=>`<button class="chip ${MAP.show[k]?'on':''}" data-mf="${k}">${sh?`<span class="shp ${sh}"></span>`:''}${t(l)}</button>`;
-  return `<div class="map" id="map"><svg role="img" aria-label="${esc(t('map'))}"></svg>
-    <div class="map-top"><div class="list-title">${IC.mapC}<h1>${t('map')}</h1></div>
-      <label class="search">${IC.search}<input data-m="q" placeholder="${esc(t('mapFind'))}" value="${esc(MAP.q)}" enterkeyhint="search"></label>
-      <div class="chips">${f('n','fNotes','n')}${f('p','fProjects','p')}${f('t','fTasks','t')}${f('o','fLonely','')}</div></div>
-    <div class="map-zoom"><button class="gbtn glass lg" data-mz="in" aria-label="${esc(t('zoomIn'))}">+</button><button class="gbtn glass lg" data-mz="out" aria-label="${esc(t('zoomOut'))}">−</button><button class="gbtn glass lg" data-mz="fit" aria-label="${esc(t('zoomFit'))}">⤢</button></div>
-    <div class="map-card" data-m="card"></div></div>`;
-}
-function stopMap(){ cancelAnimationFrame(MAP.raf); MAP.raf=0; MAP.root=null; }
-function mountMap(){
-  stopMap();
-  const root=document.getElementById('map'); if(!root) return; MAP.root=root;
-  const svg=root.querySelector('svg'), NS='http://www.w3.org/2000/svg';
-  const W=root.clientWidth||360, H=root.clientHeight||700, cx=W/2, cy=H*0.57;
-  const V = MAP.V || (MAP.V={x:0,y:0,s:1});
-  if(MAP.size!==W+'x'+H){ MAP.size=W+'x'+H; MAP.fitted=false; } // new screen size (rotation, another phone): fit again
-  const mk=(tag,attrs={})=>{ const e=document.createElementNS(NS,tag); for(const a in attrs) e.setAttribute(a,attrs[a]); return e; };
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-
-  // dots
-  const nodes=[];
-  const push=(key,label,done)=>{ let p=MAP.pos.get(key);
-    if(!p){ const a=Math.random()*6.283, r=30+Math.random()*90; p={x:cx+Math.cos(a)*r, y:cy+Math.sin(a)*r, vx:0, vy:0}; MAP.pos.set(key,p); }
-    nodes.push({key, k:key[0], label, done, p, deg:0}); };
-  S.notes.filter(noteHas).forEach(n=>push('n:'+n.id, noteTitle(n)));
-  S.projects.forEach(p=>push('p:'+p.id, String(tr(p.title))));
-  S.tasks.filter(x=>S.showDone||!x.done).forEach(x=>push('t:'+x.id, String(tr(x.title)), x.done));
-  const byKey=new Map(nodes.map(n=>[n.key,n]));
-  const edges=allEdges().filter(e=>byKey.has(e.a)&&byKey.has(e.b)).map(e=>({...e, A:byKey.get(e.a), B:byKey.get(e.b)}));
-  edges.forEach(e=>{ e.A.deg++; e.B.deg++; });
-  nodes.forEach(n=>n.r=(n.k==='p'?7:4.5)+Math.min(n.deg,8)*0.8);
-  if(MAP.sel && !byKey.has(MAP.sel)) MAP.sel=null;
-
-  // drawing
-  const g=mk('g'), gE=mk('g'), gR=mk('g'), gN=mk('g'); g.append(gE,gR,gN); svg.replaceChildren(g);
-  const rub=mk('line',{class:'rub','vector-effect':'non-scaling-stroke'}); rub.style.display='none'; gR.append(rub);
-  edges.forEach(e=>{ e.el=mk('line',{class:'e '+(e.user?'u':'s'),'vector-effect':'non-scaling-stroke'}); gE.append(e.el); });
-  nodes.forEach(n=>{
-    const r=n.r; n.g=mk('g');
-    n.sh = n.k==='p' ? mk('rect',{x:-r,y:-r,width:2*r,height:2*r,rx:r/3})
-         : n.k==='t' ? mk('path',{d:`M0 ${-r*1.15} L${r*1.1} ${r*.8} L${-r*1.1} ${r*.8} Z`})
-         : mk('circle',{r});
-    n.sh.setAttribute('vector-effect','non-scaling-stroke');
-    n.arm=mk('circle',{r:r+7,class:'arm','vector-effect':'non-scaling-stroke'}); n.arm.style.display='none';
-    n.tx=mk('text',{'text-anchor':'middle'}); n.tx.textContent=trunc(n.label,24);
-    n.g.append(n.arm,n.sh,n.tx); gN.append(n.g);
-  });
-
-  // what is shown: filters, "neighbors only", search
-  let near=new Set(), around=new Set(), match=null;
-  const vis = n => MAP.show[n.k] && (MAP.show.o || n.deg>0) && (!MAP.local || !MAP.sel || around.has(n.key));
-  function paint(){
-    near=new Set(); around=new Set();
-    if(MAP.sel){ near.add(MAP.sel); edges.forEach(e=>{ if(e.a===MAP.sel) near.add(e.b); if(e.b===MAP.sel) near.add(e.a); });
-      around=new Set(near); edges.forEach(e=>{ if(near.has(e.a)) around.add(e.b); if(near.has(e.b)) around.add(e.a); }); }
-    const q=MAP.q.trim().toLowerCase(); match = q ? new Set(nodes.filter(n=>n.label.toLowerCase().includes(q)).map(n=>n.key)) : null;
-    nodes.forEach(n=>{ n.vis=vis(n); n.vdeg=0; });
-    edges.forEach(e=>{ const on=e.A.vis&&e.B.vis; e.el.style.display=on?'':'none'; if(on){ e.A.vdeg++; e.B.vdeg++; }
-      const hot=MAP.sel && (e.a===MAP.sel||e.b===MAP.sel), fresh=MAP.fresh===pairKey(e.a,e.b);
-      e.el.setAttribute('class', `e ${e.user?'u':'s'}${hot?' on':''}${fresh?' new':''}${(MAP.sel&&!hot&&!fresh)||match?' dim':''}`); });
-    nodes.forEach(n=>{
-      n.g.style.display=n.vis?'':'none';
-      const lit = MAP.sel ? near.has(n.key) : match ? match.has(n.key) : true;
-      n.sh.setAttribute('class', `k-${n.k}${n.done?' done':''}${n.key===MAP.sel||(match&&match.has(n.key))?' sel':''}${lit?'':' dim'}`);
-      const label = MAP.sel ? near.has(n.key) : match ? match.has(n.key) : (n.k==='p' || n.deg>=3 || V.s>=1.6);
-      n.tx.style.display=label?'':'none'; n.tx.setAttribute('class', n.key===MAP.sel?'on':'');
-    });
+/* Search: the field in the bar is the input; this screen shows what it finds */
+function searchResults(q){
+  const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
+  const low = v => String(tr(v)||'').toLowerCase();
+  const notes = S.notes.filter(noteHas).sort((a,b)=>b.updated-a.updated);
+  const noteRow = n => `<button class="row" data-a="find-note" data-id="${n.id}"><span class="ic">${IC.note}</span><span class="lbl">${esc(noteTitle(n))}</span></button>`;
+  const projRow = p => `<button class="row" data-a="find-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span></button>`;
+  if(!q){
+    if(!notes.length && !S.projects.length) return emptyBlock(t('search'), IC.search);
+    return (notes.length ? sh(t('recentNotes')) + `<div class="card">${notes.slice(0,4).map(noteRow).join('')}</div>` : '')
+      + (S.projects.length ? sh(t('projects'), S.projects.length) + `<div class="card">${S.projects.slice(0,5).map(projRow).join('')}</div>` : '');
   }
-  function place(){
-    g.setAttribute('transform',`translate(${V.x},${V.y}) scale(${V.s})`);
-    const fs=11/V.s;
-    edges.forEach(e=>{ if(e.el.style.display==='none') return;
-      e.el.setAttribute('x1',e.A.p.x); e.el.setAttribute('y1',e.A.p.y); e.el.setAttribute('x2',e.B.p.x); e.el.setAttribute('y2',e.B.p.y);
-      e.el.style.strokeWidth = (e.user?1.6:1)*(MAP.sel&&(e.a===MAP.sel||e.b===MAP.sel)?1.4:1)+'px'; });
-    nodes.forEach(n=>{ if(!n.vis) return; n.g.setAttribute('transform',`translate(${n.p.x},${n.p.y})`);
-      if(n.tx.style.display!=='none'){ n.tx.setAttribute('y', n.r+fs*1.25); n.tx.style.fontSize=fs+'px'; n.tx.style.strokeWidth=(3/V.s)+'px'; } });
-  }
-  // physics: dots push apart, links pull together, linked dots drift to the middle, lone ones to a ring
-  let alpha = MAP.warm ? 0.25 : 1; MAP.warm=true;
-  let drag=null, pinch=null;
-  function step(){
-    alpha*=0.985;
-    const act=nodes.filter(n=>n.vis);
-    for(let i=0;i<act.length;i++) for(let j=i+1;j<act.length;j++){
-      const a=act[i].p, b=act[j].p, dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy+0.01; if(d2>16000) continue;
-      const f=220/d2*alpha; a.vx-=dx*f; a.vy-=dy*f; b.vx+=dx*f; b.vy+=dy*f; }
-    edges.forEach(e=>{ if(!e.A.vis||!e.B.vis) return; const a=e.A.p, b=e.B.p, dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1;
-      const f=(d-(e.user?54:40))*0.02*alpha; a.vx+=dx/d*f; a.vy+=dy/d*f; b.vx-=dx/d*f; b.vy-=dy/d*f; });
-    const rx=W*0.43, ry=H*0.31;
-    act.forEach(n=>{ const p=n.p;
-      if(n.vdeg){ p.vx+=(cx-p.x)*0.01*alpha; p.vy+=(cy-p.y)*0.01*alpha; }
-      else { const dx=p.x-cx, dy=p.y-cy, q=Math.hypot(dx/rx,dy/ry)||1; p.vx+=dx*(1/q-1)*0.03*alpha; p.vy+=dy*(1/q-1)*0.03*alpha; }
-      if(drag?.moving && drag.n===n) return;
-      p.vx*=0.8; p.vy*=0.8; p.x+=p.vx; p.y+=p.vy; });
-  }
-  // fit every visible dot between the header and the dock; the first time, the camera follows the layout as it settles
-  function fit(){
-    const act=nodes.filter(n=>n.vis); if(!act.length) return;
-    let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9; act.forEach(n=>{ x0=Math.min(x0,n.p.x); y0=Math.min(y0,n.p.y); x1=Math.max(x1,n.p.x); y1=Math.max(y1,n.p.y); });
-    const rb=root.getBoundingClientRect(), top=root.querySelector('.map-top').getBoundingClientRect().bottom-rb.top+16, bottom=H-120;
-    const s=clamp(Math.min((W-56)/(x1-x0+30), (bottom-top)/(y1-y0+40)), .35, 1.5);
-    V.s=s; V.x=W/2-(x0+x1)/2*s; V.y=(top+bottom)/2-(y0+y1)/2*s+6;
-  }
-  function tick(){ MAP.raf=0; if(MAP.root!==root) return; step(); if(!MAP.fitted){ fit(); if(alpha<0.02) MAP.fitted=true; } place(); if(alpha>0.004) MAP.raf=requestAnimationFrame(tick); }
-  const heat = a => { alpha=Math.max(alpha,a); if(!MAP.raf && MAP.root===root) MAP.raf=requestAnimationFrame(tick); };
-  const redraw = () => { paint(); place(); };
-
-  // the card under the map: the picked dot and its links
-  const card=root.querySelector('[data-m="card"]');
-  function drawCard(){
-    if(!MAP.sel){
-      const msg = !nodes.length ? t('mapEmpty') : !S.links.length ? t('mapHint') : '';
-      card.innerHTML = msg ? `<div class="hint">${esc(msg)}</div>` : ''; card.classList.toggle('on', !!msg); return; }
-    const k=MAP.sel, n=byKey.get(k), ls=linksOf(k).filter(l=>byKey.has(l.key));
-    card.innerHTML=`<div class="ty"><span class="shp ${k[0]}"></span>${t('k'+k[0])}</div><div class="nm">${esc(n.label)}</div>
-      ${ls.length ? `<div class="lk-chips">${ls.map(l=>`<button class="lk" data-go="${l.key}"><span class="shp ${l.key[0]}"></span><span>${esc(trunc(lkLabel(l.key)))}</span>${l.user?`<span class="x" data-un="${l.key}" aria-label="${esc(t('delete'))}">${IC.close}</span>`:''}</button>`).join('')}</div>`
-        : `<div class="hint" style="margin-bottom:10px">${t('noLinksYet')}</div>`}
-      <div class="acts"><button class="sbtn primary" data-x="open">${t('open')}</button><button class="sbtn" data-x="loc">${MAP.local?t('wholeMap'):t('neighbors')}</button><button class="sbtn ico" data-x="add" aria-label="${esc(t('linkAdd'))}">${IC.plus}</button></div>`;
-    card.classList.add('on');
-  }
-  const centerOn = n => { MAP.fitted=true; V.x=W/2-n.p.x*V.s; V.y=H*0.45-n.p.y*V.s; };
-  function select(k, center){ MAP.sel=k; if(!k) MAP.local=false; paint(); drawCard(); if(center && k) centerOn(byKey.get(k)); place(); heat(MAP.local?.3:.02); }
-  card.onclick=e=>{
-    const un=e.target.closest('[data-un]');
-    if(un){ e.stopPropagation(); const r=linkRemove(MAP.sel, un.dataset.un); if(r){ render(); toast(t('unlinked'), t('undo'), ()=>{ S.links.splice(r.i,0,r.l); render(); }); } return; }
-    const go_=e.target.closest('[data-go]'); if(go_) return select(go_.dataset.go, true);
-    const x=e.target.closest('[data-x]')?.dataset.x;
-    if(x==='open') openKey(MAP.sel);
-    else if(x==='loc'){ MAP.local=!MAP.local; paint(); drawCard(); place(); heat(.4); }
-    else if(x==='add') linkPicker(MAP.sel);
-  };
-  function connect(a,b){
-    const l=linkAdd(a.key,b.key);
-    if(!l){ toast(t('alreadyLinked')); return; }
-    navigator.vibrate?.(12);
-    MAP.sel=a.key; MAP.fresh=pairKey(a.key,b.key); setTimeout(()=>{ MAP.fresh=null; if(MAP.root) render(); }, 1600);
-    render();
-    toast(t('linked'), t('undo'), ()=>{ const i=S.links.indexOf(l); if(i>=0){ S.links.splice(i,1); save(); } render(); });
-  }
-
-  // gestures: drag a dot to move it, hold it to draw a link, drag the empty map to pan, pinch to zoom
-  const at = e => { const r=svg.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top; return {sx, sy, x:(sx-V.x)/V.s, y:(sy-V.y)/V.s}; };
-  const hit = (p, except) => { let best=null, bd=1e9; nodes.forEach(n=>{ if(!n.vis||n===except) return; const d=Math.hypot(n.p.x-p.x,n.p.y-p.y); if(d<n.r+14/V.s && d<bd){ bd=d; best=n; } }); return best; };
-  const line = (a,b) => { rub.setAttribute('x1',a.x); rub.setAttribute('y1',a.y); rub.setAttribute('x2',b.x); rub.setAttribute('y2',b.y); };
-  const pts=new Map();
-  svg.onpointerdown=e=>{
-    svg.setPointerCapture(e.pointerId); MAP.fitted=true; const p=at(e); pts.set(e.pointerId,p);
-    if(pts.size===2){ if(drag){ clearTimeout(drag.timer); if(drag.n) drag.n.arm.style.display='none'; } drag=null; rub.style.display='none';
-      const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.sx-b.sx,a.sy-b.sy)||1, s:V.s, wx:((a.sx+b.sx)/2-V.x)/V.s, wy:((a.sy+b.sy)/2-V.y)/V.s}; return; }
-    if(pts.size>2) return;
-    const n=hit(p);
-    if(!n){ drag={pan:true, sx:p.sx, sy:p.sy, vx:V.x, vy:V.y, moved:false}; return; }
-    drag={n, p0:p, moved:false, armed:false};
-    drag.timer=setTimeout(()=>{ if(drag?.n!==n || drag.moved) return;
-      drag.armed=true; navigator.vibrate?.(15); n.arm.style.display=''; rub.style.display=''; line(n.p,n.p); }, 380);
-  };
-  svg.onpointermove=e=>{
-    if(!pts.has(e.pointerId)) return; const p=at(e); pts.set(e.pointerId,p);
-    if(pinch && pts.size>=2){ const [a,b]=[...pts.values()], d=Math.hypot(a.sx-b.sx,a.sy-b.sy);
-      V.s=clamp(pinch.s*d/pinch.d,.35,3.5); V.x=(a.sx+b.sx)/2-pinch.wx*V.s; V.y=(a.sy+b.sy)/2-pinch.wy*V.s; redraw(); return; }
-    if(!drag) return;
-    if(drag.pan){ const dx=p.sx-drag.sx, dy=p.sy-drag.sy; if(Math.hypot(dx,dy)>5) drag.moved=true; if(drag.moved){ V.x=drag.vx+dx; V.y=drag.vy+dy; place(); } return; }
-    if(Math.hypot(p.sx-drag.p0.sx,p.sy-drag.p0.sy)>6) drag.moved=true;
-    if(drag.armed){ const h=hit(p,drag.n); line(drag.n.p, h?h.p:p); rub.setAttribute('class','rub'+(h?' ok':'')); return; }
-    if(drag.moved){ clearTimeout(drag.timer); drag.moving=true; drag.n.p.x=p.x; drag.n.p.y=p.y; drag.n.p.vx=drag.n.p.vy=0; heat(.25); place(); }
-  };
-  const end=e=>{
-    if(!pts.has(e.pointerId)) return; const p=at(e); pts.delete(e.pointerId);
-    if(pinch){ if(pts.size<2) pinch=null; return; }
-    if(!drag) return; clearTimeout(drag.timer); rub.style.display='none'; const d=drag; drag=null;
-    if(d.n) d.n.arm.style.display='none';
-    if(e.type==='pointercancel') return;
-    if(d.pan){ if(!d.moved) select(null); return; }
-    if(d.armed){ const h=hit(p,d.n); if(h) connect(d.n,h); return; }
-    if(!d.moved) select(MAP.sel===d.n.key ? null : d.n.key); else heat(.1);
-  };
-  svg.onpointerup=end; svg.onpointercancel=end;
-  svg.oncontextmenu=e=>e.preventDefault();
-  const zoomAt=(f,sx=W/2,sy=H/2)=>{ MAP.fitted=true; const s=clamp(V.s*f,.35,3.5); V.x=sx-(sx-V.x)*s/V.s; V.y=sy-(sy-V.y)*s/V.s; V.s=s; redraw(); };
-  svg.onwheel=e=>{ e.preventDefault(); const p=at(e); zoomAt(e.deltaY<0?1.12:1/1.12, p.sx, p.sy); };
-  root.querySelectorAll('[data-mz]').forEach(b=>b.onclick=()=>{ const z=b.dataset.mz;
-    if(z==='fit'){ MAP.fitted=true; fit(); redraw(); } else zoomAt(z==='in'?1.4:1/1.4); });
-  root.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{ const k=b.dataset.mf; MAP.show[k]=MAP.show[k]?0:1; b.classList.toggle('on', !!MAP.show[k]); redraw(); heat(.5); });
-  const qi=root.querySelector('[data-m="q"]');
-  qi.oninput=()=>{ MAP.q=qi.value; paint();
-    if(match && match.size===1){ const k=[...match][0]; MAP.sel=null; centerOn(byKey.get(k)); }
-    place(); };
-  qi.onkeydown=e=>{ if(e.key==='Enter'){ if(match && match.size){ select([...match][0], true); } qi.blur(); } };
-
-  paint(); drawCard(); place(); heat(alpha);
+  q = q.toLowerCase();
+  const ns = notes.filter(n=>low(n.text).includes(q)), ps = S.projects.filter(p=>low(p.title).includes(q));
+  const ts = S.tasks.filter(x=>low(x.title).includes(q) || low(x.notes).includes(q)).slice(0,30);
+  if(!ns.length && !ps.length && !ts.length) return `<div class="empty">${t('nothingFound')}</div>`;
+  return (ns.length ? sh(t('notes'), ns.length) + `<div class="card">${ns.map(noteRow).join('')}</div>` : '')
+    + (ps.length ? sh(t('projects'), ps.length) + `<div class="card">${ps.map(projRow).join('')}</div>` : '')
+    + (ts.length ? sh(t('todo'), ts.length) + `<div class="section">${ts.map(x=>taskRow(x,{project:true})).join('')}</div>` : '');
+}
+function viewSearch(){
+  return `<div class="list-title"><h1>${t('find')}</h1></div><div class="sres" id="sres">${searchResults(document.getElementById('sq').value.trim())}</div>`;
 }
 
 /* =========================================================
@@ -1816,27 +1419,30 @@ function mountMap(){
 function topbar(){
   const cur = route();
   const eye = `<button class="gbtn glass lg ${S.showDone?'on':''}" data-a="eye" aria-label="show completed">${S.showDone?IC.eye:IC.eyeOff}</button>`;
-  const searchB = `<button class="gbtn glass lg" data-a="search" aria-label="search">${IC.search}</button>`;
   const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
-  if(cur.v==='list' || (cur.v==='inbox' || cur.v==='today') && S.tab==='home') return `<div class="grp">${backB}</div><div class="grp">${eye}</div>`;
-  if(cur.v==='hub') return `<div class="grp"></div><div class="grp">${searchB}${moreB()}</div>`;
-  return `<div class="grp">${eye}</div><div class="grp">${searchB}${moreB()}</div>`;
+  if(cur.v==='hub' || cur.v==='search') return `<div class="grp"></div><div class="grp">${moreB()}</div>`;
+  return `<div class="grp">${eye}</div><div class="grp">${moreB()}</div>`;
 }
-const TABS=[['home','home'],['map','map'],['projects','orbit'],['forecast','forecast']];
+/* the bar: Notes and To-do as icons, then the search field (the third tab, 'search') */
+const TABS=[['home','tabNotes','notes'],['projects','tabTodo','todo']];
 function renderDock(){
   const cap=document.getElementById('capsule');
   const lens=document.getElementById('lens');
   cap.querySelectorAll('.tab').forEach(e=>e.remove());
-  TABS.forEach(([k,ic])=>{
+  TABS.forEach(([k,ic,label])=>{
     const b=document.createElement('button');
     b.className='tab'+(S.tab===k?' active':''); b.dataset.a='tab'; b.dataset.tab=k;
-    b.innerHTML = `${IC[ic]}<span>${t(k)}</span>`;
+    b.setAttribute('aria-label', t(label)); b.innerHTML = IC[ic];
     cap.appendChild(b);
   });
   cap.appendChild(lens);
+  lens.style.opacity = S.tab==='search' ? 0 : '';
+  const f=document.getElementById('sfield'), q=document.getElementById('sq');
+  f.classList.toggle('on', S.tab==='search'); f.classList.toggle('has', !!q.value);
+  q.placeholder=t('find'); document.getElementById('sqx').setAttribute('aria-label', t('clear'));
   document.getElementById('expand').setAttribute('aria-label', t('showBar'));
   placeLens(false);
 }
@@ -1858,36 +1464,30 @@ function trackLens(ms=520){ // follow the tabs while their widths animate
 /* =========================================================
    Router + render
    ========================================================= */
-const STACKED = k => k==='projects'||k==='home'||k==='map';
-const stk = () => S.tab==='home' ? S.hstack : S.tab==='map' ? S.mstack : S.stack; // home, map and projects keep their own navigation stacks
+const STACKED = k => k==='projects'||k==='home';
+const stk = () => S.tab==='home' ? S.hstack : S.stack; // Notes and To-do keep their own navigation stacks; Search has none
 function route(){ return STACKED(S.tab) ? stk()[stk().length-1] : {v:S.tab}; }
 let navDir='fade';
 function render(){
   applyTheme();
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-  if(S.tab==='home'||S.tab==='map'){ const st=stk(), top=st[st.length-1]; if(top.v==='note' && !S.notes.some(n=>n.id===top.id)) st.pop(); }
+  if(S.tab==='home'){ const st=stk(), top=st[st.length-1]; if(top.v==='note' && !S.notes.some(n=>n.id===top.id)) st.pop(); }
   const r=route(); let html='';
   document.documentElement.dataset.route = r.v==='list' ? r.kind : r.v; // picks the title's watermark
   // a note left empty disappears once you leave it
   S.notes=S.notes.filter(n=>noteHas(n) || (r.v==='note' && r.id===n.id));
   document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
-  document.getElementById('phone').classList.toggle('map-mode', r.v==='map');
   if(r.v==='hub') html=viewHub();
   else if(r.v==='note') html=viewNote(r.id);
-  else if(r.v==='home') html=viewHome();
+  else if(r.v==='home') html=viewTodo();
   else if(r.v==='project') html=viewProject(r.id);
-  else if(r.v==='list') html=viewList(r.kind);
-  else if(r.v==='inbox') html=viewInbox();
-  else if(r.v==='today') html=viewToday();
-  else if(r.v==='forecast') html=viewForecast();
-  else if(r.v==='map') html=viewMap();
+  else if(r.v==='search') html=viewSearch();
   const view=document.getElementById('view');
   view.className='view'+(navDir==='back'?' back':navDir==='fade'?' fade':'');
   view.style.animation='none';
   if(navDir){ void view.offsetWidth; view.style.animation=''; } // replay the enter animation only on navigation
   view.innerHTML=html;
-  if(r.v==='map') mountMap(); else stopMap();
   document.getElementById('topbar').innerHTML=topbar();
   renderDock();
   navDir=null;
@@ -1997,7 +1597,7 @@ document.getElementById('scrim').addEventListener('click', ()=>{
 
 /* ---------- task editor (shared by quick-add and task card) ---------- */
 function whenChips(cur){
-  const opts=[['today',t('today'),IC.starFill],['evening',t('evening').split(' ').pop(),IC.moon],[dayISO(1),t('tomorrow'),''],['someday',t('someday'),'']];
+  const opts=[['today',t('today'),IC.starFill],['evening',t('evening').split(' ').pop(),IC.moon],[dayISO(1),t('tomorrow'),'']];
   const isCustom = isDate(cur) && cur!==dayISO(1);
   return opts.map(([v,l])=>`<button class="chip soft ${cur===v?'on':''}" data-when="${v}">${esc(l)}</button>`).join('')
     + datePickChip('data-when-date', isCustom?cur:'', t('pickDate'))
@@ -2008,8 +1608,7 @@ function datePickChip(attr, value, label){
   return `<span class="chip soft datechip ${value?'on':''}">${value?fmtShort(value):esc(label)}<input type="date" ${attr} value="${value}"></span>`;
 }
 function projectOptions(sel){
-  return `<option value="">${esc(t('noProject'))}</option>` + S.areas.map(a=>`<optgroup label="${esc(tr(a.name))}">${
-    S.projects.filter(p=>p.areaId===a.id).map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(tr(p.title))}</option>`).join('')}</optgroup>`).join('');
+  return `<option value="">${esc(t('noProject'))}</option>` + S.projects.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(tr(p.title))}</option>`).join('');
 }
 function editorHTML(x, isNew){
   return `
@@ -2026,7 +1625,6 @@ function editorHTML(x, isNew){
     <div class="opt">${IC.tag}<div class="wrap" data-tagwrap></div></div>
     <div class="opt">${IC.orbit}<select data-f="projectId">${projectOptions(x.projectId)}</select></div>
     <div class="opt">${IC.flag}<div class="wrap" data-dlwrap></div></div>
-    ${isNew?'':`<div class="opt">${IC.map}<div class="wrap lk-chips" data-lkwrap></div></div>`}
   </div>`;
 }
 function mountEditor(sh, x, isNew){
@@ -2064,12 +1662,6 @@ function mountEditor(sh, x, isNew){
     if(focusLast){ const ins=cl.querySelectorAll('input'); ins[ins.length-1]?.focus(); }
   };
   drawCl();
-  const lkWrap=sh.querySelector('[data-lkwrap]');
-  if(lkWrap){ const k='t:'+x.id;
-    lkWrap.innerHTML=shownLinks(k).map(l=>lkChip(l.key)).join('') + lkAddBtn(k, 'data-lkadd');
-    lkWrap.querySelectorAll('[data-a="open-link"]').forEach(b=>b.onclick=()=>{ const kk=b.dataset.k; closeSheet(); setTimeout(()=>openKey(kk), 320); });
-    lkWrap.querySelector('[data-lkadd]').onclick=()=>linkPicker(k, ()=>openTask(x.id));
-  }
   sh.querySelector('[data-x="add-cl"]').onclick=()=>{ x.checklist.push({id:uid(),text:'',done:false}); drawCl(true); sync(); };
   sh.querySelector('[data-x="cancel"]')?.addEventListener('click', closeSheet);
   sh.querySelector('[data-x="close"]')?.addEventListener('click', closeSheet);
@@ -2089,8 +1681,6 @@ function quickAdd(preset={}){
   const r=route();
   const x={id:'t'+uid(), title:'', notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null};
   if(r.v==='project'){ x.projectId=r.id; }
-  if(r.v==='today') x.when='today';
-  if(r.v==='list' && r.kind==='someday') x.when='someday';
   Object.assign(x, preset);
   openSheet(editorHTML(x,true), sh=>mountEditor(sh,x,true));
 }
@@ -2103,19 +1693,17 @@ function openTask(id){
 }
 
 function newProjectSheet(){
-  let area=S.areas[0].id, name='';
+  const area=S.areas[0]?.id || null; let name='';
   const html=()=>`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newProject')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
-    <input class="field f-title" data-x="name" placeholder="${esc(t('projectName'))}">
-    <div class="set-label">${t('area')}</div><div class="seg" data-x="areas">${S.areas.map(a=>`<button data-ar="${a.id}" class="${a.id===area?'on':''}">${esc(tr(a.name))}</button>`).join('')}</div>`;
+    <input class="field f-title" data-x="name" placeholder="${esc(t('projectName'))}">`;
   openSheet(html(), sh=>{
     const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
     focusSoon(inp);
-    const create=()=>{ if(!name.trim()) return; const id='p'+uid(); S.projects.push({id, areaId:area, title:name.trim(), notes:''}); S.collapsed[area]=false;
+    const create=()=>{ if(!name.trim()) return; const id='p'+uid(); S.projects.push({id, areaId:area, title:name.trim(), notes:''});
       closeSheet(); S.tab='projects'; S.stack=[{v:'home'},{v:'project',id}]; navDir='fwd'; render(); toast(t('newProjectToast')); };
     inp.oninput=()=>{ name=inp.value; ok.disabled=!name.trim(); };
     inp.onkeydown=e=>{ if(e.key==='Enter') create(); };
     ok.onclick=create; sh.querySelector('[data-x="cancel"]').onclick=closeSheet;
-    sh.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{ area=b.dataset.ar; sh.querySelectorAll('[data-ar]').forEach(v=>v.classList.toggle('on', v===b)); });
   });
 }
 function newHeadingSheet(pid){
@@ -2248,23 +1836,16 @@ function settingsSheet(){
   openSheet(draw(), bind, ()=>{ sheetBack=null; });
 }
 
-function searchSheet(){
-  openSheet(`<div class="search">${IC.search}<input placeholder="${esc(t('search'))}" data-x="q"></div><div data-x="res"></div>`, sh=>{
-    const q=sh.querySelector('[data-x="q"]'), res=sh.querySelector('[data-x="res"]');
-    focusSoon(q);
-    const draw=()=>{
-      const s=q.value.trim().toLowerCase(); if(!s){ res.innerHTML=''; return; }
-      const ps=S.projects.filter(p=>tr(p.title).toLowerCase().includes(s));
-      const ts=S.tasks.filter(x=>tr(x.title).toLowerCase().includes(s) || tr(x.notes).toLowerCase().includes(s)).slice(0,30);
-      res.innerHTML = (ps.map(p=>`<button class="row" data-sp="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span></button>`).join('')
-        + ts.map(x=>taskRow(x,{project:true})).join('')) || `<div class="empty">${t('nothingFound')}</div>`;
-      res.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ closeSheet(); S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:b.dataset.sp}]; navDir='fwd'; render(); });
-      res.querySelectorAll('[data-a="open-task"]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const id=b.dataset.id; closeSheet(); setTimeout(()=>openTask(id),320); });
-      res.querySelectorAll('[data-a="toggle"]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const x=TK(b.dataset.id); x.done=!x.done; x.doneAt=x.done?Date.now():null; save(); draw(); });
-    };
-    q.oninput=draw;
-  });
-}
+/* the search field in the bar: tapping or typing opens Search; results redraw as you type */
+(()=>{
+  const f=document.getElementById('sfield'), q=document.getElementById('sq');
+  const open = () => { if(S.tab!=='search') switchTab('search'); };
+  f.addEventListener('pointerdown', open);
+  q.addEventListener('focus', open);
+  q.addEventListener('input', ()=>{ open(); f.classList.toggle('has', !!q.value); const r=document.getElementById('sres'); if(r) r.innerHTML=searchResults(q.value.trim()); });
+  q.addEventListener('keydown', e=>{ if(e.key==='Enter') q.blur(); });
+  document.getElementById('sqx').addEventListener('click', e=>{ e.preventDefault(); q.value=''; q.dispatchEvent(new Event('input')); q.focus(); });
+})();
 
 /* =========================================================
    Actions
@@ -2289,13 +1870,11 @@ document.addEventListener('click', e=>{
     case 'tab': switchTab(el.dataset.tab); break;
     case 'quick-add': quickAdd(); break;
     case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
-    case 'go-tab': switchTab(el.dataset.tab); break;
-    case 'go-list': go({v:'list', kind:el.dataset.list}); break;
     case 'open-project': go({v:'project', id:el.dataset.id}); break;
-    case 'go-inbox': go({v:'inbox'}); break;
-    case 'go-today': go({v:'today'}); break;
-    case 'open-link': openKey(el.dataset.k); break;
-    case 'link-pick': linkPicker(el.dataset.k); break;
+    case 'new-project': newProjectSheet(); break;
+    // from Search: a note opens on Notes, a project on To-do
+    case 'find-note': S.tab='home'; S.hstack=[{v:'hub'},{v:'note',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
+    case 'find-project': S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
     case 'open-note': openNote(el.dataset.id); break;
     case 'new-note': newNote(); break;
     case 'note-delete': { const id=route().id, idx=S.notes.findIndex(v=>v.id===id), n=S.notes[idx];
@@ -2305,13 +1884,9 @@ document.addEventListener('click', e=>{
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
     case 'open-task': openTask(el.dataset.id); break;
-    case 'toggle-area': S.collapsed[el.dataset.id]=!S.collapsed[el.dataset.id]; render(); break;
     case 'filter': S.filters[el.dataset.p]=el.dataset.f; render(); break;
     case 'eye': S.showDone=!S.showDone; render(); toast(S.showDone?t('showDone'):t('hideDone')); break;
     case 'settings': settingsSheet(); break;
-    case 'search': searchSheet(); break;
-    case 'scroll-day': { const s=document.getElementById('day-'+el.dataset.day); const sc=document.getElementById('screen');
-      if(s) sc.scrollTo({top:s.offsetTop-110, behavior:'smooth'}); break; }
     case 'heading-menu': { const hd=S.headings.find(h=>h.id===el.dataset.id);
       openMenu(el, [
         {label:t('addTask'), icon:IC.plus, run:()=>quickAdd({projectId:hd.projectId, headingId:hd.id})},
@@ -2326,25 +1901,6 @@ document.addEventListener('click', e=>{
   }
 });
 
-/* "+" : tap = quick add, long-press = menu.
-   Quick add runs on click, not pointerup: on a phone the click of a tap arrives after pointerup and goes to
-   whatever is under the finger by then — the scrim of the sheet that pointerup had just opened, which closed it. */
-(()=>{
-  const btn=document.getElementById('plus'); let timer=null, long=false;
-  btn.addEventListener('pointerdown', ()=>{ long=false; timer=setTimeout(()=>{ long=true; navigator.vibrate?.(15);
-    const r=route(); const items=[
-      {label:t('newTask'), icon:IC.plus, run:()=>quickAdd()},
-      {label:t('newProject'), icon:IC.orbit, run:newProjectSheet},
-    ];
-    if(r.v==='project') items.push({label:t('newHeading'), icon:IC.heading, run:()=>newHeadingSheet(r.id)});
-    openMenu(btn, items);
-  }, 430); });
-  const cancel=()=>clearTimeout(timer);
-  btn.addEventListener('pointerup', cancel);
-  btn.addEventListener('click', ()=>{ if(long){ long=false; return; } quickAdd(); });
-  btn.addEventListener('pointerleave', cancel); btn.addEventListener('pointercancel', cancel);
-  btn.addEventListener('contextmenu', e=>e.preventDefault());
-})();
 
 /* scroll: fade the paper in under the top buttons (the bottom rule stays put) */
 document.getElementById('screen').addEventListener('scroll', e=>{
