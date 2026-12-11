@@ -23,6 +23,10 @@ const CORE = [
   './fonts/jbmono-latin-ext.woff2',
   './fonts/jbmono-cyrillic.woff2',
   './fonts/jbmono-cyrillic-ext.woff2',
+  './fonts/literata-latin.woff2',
+  './fonts/literata-latin-ext.woff2',
+  './fonts/literata-cyrillic.woff2',
+  './fonts/literata-cyrillic-ext.woff2',
 ];
 
 self.addEventListener('install', (e) => {
