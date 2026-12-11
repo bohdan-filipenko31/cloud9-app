@@ -420,19 +420,22 @@ input,textarea,select{font:inherit;color:inherit}
 .sh .dots:active{background:var(--accent-soft)}
 .sh .dots svg{width:22px;height:22px}
 .sh.muted h3{color:var(--text-2)}
+.sh:has(+ .task){margin-bottom:12px}
 
-/* task row */
-.task{display:flex;align-items:flex-start;gap:12px;padding:10px 2px;position:relative;
-  transition:opacity .35s, transform .35s, max-height .4s .25s, padding .4s .25s;max-height:200px}
+/* task: a card of its own with a round check */
+.task{display:flex;align-items:flex-start;gap:13px;padding:14px 14px 14px 15px;margin-bottom:8px;position:relative;
+  background:var(--surface);border-radius:16px;
+  transition:opacity .35s, transform .35s, max-height .4s .25s, padding .4s .25s, margin .4s .25s;max-height:200px}
 .check{
-  width:22px;height:22px;flex:none;margin-top:1px;border-radius:6px;border:1.6px solid var(--check-border);
+  width:24px;height:24px;flex:none;border-radius:50%;border:1.6px solid var(--check-border);position:relative;
   display:grid;place-items:center;transition:background .2s, border-color .2s, transform .25s cubic-bezier(.3,1.8,.5,1);
 }
+.check::before{content:"";position:absolute;inset:-12px} /* a finger-sized target around the circle */
 .check svg{width:14px;height:14px;color:var(--on-accent);opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.8,.5,1)}
 .task.done .check, .task.checking .check{background:var(--accent);border-color:var(--accent)}
 .task.done .check svg, .task.checking .check svg{opacity:1;transform:none}
 .task.checking .check{transform:scale(1.15)}
-.task.leaving{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0}
+.task.leaving{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0}
 .task.done .tt{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--text-3)}
 .tmain{flex:1;min-width:0;text-align:left}
 .tline{display:block;font-size:17px;line-height:1.45}
@@ -444,8 +447,8 @@ input,textarea,select{font:inherit;color:inherit}
 .star{width:17px;height:17px;color:var(--c-today);flex:none}
 .moon{width:16px;height:16px;color:var(--c-evening);flex:none}
 .pill{font-size:13px;font-weight:600;color:var(--text-2);background:var(--pill);border-radius:6px;padding:2px 7px;line-height:1.35}
-.tag{font-size:12.5px;font-weight:500;color:var(--text-3);border:1px solid color-mix(in srgb, var(--text) 18%, transparent);border-radius:999px;padding:1px 8px;line-height:1.35}
-.tag.hot{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
+.tag{font-size:12.5px;font-weight:500;color:var(--text-2);background:var(--pill);border-radius:999px;padding:2px 9px;line-height:1.35}
+.tag.hot{color:var(--accent);background:var(--accent-soft)}
 .mini-ic{width:15px;height:15px;color:var(--text-3);flex:none}
 .dl{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
 .dl svg{width:13px;height:13px}
@@ -544,6 +547,7 @@ input,textarea,select{font:inherit;color:inherit}
 .cl-list{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px 32px}
 .cl-item{display:flex;align-items:center;gap:10px;min-height:34px}
 .cl-item .check{width:18px;height:18px;border-radius:50%}
+.cl-item .check::before{inset:-6px}
 .cl-item .check svg{width:11px;height:11px}
 .cl-item.done .check{background:var(--accent);border-color:var(--accent)}
 .cl-item.done .check svg{opacity:1;transform:none}
@@ -1139,10 +1143,6 @@ let S = load() || seed(null, false);
 const P = id => S.projects.find(p=>p.id===id);
 const TK = id => S.tasks.find(x=>x.id===id);
 const TG = id => S.tags.find(x=>x.id===id);
-const isInbox   = x => !x.done && !x.projectId && !x.when;
-const isTodayT  = x => !x.done && (x.when==='today' || x.when==='evening' || (isDate(x.when) && x.when<=TODAY()) || (x.deadline && x.deadline<=TODAY()));
-const isUpcoming= x => !x.done && isDate(x.when) && x.when>TODAY();
-const isOverdue = x => !x.done && x.deadline && x.deadline<=TODAY();
 const projTasks = id => S.tasks.filter(x=>x.projectId===id);
 /* own projects from the side panel ("spaces"): All shows everything; a space shows only what was made in it */
 const curSp = () => S.space && S.space!=='all' && S.spaces.some(v=>v.id===S.space) ? S.space : null;
@@ -1150,7 +1150,6 @@ const inSp  = x => { const c=curSp(); return !c || x.spaceId===c; };
 const Tks = () => S.tasks.filter(inSp), Nts = () => S.notes.filter(inSp), Pjs = () => S.projects.filter(inSp);
 const spTag = () => { const v=S.spaces.find(v=>v.id===curSp()); return `<div class="sp-tag">${esc(v ? v.name : t('all'))}</div>`; };
 const progress  = id => { const a=projTasks(id); return a.length ? a.filter(x=>x.done).length/a.length : 0; };
-const openCount = id => projTasks(id).filter(x=>!x.done).length;
 
 /* =========================================================
    Rendering helpers
@@ -1453,25 +1452,13 @@ window.visualViewport?.addEventListener('scroll', kbSync);
 addEventListener('resize', kbSync);
 kbSync();
 
-/* To-do: one list — Inbox, Today, the days ahead — and the projects under it */
+/* To-do: the button and one plain list, newest first; completed ones (when shown) go last */
 function viewTodo(){
-  const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
-  const inbox = Tks().filter(x=> isInbox(x) || (S.showDone && x.done && !x.projectId && !x.when));
-  const today = Tks().filter(x=> isTodayT(x) || (S.showDone && x.done && x.doneAt && iso(new Date(x.doneAt))===TODAY() && x.when));
-  const ahead = Tks().filter(isUpcoming).sort((a,b)=> a.when<b.when ? -1 : 1);
-  let h = `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
-    <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>`;
-  if(inbox.length) h += `<div class="section">${sh(t('inbox'), inbox.length)}${inbox.map(x=>taskRow(x)).join('')}</div>`;
-  h += `<div class="section">${sh(t('today')+' · '+fmtLong(TODAY()), today.length)}${today.length ? today.map(x=>taskRow(x,{project:true, star:false})).join('') : `<div class="nodate">${t('todayEmpty')}</div>`}</div>`;
-  [...new Set(ahead.map(x=>x.when))].forEach(d=>{
-    h += `<div class="section">${sh(d===dayISO(1) ? t('tomorrow') : fmtLong(d))}${ahead.filter(x=>x.when===d).map(x=>taskRow(x,{project:true, date:false})).join('')}</div>`;
-  });
-  const ps = Pjs();
-  h += `<div style="height:14px"></div>${sh(t('projects'), ps.length)}<div class="card">${ps.map(p=>{
-      const oN = projTasks(p.id).filter(isOverdue).length, n = openCount(p.id);
-      return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</button>`;
-    }).join('')}<button class="row add" data-a="new-project"><span class="ic">${IC.plus}</span><span class="lbl">${t('newProject')}</span></button></div>`;
-  return h;
+  const all = Tks().slice().reverse();
+  const list = [...all.filter(x=>!x.done), ...(S.showDone ? all.filter(x=>x.done) : [])];
+  return `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
+    <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>
+    <div class="section">${list.map(x=>taskRow(x,{project:true})).join('')}</div>`;
 }
 
 function viewProject(id){
@@ -1805,20 +1792,6 @@ function openTask(id){
   openSheet(editorHTML(x,false), sh=>mountEditor(sh,x,false));
 }
 
-function newProjectSheet(){
-  const area=S.areas[0]?.id || null; let name='';
-  const html=()=>`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newProject')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
-    <input class="field f-title" data-x="name" placeholder="${esc(t('projectName'))}">`;
-  openSheet(html(), sh=>{
-    const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
-    focusSoon(inp);
-    const create=()=>{ if(!name.trim()) return; const id='p'+uid(); S.projects.push({id, areaId:area, title:name.trim(), notes:'', spaceId:curSp()});
-      closeSheet(); S.tab='projects'; S.stack=[{v:'home'},{v:'project',id}]; navDir='fwd'; render(); toast(t('newProjectToast')); };
-    inp.oninput=()=>{ name=inp.value; ok.disabled=!name.trim(); };
-    inp.onkeydown=e=>{ if(e.key==='Enter') create(); };
-    ok.onclick=create; sh.querySelector('[data-x="cancel"]').onclick=closeSheet;
-  });
-}
 function newHeadingSheet(pid){
   openSheet(`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newHeading')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
     <input class="field f-title" data-x="name" placeholder="${esc(t('headingName'))}">`, sh=>{
@@ -2058,7 +2031,6 @@ document.addEventListener('click', e=>{
     case 'quick-add': quickAdd(); break;
     case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
     case 'open-project': go({v:'project', id:el.dataset.id}); break;
-    case 'new-project': newProjectSheet(); break;
     // from Search: a note opens on Notes, a project on To-do
     case 'find-note': S.tab='home'; S.hstack=[{v:'hub'},{v:'note',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
     case 'find-project': S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
