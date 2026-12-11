@@ -1865,7 +1865,6 @@ function toggleTask(id, el){
   x.done=true; x.doneAt=Date.now(); save();
   const row=el.closest('.task');
   row.classList.add('checking');
-  navigator.vibrate?.(12);
   toast(t('completed'), t('undo'), ()=>{ x.done=false; x.doneAt=null; render(); });
   if(S.showDone){ setTimeout(render, 450); return; }
   setTimeout(()=>row.classList.add('leaving'), 420);
@@ -1946,7 +1945,6 @@ document.addEventListener('click', e=>{
     const k=nearest(was.x).dataset.tab, from=ORDER_TABS.indexOf(S.tab), to=ORDER_TABS.indexOf(k);
     if(k===S.tab){ placeLens(true); return; }
     S.tab=k; navDir = to>from ? 'swl' : 'swr'; scrollTop(); render(); placeLens(true);
-    try{ navigator.vibrate?.(8); }catch{}
   };
   cap.addEventListener('pointerup', end); cap.addEventListener('pointercancel', end);
   cap.addEventListener('click', e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } }, true);
@@ -2038,7 +2036,6 @@ const ORDER_TABS=['home','projects'];
     busy=true;
     if(go) settle(dx, dx<0 ? -w : w, v, ()=>{
       cleanup(); S.tab=next; navDir=null; scrollTop(); render(); busy=false;
-      try{ navigator.vibrate?.(8); }catch{}
     });
     else settle(shown(dx), 0, v, ()=>{ cleanup(); renderDock(); busy=false; });
   };
