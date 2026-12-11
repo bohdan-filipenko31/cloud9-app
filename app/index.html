@@ -155,6 +155,10 @@ input,textarea,select{font:inherit;color:inherit}
 .gbtn:active{background:var(--pill)}
 .gbtn svg{width:22px;height:22px}
 .gbtn.on{color:var(--accent)}
+/* Notes view button: a small capsule, layout icon + chevron */
+.gbtn.vbtn{display:flex;align-items:center;gap:4px;height:34px;margin:5px 4px 5px 0;padding:0 9px 0 10px;border-radius:17px;background:var(--pill)}
+.gbtn.vbtn svg{width:19px;height:19px}
+.gbtn.vbtn .vchev{width:12px;height:12px;color:var(--text-2)}
 
 /* =========================================================
    Bottom bar: a floating Liquid Glass capsule + "+" button. A glass droplet (the lens)
@@ -275,6 +279,26 @@ input,textarea,select{font:inherit;color:inherit}
 .nrow.new{flex-direction:row;align-items:center;gap:8px;padding:14px 15px;background:transparent;
   box-shadow:inset 0 0 0 1.5px var(--line);color:var(--accent);font-size:15px;font-weight:600}
 .nrow.new svg{width:18px;height:18px;flex:none}
+/* List: one note per line, each on its own strip with a small gap between, the date on the right */
+.nv-list{columns:auto;display:flex;flex-direction:column;gap:6px}
+.nv-list .nrow{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:3px;margin:0;padding:12px 15px}
+.nv-list .nt{font-size:16px;-webkit-line-clamp:1;grid-column:1}
+.nv-list .nb{-webkit-line-clamp:1;font-size:14px;grid-column:1/-1;grid-row:2}
+.nv-list .nd{grid-column:2;grid-row:1;align-self:center;margin:0}
+.nv-list .nrow.new{display:flex;padding:13px 15px}
+/* Cards: full-width cards, one under another, with more of the text showing */
+.nv-cards{columns:auto}
+.nv-cards .nrow{padding:17px 18px 15px}
+.nv-cards .nt{font-size:19px;-webkit-line-clamp:2}
+.nv-cards .nb{font-size:15px;-webkit-line-clamp:4}
+/* Grid: equal square tiles in two columns, whatever the length of the note */
+.nv-grid{columns:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nv-grid .nrow{margin:0;aspect-ratio:1;overflow:hidden}
+.nv-grid .nt{-webkit-line-clamp:2;flex:none}
+.nv-grid .nb{-webkit-line-clamp:4;flex:none}
+.nv-grid .nd{margin-top:auto}
+.nv-grid .nrow.new{flex-direction:column;justify-content:center;text-align:center}
+.nv-grid .nrow.new svg{width:26px;height:26px}
 /* note editor: the whole screen is the page */
 .note-date{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin:4px 2px 14px}
 .note-title{display:block;width:100%;border:0;outline:0;background:transparent;padding:0 2px;margin:0 0 6px;
@@ -574,6 +598,10 @@ button.srow:active{background:var(--pill)}
 .menu button:active{background:var(--pill)}
 .menu button svg{width:20px;height:20px;color:var(--text-2)}
 .menu button.danger, .menu button.danger svg{color:var(--danger)}
+.menu button > span{flex:1}
+.menu button.on, .menu button.on svg{color:var(--accent);font-weight:700}
+.menu button .tick{display:grid;margin-left:8px}
+.menu button .tick svg{width:18px;height:18px}
 
 .toast{
   position:absolute;left:50%;bottom:calc(max(var(--sab), 8px) + 86px);z-index:65;height:46px;border-radius:var(--r-btn);padding:0 6px 0 18px;
@@ -801,6 +829,10 @@ Object.assign(I18N.uk, {
 Object.assign(I18N.ru, { todo:'Задачи', find:'Поиск', recentNotes:'Недавние заметки' });
 Object.assign(I18N.en, { todo:'To-do', find:'Search', recentNotes:'Recent notes' });
 Object.assign(I18N.uk, { todo:'Завдання', find:'Пошук', recentNotes:'Нещодавні нотатки' });
+/* how the Notes screen lays out its notes */
+Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список', vCards:'Карточки', vWall:'Стена', vGrid:'Сетка' });
+Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
+Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -853,6 +885,15 @@ const IC = {
   nUndo: sv('<path d="M8.5 6.5 4 11l4.5 4.5"/><path d="M4 11h10.5a5 5 0 0 1 0 10H12"/>'),
   nRedo: sv('<path d="M15.5 6.5 20 11l-4.5 4.5"/><path d="M20 11H9.5a5 5 0 0 0 0 10H12"/>'),
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+  // Notes layouts: rows, full-width cards, a masonry wall, equal tiles
+  // the Notes view button: a layout (window with a side column) and a small chevron, so it reads as a menu
+  vLayout: sv('<rect x="3.6" y="4" width="16.8" height="16" rx="3.4"/><path d="M10 4v16M10 10h10.4"/>'),
+  vChev: sv('<path d="m6 9 6 6 6-6"/>', 'class="vchev" stroke-width="2.4"'),
+  vList: sv('<path d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor" stroke="none"><circle cx="4.8" cy="6.5" r="1.3"/><circle cx="4.8" cy="12" r="1.3"/><circle cx="4.8" cy="17.5" r="1.3"/></g>'),
+  vCards: sv('<rect x="4" y="3.8" width="16" height="7" rx="2.6"/><rect x="4" y="13.2" width="16" height="7" rx="2.6"/>'),
+  // the wall: bricks laid in staggered rows
+  vWall: sv('<rect x="3.6" y="4.4" width="16.8" height="15.2" rx="2.8"/><path d="M3.6 9.5h16.8M3.6 14.5h16.8M12 4.4v5.1M7.8 9.5v5M16.2 9.5v5M12 14.5v5.1"/>'),
+  vGrid: sv('<rect x="3.8" y="3.8" width="7" height="7" rx="2.2" fill="currentColor"/><rect x="13.2" y="3.8" width="7" height="7" rx="2.2"/><rect x="3.8" y="13.2" width="7" height="7" rx="2.2"/><rect x="13.2" y="13.2" width="7" height="7" rx="2.2"/>'),
   note: sv('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>'),
   list: sv('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="m3.5 6.5 1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/>'),
   flag: sv('<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>'),
@@ -1111,13 +1152,16 @@ function noteWhen(ms){
   if(diff>-7) return capFirst(new Intl.DateTimeFormat(locale(),{weekday:'long'}).format(d));
   return day;
 }
+/* the four layouts, picked from the button on the Notes screen; the wall is the default */
+const NV={list:['vList','vList'], cards:['vCards','vCards'], wall:['vWall','vWall'], grid:['vGrid','vGrid']};
+const noteView = () => NV[S.noteView] ? S.noteView : 'wall';
 function notesBlock(){
   const list=[...S.notes].filter(noteHas).sort((a,b)=>b.updated-a.updated);
   const card = n => { const snip=noteSnip(n);
     return `<button class="nrow" data-a="open-note" data-id="${n.id}">
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
     <span class="nd">${esc(noteWhen(n.updated))}</span></button>`; };
-  return `<div class="notes-list">
+  return `<div class="notes-list nv-${noteView()}">
     <button class="nrow new" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
     ${list.map(card).join('')}</div>`;
 }
@@ -1432,7 +1476,8 @@ function topbar(){
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
-  if(cur.v==='hub' || cur.v==='search') return `<div class="grp"></div><div class="grp">${moreB()}</div>`;
+  if(cur.v==='hub') return `<div class="grp"></div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button>${moreB()}</div>`;
+  if(cur.v==='search') return `<div class="grp"></div><div class="grp">${moreB()}</div>`;
   return `<div class="grp">${eye}</div><div class="grp">${moreB()}</div>`;
 }
 /* the bar: Notes and To-do as icons, then the search field (the third tab, 'search') */
@@ -1550,7 +1595,7 @@ function toast(msg, actionLabel='', onAction=null){
 
 function openMenu(anchor, items){
   const m=document.getElementById('menu'), ph=document.getElementById('phone');
-  m.innerHTML=items.map((it,i)=>`<button data-mi="${i}" class="${it.danger?'danger':''}">${it.icon||''}<span>${esc(it.label)}</span></button>`).join('');
+  m.innerHTML=items.map((it,i)=>`<button data-mi="${i}" class="${it.danger?'danger':''}${it.on?' on':''}">${it.icon||''}<span>${esc(it.label)}</span>${it.on?`<i class="tick">${IC.check}</i>`:''}</button>`).join('');
   m.querySelectorAll('button').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); closeMenu(); items[+b.dataset.mi].run(); });
   const z=PZ, pr=ph.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
   const W=pr.width/z, H=pr.height/z, aR=(ar.right-pr.left)/z, aT=(ar.top-pr.top)/z, aB=(ar.bottom-pr.top)/z;
@@ -1895,6 +1940,8 @@ document.addEventListener('click', e=>{
     case 'filter': S.filters[el.dataset.p]=el.dataset.f; render(); break;
     case 'eye': S.showDone=!S.showDone; render(); toast(S.showDone?t('showDone'):t('hideDone')); break;
     case 'settings': settingsSheet(); break;
+    case 'note-view': openMenu(el, Object.entries(NV).map(([k,[ic,lbl]])=>({label:t(lbl), icon:IC[ic], on:noteView()===k,
+      run:()=>{ if(S.noteView===k) return; S.noteView=k; navDir='fade'; render(); }}))); break;
     case 'heading-menu': { const hd=S.headings.find(h=>h.id===el.dataset.id);
       openMenu(el, [
         {label:t('addTask'), icon:IC.plus, run:()=>quickAdd({projectId:hd.projectId, headingId:hd.id})},
