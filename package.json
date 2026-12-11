@@ -1,6 +1,6 @@
 {
   "name": "cloud9-organizer",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Cloud 9 — organizer for Android (Capacitor) and iOS (PWA)",
   "scripts": {
