@@ -437,6 +437,17 @@ input,textarea,select{font:inherit;color:inherit}
 .task.checking .check{transform:scale(1.15)}
 .task.leaving{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0}
 .task.done .tt{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--text-3)}
+/* To Be Completed and Completed: the arrow turns down when a fold opens */
+.fold + .fold{margin-top:10px}
+.newbtn:has(+ .fold){margin-bottom:8px}
+.fold-b{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 4px;text-align:left;font-size:16px;font-weight:600;color:var(--text-2)}
+.fold-b:active{opacity:.6}
+.fold-b svg{width:16px;height:16px;flex:none;transition:transform .25s}
+.fold-b .hub-n{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text-3)}
+.fold.open .fold-b svg{transform:rotate(90deg)}
+.fold-in{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1), visibility 0s .3s}
+.fold.open .fold-in{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1), visibility 0s}
+.fold-in > div{min-height:0;overflow:hidden}
 .tmain{flex:1;min-width:0;text-align:left}
 .tline{display:block;font-size:17px;line-height:1.45}
 .tline > *{display:inline-block;vertical-align:-2px;margin-right:6px}
@@ -876,9 +887,9 @@ Object.assign(I18N.uk, {
   iconHintWeb:'На iPhone іконку на екрані «Додому» змінити не можна: iOS не дозволяє цього вебзастосункам',
 });
 /* the bar: Notes, To-do, Search */
-Object.assign(I18N.ru, { todo:'Задачи', find:'Поиск', recentNotes:'Недавние заметки' });
-Object.assign(I18N.en, { todo:'To-do', find:'Search', recentNotes:'Recent notes' });
-Object.assign(I18N.uk, { todo:'Завдання', find:'Пошук', recentNotes:'Нещодавні нотатки' });
+Object.assign(I18N.ru, { todo:'Задачи', openList:'Нужно выполнить', doneList:'Выполненные', find:'Поиск', recentNotes:'Недавние заметки' });
+Object.assign(I18N.en, { todo:'To-do', openList:'To Be Completed', doneList:'Completed', find:'Search', recentNotes:'Recent notes' });
+Object.assign(I18N.uk, { todo:'Завдання', openList:'Потрібно виконати', doneList:'Виконані', find:'Пошук', recentNotes:'Нещодавні нотатки' });
 /* how the Notes screen lays out its notes */
 Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список', vCards:'Карточки', vWall:'Стена', vGrid:'Сетка' });
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
@@ -1452,13 +1463,16 @@ window.visualViewport?.addEventListener('scroll', kbSync);
 addEventListener('resize', kbSync);
 kbSync();
 
-/* To-do: the button and one plain list, newest first; completed ones (when shown) go last */
+/* To-do: the button, then two folds: To Be Completed (newest first, open until folded) and Completed (last done on top) */
 function viewTodo(){
   const all = Tks().slice().reverse();
-  const list = [...all.filter(x=>!x.done), ...(S.showDone ? all.filter(x=>x.done) : [])];
+  const fold = (key, label, list, open) => list.length ? `<div class="fold ${open?'open':''}">
+      <button class="fold-b" data-a="fold" data-k="${key}" aria-expanded="${open}">${IC.chevR}<span>${t(label)}</span><span class="hub-n">${list.length}</span></button>
+      <div class="fold-in"><div>${list.map(x=>taskRow(x,{project:true})).join('')}</div></div></div>` : '';
   return `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
     <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>
-    <div class="section">${list.map(x=>taskRow(x,{project:true})).join('')}</div>`;
+    ${fold('openShut', 'openList', all.filter(x=>!x.done), !S.openShut)}
+    ${fold('doneOpen', 'doneList', all.filter(x=>x.done).sort((a,b)=> (b.doneAt||0)-(a.doneAt||0)), !!S.doneOpen)}`;
 }
 
 function viewProject(id){
@@ -1524,7 +1538,7 @@ function topbar(){
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
   if(cur.v==='search') return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
-  return `<div class="grp">${moreB()}</div><div class="grp">${eye}</div>`;
+  return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
 }
 /* the bar: Notes and To-do as icons, then the search field (the third tab, 'search') */
 const TABS=[['home','tabNotes','notes'],['projects','tabTodo','todo']];
@@ -1775,7 +1789,7 @@ function mountEditor(sh, x, isNew){
 function commitNew(x){
   x.title=String(x.title).trim(); if(!x.title) return;
   x.checklist=x.checklist.filter(c=>String(tr(c.text)).trim());
-  S.tasks.push(x); closeSheet();
+  S.tasks.push(x); S.openShut=false; closeSheet(); // a new to-do is always seen
 }
 function quickAdd(preset={}){
   const r=route();
@@ -2018,7 +2032,7 @@ function toggleTask(id, el){
   const row=el.closest('.task');
   row.classList.add('checking');
   toast(t('completed'), t('undo'), ()=>{ x.done=false; x.doneAt=null; render(); });
-  if(S.showDone){ setTimeout(render, 450); return; }
+  if(S.showDone && route().v==='project'){ setTimeout(render, 450); return; }
   setTimeout(()=>row.classList.add('leaving'), 420);
   setTimeout(render, 900);
 }
@@ -2044,6 +2058,12 @@ document.addEventListener('click', e=>{
     case 'toggle': toggleTask(el.dataset.id, el); break;
     case 'open-task': openTask(el.dataset.id); break;
     case 'filter': S.filters[el.dataset.p]=el.dataset.f; render(); break;
+    case 'fold': { const k=el.dataset.k, fold=el.closest('.fold'), sc=document.getElementById('screen');
+      S[k]=!S[k]; save();
+      const open=fold.classList.toggle('open'); el.setAttribute('aria-expanded', open);
+      // opened at the bottom of the screen: bring its first to-dos up from behind the bar
+      if(open) setTimeout(()=>{ const up=fold.getBoundingClientRect().top - sc.clientHeight*.4; if(fold.classList.contains('open') && up>0) sc.scrollBy({top:up, behavior:'smooth'}); }, 310);
+      break; }
     case 'eye': S.showDone=!S.showDone; render(); toast(S.showDone?t('showDone'):t('hideDone')); break;
     case 'settings': openDrawer(); break;
     case 'note-view': openMenu(el, Object.entries(NV).map(([k,[ic,lbl]])=>({label:t(lbl), icon:IC[ic], on:noteView()===k,
