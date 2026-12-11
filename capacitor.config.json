@@ -3,6 +3,6 @@
   "appName": "Cloud 9",
   "webDir": "app",
   "android": {
-    "backgroundColor": "#F6F1E7"
+    "backgroundColor": "#E7E5DF"
   }
 }

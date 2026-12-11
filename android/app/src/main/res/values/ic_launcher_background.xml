@@ -2,7 +2,7 @@
 <resources>
     <!-- Light phone theme: C9 monogram on Bauhaus paper -->
     <color name="ic_launcher_background">#F1EADB</color>
-    <color name="app_background">#F6F1E7</color>
+    <color name="app_background">#E7E5DF</color>
     <!-- Animated launch icon (drawable/splash_icon_animated) -->
     <color name="splash_c">#1F4FA8</color>
     <color name="splash_bowl">#D93A2B</color>
