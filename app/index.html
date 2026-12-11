@@ -454,6 +454,42 @@ input,textarea,select{font:inherit;color:inherit}
    ========================================================= */
 .scrim{position:absolute;inset:0;z-index:70;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
+/* side panel behind the ••• button: a floating sheet that slides in from the left edge */
+.drawer{
+  position:absolute;z-index:75;left:8px;top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);width:min(76%, 320px);
+  display:flex;flex-direction:column;border-radius:28px;padding:10px 10px 8px;background:var(--sheet);box-shadow:var(--float-shadow);
+  transform:translateX(calc(-100% - 24px));visibility:hidden;
+  transition:transform .32s cubic-bezier(.4,0,.6,1), visibility 0s .32s;
+}
+.drawer.on{transform:translateX(var(--dx, 0px));visibility:visible;transition:transform .5s cubic-bezier(.22,1.12,.36,1)}
+.drawer.drag{transition:none}
+.drawer .dr-top{display:flex;align-items:center;height:44px;flex:none}
+.drawer .dr-x{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--text)}
+.drawer .dr-x:active, .drawer .dr-row:active, .drawer .dr-foot button:active{background:var(--pill)}
+.drawer .dr-x svg{width:22px;height:22px}
+.drawer .dr-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:6px}
+.drawer .dr-body::-webkit-scrollbar{display:none}
+.drawer .dr-label{display:flex;align-items:center;justify-content:space-between;margin:12px 6px 4px 12px;min-height:36px;
+  font-size:16px;font-weight:500;letter-spacing:-.01em;color:var(--text-3)}
+.drawer .dr-label.first{margin-top:2px}
+.list-title:has(.sp-tag){flex-wrap:wrap;row-gap:0}
+.sp-tag{flex-basis:100%;font-family:var(--mono);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;color:var(--accent);margin:0 0 4px}
+.drawer .dr-label button{font-size:16px;font-weight:600;color:var(--accent);padding:6px}
+.drawer .dr-row{display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 12px;border-radius:14px;text-align:left;
+  font-size:16.5px;font-weight:500;transition:background .2s}
+.drawer .dr-row.on{background:var(--accent-soft)}
+.drawer .dr-row.on .dr-ic{color:var(--accent)}
+.drawer .dr-row .dr-ic{width:24px;height:24px;display:grid;place-items:center;color:var(--text-2);flex:none}
+.drawer .dr-row .dr-ic svg{width:22px;height:22px}
+.drawer .dr-row > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer .dr-row .dr-n{font-family:var(--mono);font-size:12.5px;color:var(--text-3)}
+.drawer .dr-row .chevr{width:16px;height:16px;color:var(--text-3)}
+.drawer .dr-empty{padding:4px 12px 6px;font-size:14px;color:var(--text-3)}
+.drawer hr{border:0;height:1px;background:var(--line);margin:10px 10px 0}
+.drawer .dr-foot{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:8px;border-top:1px solid var(--line)}
+.drawer .dr-foot button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;border-radius:14px;font-size:12px;font-weight:500;color:var(--text-2)}
+.drawer .dr-foot svg{width:24px;height:24px;color:var(--text)}
+.drawer .dr-foot .avatar{width:26px;height:26px;font-size:11px}
 .sheet{
   position:absolute;left:8px;right:8px;bottom:calc(var(--sab) + 8px);z-index:80;max-height:calc(100% - var(--sat) - var(--sab) - 40px);
   border-radius:26px;padding:10px 18px 22px;overflow-y:auto;scrollbar-width:none;
@@ -711,6 +747,7 @@ button.srow:active{background:var(--pill)}
   <div class="ntb" id="ntb"></div>
   <div class="toast glass" id="toast"><span></span><button></button></div>
   <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true"></aside>
   <div class="sheet glass" id="sheet"></div>
   <div class="menu glass" id="menu"></div>
 </div>
@@ -736,7 +773,7 @@ const I18N = {
     newTask:'Новая задача', newProject:'Новый проект', newHeading:'Новый заголовок', taskTitle:'Что нужно сделать?',
     notes:'Заметки', when:'Когда', tags:'Теги', project:'Проект', deadline:'Дедлайн', checklist:'Чек-лист',
     save:'Добавить', create:'Создать', cancel:'Отмена', done:'Готово', delete:'Удалить', completed:'Задача выполнена', undo:'Отменить',
-    settings:'Настройки', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
+    settings:'Настройки', dMore:'Ещё', dNew:'Новый', menu:'Меню', spName:'Название, например «Учёба»', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
     appIcon:'Иконка приложения', reset:'Сбросить демо-данные', resetDone:'Демо-данные восстановлены',
     search:'Поиск задач и проектов', empty:'Здесь пока пусто', inboxEmpty:'Входящие пусты',
     todayEmpty:'На сегодня задач нет', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показать панель', later:'Позже', clear:'Убрать', noProject:'Без проекта (Входящие)',
@@ -759,7 +796,7 @@ const I18N = {
     newTask:'New To-Do', newProject:'New Project', newHeading:'New Heading', taskTitle:'What needs to be done?',
     notes:'Notes', when:'When', tags:'Tags', project:'Project', deadline:'Deadline', checklist:'Checklist',
     save:'Add', create:'Create', cancel:'Cancel', done:'Done', delete:'Delete', completed:'To-do completed', undo:'Undo',
-    settings:'Settings', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
+    settings:'Settings', dMore:'More', dNew:'New', menu:'Menu', spName:'Name, e.g. Study', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
     appIcon:'App icon', reset:'Reset demo data', resetDone:'Demo data restored',
     search:'Search to-dos and projects', empty:'Nothing here yet', inboxEmpty:'Inbox is empty',
     todayEmpty:'No to-dos for today', tomorrow:'Tomorrow', pickDate:'Date…', showBar:'Show tab bar', later:'Later', clear:'Clear', noProject:'No project (Inbox)',
@@ -782,7 +819,7 @@ const I18N = {
     newTask:'Нове завдання', newProject:'Новий проєкт', newHeading:'Новий заголовок', taskTitle:'Що потрібно зробити?',
     notes:'Нотатки', when:'Коли', tags:'Теги', project:'Проєкт', deadline:'Дедлайн', checklist:'Чек-лист',
     save:'Додати', create:'Створити', cancel:'Скасувати', done:'Готово', delete:'Видалити', completed:'Завдання виконано', undo:'Скасувати',
-    settings:'Налаштування', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
+    settings:'Налаштування', dMore:'Ще', dNew:'Новий', menu:'Меню', spName:'Назва, наприклад «Навчання»', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
     appIcon:'Іконка застосунку', reset:'Скинути демо-дані', resetDone:'Демо-дані відновлено',
     search:'Пошук завдань і проєктів', empty:'Тут поки порожньо', inboxEmpty:'Вхідні порожні',
     todayEmpty:'На сьогодні завдань немає', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати', noProject:'Без проєкту (Вхідні)',
@@ -910,6 +947,9 @@ const IC = {
   globe: sv('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.2 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.2-3.5-8.5S9.7 5.8 12 3.5z"/>', 'stroke-width="2"'),
   database: sv('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>', 'stroke-width="2"'),
   user: sv('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/>', 'stroke-width="2"'),
+  allBox: sv('<path d="M4 8.5h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M3 4.5h18v4H3z"/><path d="M10 12.5h4"/>'),
+  sidebar: sv('<path d="M5 9h14M5 15h9"/>'),
+  gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.4A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4z"/>'),
   chevR: sv('<path d="m9 5.5 6.5 6.5L9 18.5"/>', 'stroke-width="2.2"'),
   ast: `<svg class="ast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5"/></svg>`,
   sparkle: sv('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
@@ -959,6 +999,7 @@ function emptyState(prev){
     projects:[], headings:[],
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
     tasks:[], notes:[], links:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
+    spaces:[], space:'all',
   };
 }
 function seed(prev, demo=true){
@@ -1055,6 +1096,7 @@ function seed(prev, demo=true){
     areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
     notes:prev?.notes||[], links:prev?.links||[],
     tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
+    spaces:prev?.spaces||[], space:'all',
   };
 }
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
@@ -1066,6 +1108,8 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
   if(s.tab==='today') s.tab='home'; // Today moved to a Home tile; its tab became the Map
   if(!s.links) s.links=[];
+  if(!s.spaces) s.spaces=[];
+  if(!s.space || (s.space!=='all' && !s.spaces.some(v=>v.id===s.space))) s.space='all';
   // the Map and Calendar tabs are gone, and so is Someday: those to-dos simply have no date now
   if(!['home','projects','search'].includes(s.tab)) s.tab='home';
   delete s.mstack;
@@ -1091,6 +1135,11 @@ const isTodayT  = x => !x.done && (x.when==='today' || x.when==='evening' || (is
 const isUpcoming= x => !x.done && isDate(x.when) && x.when>TODAY();
 const isOverdue = x => !x.done && x.deadline && x.deadline<=TODAY();
 const projTasks = id => S.tasks.filter(x=>x.projectId===id);
+/* own projects from the side panel ("spaces"): All shows everything; a space shows only what was made in it */
+const curSp = () => S.space && S.space!=='all' && S.spaces.some(v=>v.id===S.space) ? S.space : null;
+const inSp  = x => { const c=curSp(); return !c || x.spaceId===c; };
+const Tks = () => S.tasks.filter(inSp), Nts = () => S.notes.filter(inSp), Pjs = () => S.projects.filter(inSp);
+const spTag = () => { const v=S.spaces.find(v=>v.id===curSp()); return `<div class="sp-tag">${esc(v ? v.name : t('all'))}</div>`; };
 const progress  = id => { const a=projTasks(id); return a.length ? a.filter(x=>x.done).length/a.length : 0; };
 const openCount = id => projTasks(id).filter(x=>!x.done).length;
 
@@ -1135,8 +1184,8 @@ const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(ms
 /* Home tab: notes come first. The four lists sit in one short scrolling row on top,
    the rest of the screen is a wall of note cards. */
 function viewHub(){
-  let h = `<div class="list-title hub-head"><h1>${t('notes')}</h1></div>`;
-  if(!S.projects.length && !S.tasks.length && !S.notes.some(noteHas)) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
+  let h = `<div class="list-title hub-head">${spTag()}<h1>${t('notes')}</h1></div>`;
+  if(!curSp() && !S.projects.length && !S.tasks.length && !S.notes.some(noteHas)) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
     <div class="welcome-actions"><button class="sbtn primary" data-a="new-note">${t('newNote')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
   return h + notesBlock();
 }
@@ -1156,7 +1205,7 @@ function noteWhen(ms){
 const NV={list:['vList','vList'], cards:['vCards','vCards'], wall:['vWall','vWall'], grid:['vGrid','vGrid']};
 const noteView = () => NV[S.noteView] ? S.noteView : 'wall';
 function notesBlock(){
-  const list=[...S.notes].filter(noteHas).sort((a,b)=>b.updated-a.updated);
+  const list=Nts().filter(noteHas).sort((a,b)=>b.updated-a.updated);
   const card = n => { const snip=noteSnip(n);
     return `<button class="nrow" data-a="open-note" data-id="${n.id}">
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
@@ -1219,7 +1268,7 @@ function openNote(id, o={}){
   markEmpty();
 }
 function newNote(){
-  const id='n'+uid(); S.notes.push({id, text:'', html:'', updated:Date.now()}); openNote(id);
+  const id='n'+uid(); S.notes.push({id, text:'', html:'', updated:Date.now(), spaceId:curSp()}); openNote(id);
 }
 const markEmpty = () => { const ed=noteEd(); ed?.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img, hr, li')); };
 function saveNote(){
@@ -1313,7 +1362,7 @@ function noteList(chk){
 function lineToTask(blk){
   const title=blk?.textContent.trim();
   if(!title || blk.dataset.task) return toast(t('taskEmpty'));
-  const x={id:'t'+uid(), title, notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null};
+  const x={id:'t'+uid(), title, notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp()};
   S.tasks.push(x); blk.dataset.task=x.id; blk.dataset.label=t('inbox'); saveNote();
   toast(t('taskMade'), t('undo'), ()=>{ S.tasks=S.tasks.filter(v=>v!==x); const el=noteEd()?.querySelector(`[data-task="${x.id}"]`); if(el){ delete el.dataset.task; delete el.dataset.label; saveNote(); } else save(); });
 }
@@ -1398,17 +1447,17 @@ kbSync();
 /* To-do: one list — Inbox, Today, the days ahead — and the projects under it */
 function viewTodo(){
   const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
-  const inbox = S.tasks.filter(x=> isInbox(x) || (S.showDone && x.done && !x.projectId && !x.when));
-  const today = S.tasks.filter(x=> isTodayT(x) || (S.showDone && x.done && x.doneAt && iso(new Date(x.doneAt))===TODAY() && x.when));
-  const ahead = S.tasks.filter(isUpcoming).sort((a,b)=> a.when<b.when ? -1 : 1);
-  let h = `<div class="list-title"><h1>${t('todo')}</h1></div>
+  const inbox = Tks().filter(x=> isInbox(x) || (S.showDone && x.done && !x.projectId && !x.when));
+  const today = Tks().filter(x=> isTodayT(x) || (S.showDone && x.done && x.doneAt && iso(new Date(x.doneAt))===TODAY() && x.when));
+  const ahead = Tks().filter(isUpcoming).sort((a,b)=> a.when<b.when ? -1 : 1);
+  let h = `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
     <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>`;
   if(inbox.length) h += `<div class="section">${sh(t('inbox'), inbox.length)}${inbox.map(x=>taskRow(x)).join('')}</div>`;
   h += `<div class="section">${sh(t('today')+' · '+fmtLong(TODAY()), today.length)}${today.length ? today.map(x=>taskRow(x,{project:true, star:false})).join('') : `<div class="nodate">${t('todayEmpty')}</div>`}</div>`;
   [...new Set(ahead.map(x=>x.when))].forEach(d=>{
     h += `<div class="section">${sh(d===dayISO(1) ? t('tomorrow') : fmtLong(d))}${ahead.filter(x=>x.when===d).map(x=>taskRow(x,{project:true, date:false})).join('')}</div>`;
   });
-  const ps = S.projects;
+  const ps = Pjs();
   h += `<div style="height:14px"></div>${sh(t('projects'), ps.length)}<div class="card">${ps.map(p=>{
       const oN = projTasks(p.id).filter(isOverdue).length, n = openCount(p.id);
       return `<button class="row" data-a="open-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span>${oN?`<span class="redb">${oN}</span>`:''}${n?`<span class="cnt">${n}</span>`:''}</button>`;
@@ -1446,17 +1495,18 @@ function viewProject(id){
 function searchResults(q){
   const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
   const low = v => String(tr(v)||'').toLowerCase();
-  const notes = S.notes.filter(noteHas).sort((a,b)=>b.updated-a.updated);
+  const notes = Nts().filter(noteHas).sort((a,b)=>b.updated-a.updated);
   const noteRow = n => `<button class="row" data-a="find-note" data-id="${n.id}"><span class="ic">${IC.note}</span><span class="lbl">${esc(noteTitle(n))}</span></button>`;
   const projRow = p => `<button class="row" data-a="find-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span></button>`;
   if(!q){
-    if(!notes.length && !S.projects.length) return emptyBlock(t('search'), IC.search);
+    const aps = Pjs();
+    if(!notes.length && !aps.length) return emptyBlock(t('search'), IC.search);
     return (notes.length ? sh(t('recentNotes')) + `<div class="card">${notes.slice(0,4).map(noteRow).join('')}</div>` : '')
-      + (S.projects.length ? sh(t('projects'), S.projects.length) + `<div class="card">${S.projects.slice(0,5).map(projRow).join('')}</div>` : '');
+      + (aps.length ? sh(t('projects'), aps.length) + `<div class="card">${aps.slice(0,5).map(projRow).join('')}</div>` : '');
   }
   q = q.toLowerCase();
-  const ns = notes.filter(n=>low(n.text).includes(q)), ps = S.projects.filter(p=>low(p.title).includes(q));
-  const ts = S.tasks.filter(x=>low(x.title).includes(q) || low(x.notes).includes(q)).slice(0,30);
+  const ns = notes.filter(n=>low(n.text).includes(q)), ps = Pjs().filter(p=>low(p.title).includes(q));
+  const ts = Tks().filter(x=>low(x.title).includes(q) || low(x.notes).includes(q)).slice(0,30);
   if(!ns.length && !ps.length && !ts.length) return `<div class="empty">${t('nothingFound')}</div>`;
   return (ns.length ? sh(t('notes'), ns.length) + `<div class="card">${ns.map(noteRow).join('')}</div>` : '')
     + (ps.length ? sh(t('projects'), ps.length) + `<div class="card">${ps.map(projRow).join('')}</div>` : '')
@@ -1476,9 +1526,9 @@ function topbar(){
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
-  if(cur.v==='hub') return `<div class="grp"></div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button>${moreB()}</div>`;
-  if(cur.v==='search') return `<div class="grp"></div><div class="grp">${moreB()}</div>`;
-  return `<div class="grp">${eye}</div><div class="grp">${moreB()}</div>`;
+  if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
+  if(cur.v==='search') return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
+  return `<div class="grp">${moreB()}</div><div class="grp">${eye}</div>`;
 }
 /* the bar: Notes and To-do as icons, then the search field (the third tab, 'search') */
 const TABS=[['home','tabNotes','notes'],['projects','tabTodo','todo']];
@@ -1638,7 +1688,7 @@ function closeSheet(){
 }
 document.getElementById('scrim').addEventListener('click', ()=>{
   const sc=document.getElementById('scrim');
-  if(sc.dataset.mode==='menu') closeMenu(); else closeSheet();
+  if(sc.dataset.mode==='menu') closeMenu(); else if(sc.dataset.mode==='drawer') closeDrawer(); else closeSheet();
 });
 // drag the sheet down to close
 (()=>{
@@ -1662,7 +1712,7 @@ function datePickChip(attr, value, label){
   return `<span class="chip soft datechip ${value?'on':''}">${value?fmtShort(value):esc(label)}<input type="date" ${attr} value="${value}"></span>`;
 }
 function projectOptions(sel){
-  return `<option value="">${esc(t('noProject'))}</option>` + S.projects.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(tr(p.title))}</option>`).join('');
+  return `<option value="">${esc(t('noProject'))}</option>` + Pjs().map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(tr(p.title))}</option>`).join('');
 }
 function editorHTML(x, isNew){
   return `
@@ -1733,7 +1783,7 @@ function commitNew(x){
 }
 function quickAdd(preset={}){
   const r=route();
-  const x={id:'t'+uid(), title:'', notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null};
+  const x={id:'t'+uid(), title:'', notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp()};
   if(r.v==='project'){ x.projectId=r.id; }
   Object.assign(x, preset);
   openSheet(editorHTML(x,true), sh=>mountEditor(sh,x,true));
@@ -1753,7 +1803,7 @@ function newProjectSheet(){
   openSheet(html(), sh=>{
     const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
     focusSoon(inp);
-    const create=()=>{ if(!name.trim()) return; const id='p'+uid(); S.projects.push({id, areaId:area, title:name.trim(), notes:''});
+    const create=()=>{ if(!name.trim()) return; const id='p'+uid(); S.projects.push({id, areaId:area, title:name.trim(), notes:'', spaceId:curSp()});
       closeSheet(); S.tab='projects'; S.stack=[{v:'home'},{v:'project',id}]; navDir='fwd'; render(); toast(t('newProjectToast')); };
     inp.oninput=()=>{ name=inp.value; ok.disabled=!name.trim(); };
     inp.onkeydown=e=>{ if(e.key==='Enter') create(); };
@@ -1821,8 +1871,8 @@ function switchTheme(v, ev, sh){
   vt.finished.finally(()=>{ delete root.dataset.vt; });
 }
 
-function settingsSheet(){
-  let page='main', dir='';
+function settingsSheet(start='main'){
+  let page=start, dir='';
   const head=title=>`<div class="sheet-head">${page==='main'?'<span></span>':`<button class="sbtn ico" data-x="back" aria-label="${t('back')}">${IC.back}</button>`}<h2>${title}</h2><button class="sbtn primary" data-x="close">${t('done')}</button></div>`;
   const row=(go, sq, title, sub)=>`<button class="srow" data-go="${go}">${sq}<span class="txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><span class="chevr">${IC.chevR}</span></button>`;
   const pages={
@@ -1890,6 +1940,81 @@ function settingsSheet(){
   openSheet(draw(), bind, ()=>{ sheetBack=null; });
 }
 
+/* =========================================================
+   Side panel (the ••• button): sections with counts, projects, More, and a footer
+   with Profile · Data · Settings. Slides in from the left; tap outside, swipe left
+   or the panel icon closes it.
+   ========================================================= */
+/* notes + open to-dos in a space (null = All) */
+const spCount = id => { const f=x=>!id || x.spaceId===id; return S.notes.filter(n=>f(n) && noteHas(n)).length + S.tasks.filter(x=>f(x) && !x.done).length; };
+function pickSpace(id){
+  if(id!=='all' && !S.spaces.some(v=>v.id===id)) id='all';
+  S.space=id; S.stack=[{v:'home'}]; S.hstack=[{v:'hub'}]; if(S.tab==='search') S.tab='home';
+  navDir='fade'; scrollTop(); render(); placeLens(true);
+}
+function newSpaceSheet(){
+  const html=`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newProject')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
+    <input class="field f-title" data-x="name" maxlength="40" placeholder="${esc(t('spName'))}">`;
+  openSheet(html, sh=>{
+    const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
+    focusSoon(inp);
+    const create=()=>{ const name=inp.value.trim(); if(!name) return; const id='s'+uid();
+      S.spaces.push({id, name}); closeSheet(); pickSpace(id); toast(t('newProjectToast')); };
+    inp.oninput=()=>{ ok.disabled=!inp.value.trim(); };
+    inp.onkeydown=e=>{ if(e.key==='Enter') create(); };
+    ok.onclick=create; sh.querySelector('[data-x="cancel"]').onclick=closeSheet;
+  });
+}
+function drawerHTML(){
+  const row=(attrs, ic, label, n='', on=false, chev=false)=>`<button class="dr-row${on?' on':''}" ${attrs}><span class="dr-ic">${ic}</span><span>${label}</span>${n!==''?`<span class="dr-n">${n}</span>`:''}${chev?`<span class="chevr">${IC.chevR}</span>`:''}</button>`;
+  return `<div class="dr-top"><button class="dr-x" data-d="close" aria-label="${t('menu')}">${IC.sidebar}</button></div>
+    <div class="dr-body">
+      <div class="dr-label first">${t('projects')}<button data-d="new-project">${t('dNew')}</button></div>
+      ${row('data-d="space" data-id="all"', IC.allBox, t('all'), spCount(null), !curSp())}
+      ${S.spaces.map(v=>row(`data-d="space" data-id="${v.id}"`, IC.folder, esc(v.name), spCount(v.id), curSp()===v.id)).join('')}
+    </div>
+    <div class="dr-foot">
+      <button data-d="set" data-page="profile">${avatarHTML()}<span>${t('profile')}</span></button>
+      <button data-d="set" data-page="data">${IC.database}<span>${t('data')}</span></button>
+      <button data-d="set" data-page="main">${IC.gear}<span>${t('settings')}</span></button>
+    </div>`;
+}
+function openDrawer(){
+  const d=document.getElementById('drawer'), sc=document.getElementById('scrim');
+  d.innerHTML=drawerHTML(); d.setAttribute('aria-hidden','false');
+  sc.dataset.mode='drawer'; sc.style.background='color-mix(in srgb, var(--scrim) 45%, transparent)';
+  sc.classList.add('on'); void d.offsetWidth; d.classList.add('on');
+}
+function closeDrawer(then){
+  const d=document.getElementById('drawer'), sc=document.getElementById('scrim');
+  d.classList.remove('on'); d.setAttribute('aria-hidden','true'); d.style.removeProperty('--dx');
+  if(sc.dataset.mode==='drawer'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; }
+  then&&then();
+}
+document.getElementById('drawer').addEventListener('click', e=>{
+  const b=e.target.closest('[data-d]'); if(!b) return;
+  const k=b.dataset.d;
+  if(k==='close') closeDrawer();
+  else if(k==='space') closeDrawer(()=>pickSpace(b.dataset.id));
+  else if(k==='new-project') closeDrawer(newSpaceSheet);
+  else if(k==='set') closeDrawer(()=>settingsSheet(b.dataset.page));
+});
+// swipe the panel back to the left to close it
+(()=>{
+  const d=document.getElementById('drawer'); let x0=null, y0=0, dx=0, lock=null;
+  d.addEventListener('pointerdown', e=>{ x0=e.clientX; y0=e.clientY; dx=0; lock=null; });
+  d.addEventListener('pointermove', e=>{
+    if(x0===null) return;
+    const mx=e.clientX-x0, my=e.clientY-y0;
+    if(lock===null && Math.hypot(mx,my)>8){ lock=Math.abs(mx)>Math.abs(my) && mx<0 ? 'x' : 'y'; if(lock==='x'){ d.classList.add('drag'); d.setPointerCapture(e.pointerId); } }
+    if(lock!=='x') return;
+    dx=Math.min(0, mx); d.style.setProperty('--dx', dx+'px');
+  });
+  const end=()=>{ if(x0===null) return; x0=null;
+    if(lock==='x'){ d.classList.remove('drag'); if(dx<-70) closeDrawer(); else d.style.removeProperty('--dx'); } };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+})();
+
 /* the search field in the bar: tapping or typing opens Search; results redraw as you type */
 (()=>{
   const f=document.getElementById('sfield'), q=document.getElementById('sq');
@@ -1939,7 +2064,7 @@ document.addEventListener('click', e=>{
     case 'open-task': openTask(el.dataset.id); break;
     case 'filter': S.filters[el.dataset.p]=el.dataset.f; render(); break;
     case 'eye': S.showDone=!S.showDone; render(); toast(S.showDone?t('showDone'):t('hideDone')); break;
-    case 'settings': settingsSheet(); break;
+    case 'settings': openDrawer(); break;
     case 'note-view': openMenu(el, Object.entries(NV).map(([k,[ic,lbl]])=>({label:t(lbl), icon:IC[ic], on:noteView()===k,
       run:()=>{ if(S.noteView===k) return; S.noteView=k; navDir='fade'; render(); }}))); break;
     case 'heading-menu': { const hd=S.headings.find(h=>h.id===el.dataset.id);
@@ -2121,6 +2246,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeMenu(); if(document.
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
+  if(document.getElementById('drawer').classList.contains('on')) return closeDrawer();
   if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
   if(STACKED(S.tab) && stk().length>1) return back();
   window.Capacitor.Plugins.App.exitApp();
