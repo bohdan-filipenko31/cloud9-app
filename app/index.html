@@ -935,9 +935,9 @@ Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список',
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
 Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
 /* the menu of a held note */
-Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', pick:'Выбрать', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
-Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', pick:'Select', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
-Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', pick:'Вибрати', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
+Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
+Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
+Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -1008,7 +1008,6 @@ const IC = {
   folder: sv('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   chev: sv('<path d="m6 9 6 6 6-6"/>'),
   pin: sv('<path d="M9 3.8h6M10 3.8v6L6.8 14h10.4L14 9.8v-6M12 14v6.4"/>'),
-  pick: sv('<circle cx="12" cy="12" r="8.4"/><path d="m8.4 12.3 2.5 2.5 4.8-5.1"/>'),
   trash: sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/>'),
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
   gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -2160,21 +2159,23 @@ function noteMenu(card){
       {label:t('all'), icon:IC.allBox, on:!S.spaces.some(v=>v.id===n.spaceId), run:()=>moveTo(null)},
       ...S.spaces.map(v=>({label:v.name, icon:IC.folder, on:v.id===n.spaceId, run:()=>moveTo(v.id)})),
     ], {held:true})}] : []),
-    {label:t('pick'), icon:IC.pick, run:()=>{ dropNote(true); pickNotes([n.id]); }},
     {label:t('delete'), icon:IC.trash, danger:true, run:()=>{ dropNote(true); deleteNotes([n.id]); }},
   ], {held:true, strip:true});
 }
-/* hold a note card on the Notes screen to get its menu (a right click does the same on a computer) */
+/* on the Notes screen: hold a note card to get its menu, hold an empty spot to pick several notes
+   (a right click does the same on a computer) */
 (()=>{
-  const view=document.getElementById('view'), HOLD=420;
-  let p=null, eatClick=false; // p: the finger on a card; p.open: it has been held long enough
+  const sc=document.getElementById('screen'), HOLD=420;
+  let p=null, eatClick=false; // p: the finger on a card or an empty spot; p.open: it has been held long enough
   const isOpen = () => document.getElementById('menu').classList.contains('on');
-  const open = card => { if(p) p.open=true; noteMenu(card); };
+  // what is held: a card, 'empty', or null for anything else (New note, other screens, nothing to pick)
+  const held = el => picking || route().v!=='hub' ? null : el.closest('.nrow[data-id]') || (!el.closest('button, a, input') && notesShown().length ? 'empty' : null);
+  const open = what => { if(p) p.open=true; what==='empty' ? pickNotes([]) : noteMenu(what); };
   addEventListener('pointerdown', ()=>{ eatClick=false; }, true); // a new tap counts, however quick
-  view.addEventListener('pointerdown', e=>{
-    const card=!picking && e.isPrimary && e.button<1 && !e.ctrlKey && e.target.closest('.nrow[data-id]');
+  sc.addEventListener('pointerdown', e=>{
+    const what=e.isPrimary && e.button<1 && !e.ctrlKey && held(e.target);
     clearTimeout(p?.timer); p=null;
-    if(card) p={id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ if(card.isConnected) open(card); }, HOLD)};
+    if(what) p={id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ if(what==='empty' ? route().v==='hub' : what.isConnected) open(what); }, HOLD)};
   });
   // moving off means a scroll or a swipe between the tabs
   addEventListener('pointermove', e=>{ if(p && !p.open && e.pointerId===p.id && Math.hypot(e.clientX-p.x, e.clientY-p.y)>8){ clearTimeout(p.timer); p=null; } });
@@ -2187,10 +2188,10 @@ function noteMenu(card){
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('click', e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } }, true);
   // the finger is still down after the menu opened: the list must not scroll under it
-  view.addEventListener('touchmove', e=>{ if(p?.open && e.cancelable) e.preventDefault(); }, {passive:false});
-  view.addEventListener('contextmenu', e=>{
-    const card=e.target.closest('.nrow[data-id]'); if(!card) return;
-    e.preventDefault(); clearTimeout(p?.timer); if(!isOpen() && !picking) open(card);
+  sc.addEventListener('touchmove', e=>{ if(p?.open && e.cancelable) e.preventDefault(); }, {passive:false});
+  sc.addEventListener('contextmenu', e=>{
+    if(route().v!=='hub') return;
+    const what=held(e.target); e.preventDefault(); clearTimeout(p?.timer); if(what && !isOpen()) open(what);
   });
 })();
 
@@ -2346,7 +2347,7 @@ const ORDER_TABS=['home','projects'];
   });
   sc.addEventListener('pointermove', e=>{
     if(!g || e.pointerId!==g.id) return;
-    if(lift){ g=null; return; } // a note is being held, not swiped
+    if(lift || picking){ g=null; return; } // a note or an empty spot is being held, not swiped
     const dx=e.clientX-g.x0, dy=e.clientY-g.y0;
     if(!g.on){
       if(Math.hypot(dx, dy) < 8) return;
