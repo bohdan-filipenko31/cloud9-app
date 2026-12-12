@@ -537,6 +537,7 @@ input,textarea,select{font:inherit;color:inherit}
 .drawer .dr-label button{font-size:16px;font-weight:600;color:var(--accent);padding:6px}
 .drawer .dr-row{display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 12px;border-radius:14px;text-align:left;
   font-size:16.5px;font-weight:500;transition:background .2s}
+.drawer .dr-row.held{background:var(--pill)}
 .drawer .dr-row.on{background:var(--accent-soft)}
 .drawer .dr-row.on .dr-ic{color:var(--accent)}
 .drawer .dr-row .dr-ic{width:24px;height:24px;display:grid;place-items:center;color:var(--text-2);flex:none}
@@ -710,6 +711,7 @@ button.srow:active{background:var(--pill)}
   display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600;white-space:nowrap;
   transform:translate(-50%, 30px) scale(.9);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.3,1.4,.5,1);
 }
+.drawer.on ~ .toast{z-index:80} /* Undo stays within reach while the side panel is open */
 .toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .toast.glass{background:var(--text);color:var(--bg)}
 .toast button{height:34px;padding:0 12px;border-radius:9px;color:var(--bg);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
@@ -812,9 +814,9 @@ button.srow:active{background:var(--pill)}
 
   <div class="pickbar" id="pickbar"></div>
   <div class="ntb" id="ntb"></div>
-  <div class="toast glass" id="toast"><span></span><button></button></div>
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+  <div class="toast glass" id="toast"><span></span><button></button></div>
   <div class="sheet glass" id="sheet"></div>
   <div class="menu glass" id="menu"></div>
 </div>
@@ -941,10 +943,14 @@ Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Спис
 Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
 Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
 Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
+/* the menu of a held project in the side panel */
+Object.assign(I18N.ru, { rename:'Название', renameTitle:'Название проекта', projectDeleted:'Проект удалён' });
+Object.assign(I18N.en, { rename:'Rename', renameTitle:'Rename project', projectDeleted:'Project deleted' });
+Object.assign(I18N.uk, { rename:'Назва', renameTitle:'Назва проєкту', projectDeleted:'Проєкт видалено' });
 /* Recently Deleted */
-Object.assign(I18N.ru, { trash:'Недавно удалённые', trashHint:'Хранятся 30 дней, потом удаляются навсегда', trashEmpty:'Удалённые заметки и задачи появятся здесь', restore:'Восстановить', restored:'Восстановлено', deleteForever:'Удалить навсегда', emptyTrash:'Очистить', emptyTrashConfirm:'Удалить всё отсюда навсегда? Это нельзя отменить.' });
-Object.assign(I18N.en, { trash:'Recently Deleted', trashHint:'Kept for 30 days, then deleted for good', trashEmpty:'Deleted notes and to-dos will show up here', restore:'Restore', restored:'Restored', deleteForever:'Delete for good', emptyTrash:'Empty', emptyTrashConfirm:'Delete everything here for good? This cannot be undone.' });
-Object.assign(I18N.uk, { trash:'Нещодавно видалені', trashHint:'Зберігаються 30 днів, потім видаляються назавжди', trashEmpty:'Видалені нотатки й завдання з’являться тут', restore:'Відновити', restored:'Відновлено', deleteForever:'Видалити назавжди', emptyTrash:'Очистити', emptyTrashConfirm:'Видалити все звідси назавжди? Це не можна скасувати.' });
+Object.assign(I18N.ru, { trash:'Недавно удалённые', trashHint:'Хранятся 30 дней, потом удаляются навсегда', trashNotes:'Удалённые заметки появятся здесь', trashTasks:'Удалённые задачи появятся здесь', restore:'Восстановить', restored:'Восстановлено', deleteForever:'Удалить навсегда', emptyTrash:'Очистить', emptyNotes:'Удалить все эти заметки навсегда? Это нельзя отменить.', emptyTasks:'Удалить все эти задачи навсегда? Это нельзя отменить.' });
+Object.assign(I18N.en, { trash:'Recently Deleted', trashHint:'Kept for 30 days, then deleted for good', trashNotes:'Deleted notes will show up here', trashTasks:'Deleted to-dos will show up here', restore:'Restore', restored:'Restored', deleteForever:'Delete for good', emptyTrash:'Empty', emptyNotes:'Delete all these notes for good? This cannot be undone.', emptyTasks:'Delete all these to-dos for good? This cannot be undone.' });
+Object.assign(I18N.uk, { trash:'Нещодавно видалені', trashHint:'Зберігаються 30 днів, потім видаляються назавжди', trashNotes:'Видалені нотатки з’являться тут', trashTasks:'Видалені завдання з’являться тут', restore:'Відновити', restored:'Відновлено', deleteForever:'Видалити назавжди', emptyTrash:'Очистити', emptyNotes:'Видалити всі ці нотатки назавжди? Це не можна скасувати.', emptyTasks:'Видалити всі ці завдання назавжди? Це не можна скасувати.' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -1187,7 +1193,8 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   if(s.tab==='today') s.tab='home'; // Today moved to a Home tile; its tab became the Map
   if(!s.links) s.links=[];
   if(!s.spaces) s.spaces=[];
-  if(!s.space || (s.space!=='all' && !s.spaces.some(v=>v.id===s.space))) s.space='all';
+  s.hstack=s.hstack.filter(r=>r.v!=='trash'); // Recently Deleted was a screen of its own, now it is picked like a project
+  if(!s.space || (!['all','trash'].includes(s.space) && !s.spaces.some(v=>v.id===s.space))) s.space='all';
   // the Map and Calendar tabs are gone, and so is Someday: those to-dos simply have no date now
   if(!['home','projects','search'].includes(s.tab)) s.tab='home';
   delete s.mstack;
@@ -1212,10 +1219,11 @@ const projTasks = id => S.tasks.filter(x=>x.projectId===id);
 /* own projects from the side panel ("spaces"): a space shows only what is in it. A note lives in one place, so
    the All list holds just the notes that are in no project; its to-dos are still everything, and so is Search */
 const curSp = () => S.space && S.space!=='all' && S.spaces.some(v=>v.id===S.space) ? S.space : null;
+const inTrash = () => S.space==='trash'; // Recently Deleted is open: each tab shows its own deleted things
 const inSp  = x => { const c=curSp(); return !c || x.spaceId===c; };
 const inNotes = (n, id) => id ? n.spaceId===id : !S.spaces.some(v=>v.id===n.spaceId);
 const Tks = () => S.tasks.filter(inSp), Nts = () => S.notes.filter(n=>inNotes(n, curSp())), Pjs = () => S.projects.filter(inSp);
-const spTag = () => { const v=S.spaces.find(v=>v.id===curSp()); return `<div class="sp-tag">${esc(v ? v.name : t('all'))}</div>`; };
+const spTag = () => { const v=S.spaces.find(v=>v.id===curSp()); return `<div class="sp-tag">${esc(v ? v.name : t(inTrash()?'trash':'all'))}</div>`; };
 const progress  = id => { const a=projTasks(id); return a.length ? a.filter(x=>x.done).length/a.length : 0; };
 
 /* =========================================================
@@ -1259,6 +1267,7 @@ const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(ms
 /* Home tab: notes come first. The four lists sit in one short scrolling row on top,
    the rest of the screen is a wall of note cards. */
 function viewHub(){
+  if(inTrash()) return viewTrash('note');
   let h = `<div class="list-title hub-head">${spTag()}<h1>${t('notes')}</h1></div>`;
   if(!curSp() && !S.projects.length && !S.tasks.length && !S.notes.some(noteHas)) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
     <div class="welcome-actions"><button class="sbtn primary" data-a="new-note">${t('newNote')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
@@ -1524,6 +1533,7 @@ kbSync();
 
 /* To-do: the button, then two folds: To Be Completed (newest first, open until folded) and Completed (last done on top) */
 function viewTodo(){
+  if(inTrash()) return viewTrash('task');
   const all = Tks().slice().reverse();
   const fold = (key, label, list, open) => list.length ? `<div class="fold ${open?'open':''}">
       <button class="fold-b" data-a="fold" data-k="${key}" aria-expanded="${open}">${IC.chevR}<span>${t(label)}</span><span class="hub-n">${list.length}</span></button>
@@ -1560,7 +1570,7 @@ function viewProject(id){
 }
 
 
-/* Recently Deleted: a fixed row in the side panel. S.trash holds {kind:'note'|'task', at, item}, newest first */
+/* Recently Deleted: a fixed row in the side panel, picked like a project (S.space 'trash'). S.trash holds {kind:'note'|'task', at, item}, newest first */
 const TRASH_DAYS=30;
 function toTrash(kind, items){ S.trash.unshift(...items.map(item=>({kind, at:Date.now(), item}))); }
 function outOfTrash(items){ S.trash=S.trash.filter(e=>!items.includes(e.item)); }
@@ -1574,13 +1584,13 @@ function restoreTrash(e){
   }
   render(); toast(t('restored'));
 }
-function viewTrash(){
-  const row = e => `<button class="row" data-a="trash-item" data-id="${e.item.id}"><span class="ic">${e.kind==='note'?IC.note:IC.tabTodo}</span>
-    <span class="lbl">${esc(e.kind==='note' ? noteTitle(e.item) : tr(e.item.title))}</span><span class="trash-d">${esc(noteWhen(e.at))}</span></button>`;
-  const part = (kind, label) => { const l=S.trash.filter(e=>e.kind===kind);
-    return l.length ? `<div class="hub-sh">${t(label)}<span class="hub-n">${l.length}</span></div><div class="card">${l.map(row).join('')}</div>` : ''; };
-  return `<div class="ph"><h1>${t('trash')}</h1></div>`
-    + (S.trash.length ? `<p class="trash-hint">${t('trashHint')}</p>${part('note','notes')}${part('task','todo')}` : emptyBlock(t('trashEmpty')));
+const trashOf = kind => S.trash.filter(e=>e.kind===kind);
+function viewTrash(kind){
+  const note=kind==='note', list=trashOf(kind);
+  const row = e => `<button class="row" data-a="trash-item" data-id="${e.item.id}"><span class="ic">${note?IC.note:IC.tabTodo}</span>
+    <span class="lbl">${esc(note ? noteTitle(e.item) : tr(e.item.title))}</span><span class="trash-d">${esc(noteWhen(e.at))}</span></button>`;
+  return `<div class="list-title">${spTag()}<h1>${t(note?'notes':'todo')}</h1></div>`
+    + (list.length ? `<p class="trash-hint">${t('trashHint')}</p><div class="card">${list.map(row).join('')}</div>` : emptyBlock(t(note?'trashNotes':'trashTasks')));
 }
 
 /* Search: the field in the bar is the input; this screen shows what it finds */
@@ -1617,7 +1627,7 @@ function topbar(){
   const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
-  if(cur.v==='trash') return `<div class="grp">${backB}</div><div class="grp">${S.trash.length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
+  if(inTrash() && (cur.v==='hub' || cur.v==='home')) return `<div class="grp">${moreB()}</div><div class="grp">${trashOf(cur.v==='hub'?'note':'task').length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
   if(cur.v==='hub' && picking) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
     <span class="pick-n" role="status">${t('picked')}: ${picking.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
@@ -1686,7 +1696,6 @@ function render(){
   else if(r.v==='note') html=viewNote(r.id);
   else if(r.v==='home') html=viewTodo();
   else if(r.v==='project') html=viewProject(r.id);
-  else if(r.v==='trash') html=viewTrash();
   else if(r.v==='search') html=viewSearch();
   const view=document.getElementById('view');
   view.className='view'+(navDir==='back'?' back':navDir==='fade'?' fade':navDir==='swl'?' swl':navDir==='swr'?' swr':'');
@@ -1765,9 +1774,9 @@ function openMenu(anchor, items, {held=false, strip=false}={}){
   void m.offsetWidth; m.classList.add('on'); // reflow, not rAF: see openSheet
   document.getElementById('scrim').classList.add('on'); document.getElementById('scrim').dataset.mode='menu';
   document.getElementById('scrim').classList.toggle('soft', held);
-  document.getElementById('scrim').style.background = held ? '' : 'transparent';
+  if(!drawerOpen()) document.getElementById('scrim').style.background = held ? '' : 'transparent'; // over the side panel the dimming stays as it is
 }
-function closeMenu(){ dropNote(); document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; } }
+function closeMenu(){ dropNote(); document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu' && drawerOpen()){ sc.dataset.mode='drawer'; document.querySelector('.dr-row.held')?.classList.remove('held'); } else if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; } }
 
 /* the raised copy of a held note card */
 let lift=null; // {el, card, timer}
@@ -2081,17 +2090,19 @@ function settingsSheet(start='main'){
 /* notes + open to-dos in a space (null = All), the same ones its lists show */
 const spCount = id => S.notes.filter(n=>inNotes(n, id) && noteHas(n)).length + S.tasks.filter(x=>(!id || x.spaceId===id) && !x.done).length;
 function pickSpace(id){
-  if(id!=='all' && !S.spaces.some(v=>v.id===id)) id='all';
+  if(id!=='all' && id!=='trash' && !S.spaces.some(v=>v.id===id)) id='all';
   S.space=id; S.stack=[{v:'home'}]; S.hstack=[{v:'hub'}]; if(S.tab==='search') S.tab='home';
   navDir='fade'; scrollTop(); render(); placeLens(true);
 }
-function newSpaceSheet(){
-  const html=`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newProject')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
-    <input class="field f-title" data-x="name" maxlength="40" placeholder="${esc(t('spName'))}">`;
+function spaceSheet(v=null){ // v: the project to rename; none = a new one
+  const html=`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t(v?'renameTitle':'newProject')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t(v?'done':'create')}" ${v?'':'disabled'}>${IC.check}</button></div>
+    <input class="field f-title" data-x="name" maxlength="40" value="${esc(v?v.name:'')}" placeholder="${esc(t('spName'))}">`;
   openSheet(html, sh=>{
     const inp=sh.querySelector('[data-x="name"]'), ok=sh.querySelector('[data-x="ok"]');
     focusSoon(inp);
-    const create=()=>{ const name=inp.value.trim(); if(!name) return; const id='s'+uid();
+    const create=()=>{ const name=inp.value.trim(); if(!name) return;
+      if(v){ v.name=name; closeSheet(); return; }
+      const id='s'+uid();
       S.spaces.push({id, name}); closeSheet(); pickSpace(id); toast(t('newProjectToast')); };
     inp.oninput=()=>{ ok.disabled=!inp.value.trim(); };
     inp.onkeydown=e=>{ if(e.key==='Enter') create(); };
@@ -2103,9 +2114,9 @@ function drawerHTML(){
   return `<div class="dr-top"><button class="dr-x" data-d="close" aria-label="${t('menu')}">${IC.sidebar}</button></div>
     <div class="dr-body">
       <div class="dr-label first">${t('projects')}<button data-d="new-project">${t('dNew')}</button></div>
-      ${row('data-d="space" data-id="all"', IC.allBox, t('all'), spCount(null), !curSp())}
-      ${S.spaces.map(v=>row(`data-d="space" data-id="${v.id}"`, IC.folder, esc(v.name), spCount(v.id), curSp()===v.id)).join('')}
-      ${row('data-d="trash"', IC.trashClock, t('trash'), S.trash.length)}
+      ${row('data-d="space" data-id="all"', IC.allBox, t('all'), spCount(null), !curSp() && !inTrash())}
+      ${[...S.spaces].sort((a,b)=>!!b.pinned-!!a.pinned).map(v=>row(`data-d="space" data-id="${v.id}"`, v.pinned?IC.pin:IC.folder, esc(v.name), spCount(v.id), curSp()===v.id)).join('')}
+      ${row('data-d="trash"', IC.trashClock, t('trash'), S.trash.length, inTrash())}
     </div>
     <div class="dr-foot">
       <button data-d="set" data-page="profile">${avatarHTML()}<span>${t('profile')}</span></button>
@@ -2130,10 +2141,64 @@ document.getElementById('drawer').addEventListener('click', e=>{
   const k=b.dataset.d;
   if(k==='close') closeDrawer();
   else if(k==='space') closeDrawer(()=>pickSpace(b.dataset.id));
-  else if(k==='trash') closeDrawer(()=>{ S.tab='home'; S.hstack=[{v:'hub'},{v:'trash'}]; navDir='fade'; scrollTop(); render(); placeLens(true); });
-  else if(k==='new-project') closeDrawer(newSpaceSheet);
+  else if(k==='trash') closeDrawer(()=>pickSpace('trash'));
+  else if(k==='new-project') closeDrawer(()=>spaceSheet());
   else if(k==='set') closeDrawer(()=>settingsSheet(b.dataset.page));
 });
+const drawerOpen = () => document.getElementById('drawer').classList.contains('on');
+const redrawDrawer = () => { if(drawerOpen()) document.getElementById('drawer').innerHTML=drawerHTML(); };
+/* delete a project: its notes and to-dos go to Recently Deleted, and Undo brings everything back */
+function deleteSpace(v){
+  const cut = key => { const gone=S[key].map((x,i)=>[i,x]).filter(([,x])=>x.spaceId===v.id); S[key]=S[key].filter(x=>x.spaceId!==v.id); return gone; };
+  const at=S.spaces.indexOf(v), was=S.space, notes=cut('notes'), tasks=cut('tasks');
+  const ns=notes.map(([,x])=>x).filter(noteHas), ts=tasks.map(([,x])=>x);
+  toTrash('task', ts); toTrash('note', ns);
+  S.spaces.splice(at,1);
+  if(was===v.id) pickSpace('all'); else render();
+  redrawDrawer();
+  toast(t('projectDeleted'), t('undo'), ()=>{
+    outOfTrash([...ns, ...ts]); S.spaces.splice(at,0,v);
+    notes.forEach(([i,x])=>S.notes.splice(i,0,x)); tasks.forEach(([i,x])=>S.tasks.splice(i,0,x));
+    if(was===v.id) pickSpace(v.id); else render();
+    redrawDrawer();
+  }, 6000);
+}
+function spaceMenu(row){
+  const v=S.spaces.find(v=>v.id===row.dataset.id); if(!v) return;
+  row.classList.add('held');
+  openMenu(row, [
+    {label:t(v.pinned?'unpin':'pin'), icon:IC.pin, run:()=>{ v.pinned=!v.pinned; save(); redrawDrawer(); }},
+    {label:t('rename'), icon:IC.tabNotes, run:()=>closeDrawer(()=>spaceSheet(v))},
+    {label:t('delete'), icon:IC.trash, danger:true, run:()=>deleteSpace(v)},
+  ], {strip:true});
+}
+/* hold a project in the side panel to get its menu (a right click does the same on a computer).
+   All and Recently Deleted are fixed, so they have none */
+(()=>{
+  const d=document.getElementById('drawer'), HOLD=420;
+  let p=null, eatClick=false; // p: the finger on a project
+  const menuOn = () => document.getElementById('menu').classList.contains('on');
+  const held = el => { const r=el.closest('.dr-row[data-d="space"]'); return r && r.dataset.id!=='all' ? r : null; };
+  addEventListener('pointerdown', ()=>{ eatClick=false; }, true);
+  // with the menu open, a tap elsewhere on the panel only closes it
+  d.addEventListener('pointerdown', e=>{
+    clearTimeout(p?.timer); p=null;
+    if(menuOn()){ closeMenu(); eatClick=true; e.stopImmediatePropagation(); return; }
+    const row=e.isPrimary && e.button<1 && !e.ctrlKey && held(e.target);
+    if(row) p={id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ if(p && row.isConnected && drawerOpen()){ p.open=true; spaceMenu(row); } }, HOLD)};
+  });
+  d.addEventListener('pointermove', e=>{
+    if(!p || e.pointerId!==p.id) return;
+    if(p.open) e.stopImmediatePropagation(); // the panel must not slide away under its menu
+    else if(Math.hypot(e.clientX-p.x, e.clientY-p.y)>8){ clearTimeout(p.timer); p=null; }
+  });
+  const up=e=>{ if(!p || e.pointerId!==p.id) return;
+    clearTimeout(p.timer); if(p.open){ eatClick=true; setTimeout(()=>eatClick=false, 400); } p=null; };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  addEventListener('click', e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } }, true);
+  d.addEventListener('touchmove', e=>{ if(p?.open && e.cancelable) e.preventDefault(); }, {passive:false});
+  d.addEventListener('contextmenu', e=>{ e.preventDefault(); const row=held(e.target); if(p?.open || menuOn()) return; clearTimeout(p?.timer); if(p) p.open=true; if(row) spaceMenu(row); });
+})();
 // swipe the panel back to the left to close it
 (()=>{
   const d=document.getElementById('drawer'); let x0=null, y0=0, dx=0, lock=null;
@@ -2207,7 +2272,7 @@ function noteMenu(card){
   let p=null, eatClick=false; // p: the finger on a card or an empty spot; p.open: it has been held long enough
   const isOpen = () => document.getElementById('menu').classList.contains('on');
   // what is held: a card, 'empty', or null for anything else (New note, other screens, nothing to pick)
-  const held = el => picking || route().v!=='hub' ? null : el.closest('.nrow[data-id]') || (!el.closest('button, a, input') && notesShown().length ? 'empty' : null);
+  const held = el => picking || inTrash() || route().v!=='hub' ? null : el.closest('.nrow[data-id]') || (!el.closest('button, a, input') && notesShown().length ? 'empty' : null);
   const open = what => { if(p) p.open=true; what==='empty' ? pickNotes([]) : noteMenu(what); };
   addEventListener('pointerdown', ()=>{ eatClick=false; }, true); // a new tap counts, however quick
   sc.addEventListener('pointerdown', e=>{
@@ -2242,8 +2307,8 @@ document.addEventListener('click', e=>{
     case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
     case 'open-project': go({v:'project', id:el.dataset.id}); break;
     // from Search: a note opens on Notes, a project on To-do
-    case 'find-note': S.tab='home'; S.hstack=[{v:'hub'},{v:'note',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
-    case 'find-project': S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
+    case 'find-note': if(inTrash()) S.space='all'; S.tab='home'; S.hstack=[{v:'hub'},{v:'note',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
+    case 'find-project': if(inTrash()) S.space='all'; S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
     case 'open-note': { const id=el.dataset.id; if(!picking){ openNote(id); break; }
       picking.has(id) ? picking.delete(id) : picking.add(id); pickNotes(picking); break; }
     case 'pick-all': { const ids=notesShown().map(n=>n.id); pickNotes(ids.every(id=>picking.has(id)) ? [] : ids); break; }
@@ -2257,7 +2322,8 @@ document.addEventListener('click', e=>{
         {label:t('deleteForever'), icon:IC.trash, danger:true, run:()=>{ const i=S.trash.indexOf(e); outOfTrash([e.item]); render();
           toast(t('deleted'), t('undo'), ()=>{ S.trash.splice(i,0,e); render(); }); }},
       ]); break; }
-    case 'trash-empty': if(confirm(t('emptyTrashConfirm'))){ S.trash=[]; render(); toast(t('erased')); } break;
+    case 'trash-empty': { const kind=S.tab==='home'?'note':'task'; // only what this tab shows
+      if(confirm(t(kind==='note'?'emptyNotes':'emptyTasks'))){ S.trash=S.trash.filter(e=>e.kind!==kind); render(); toast(t('erased')); } break; }
     case 'new-note': newNote(); break;
     case 'note-delete': { const id=route().id; document.activeElement?.blur?.(); back(); deleteNotes([id]); break; }
     case 'back': back(); break;
