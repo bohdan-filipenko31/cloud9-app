@@ -346,7 +346,7 @@ input,textarea,select{font:inherit;color:inherit}
 .note-ed{position:relative;width:100%;min-height:calc(100dvh - 260px);outline:0;
   font-size:17px;line-height:1.5;color:var(--text);padding:0 2px;caret-color:var(--accent);
   -webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
-.note-ed.empty::before{content:attr(data-ph);position:absolute;left:2px;top:0;color:var(--text-3);pointer-events:none}
+.note-ed.blank::before{content:attr(data-ph);position:absolute;left:2px;top:0;color:var(--text-3);pointer-events:none}
 .note-ed p{margin:0 0 8px}
 .note-ed h2{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin:16px 0 6px}
 .note-ed blockquote{margin:0 0 8px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);color:var(--text-2)}
@@ -502,6 +502,9 @@ input,textarea,select{font:inherit;color:inherit}
 
 .empty{padding:28px 2px;text-align:left;color:var(--text-2);font-size:17px;font-weight:500;letter-spacing:-.01em}
 .empty svg{display:none}
+/* Recently Deleted */
+.trash-hint{margin:0 4px 20px;font-size:15px;color:var(--text-2)}
+.trash-d{flex:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
 
 .nodate{color:var(--text-3);font-size:15px;padding:12px 2px}
 
@@ -938,6 +941,10 @@ Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Спис
 Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
 Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
 Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
+/* Recently Deleted */
+Object.assign(I18N.ru, { trash:'Недавно удалённые', trashHint:'Хранятся 30 дней, потом удаляются навсегда', trashEmpty:'Удалённые заметки и задачи появятся здесь', restore:'Восстановить', restored:'Восстановлено', deleteForever:'Удалить навсегда', emptyTrash:'Очистить', emptyTrashConfirm:'Удалить всё отсюда навсегда? Это нельзя отменить.' });
+Object.assign(I18N.en, { trash:'Recently Deleted', trashHint:'Kept for 30 days, then deleted for good', trashEmpty:'Deleted notes and to-dos will show up here', restore:'Restore', restored:'Restored', deleteForever:'Delete for good', emptyTrash:'Empty', emptyTrashConfirm:'Delete everything here for good? This cannot be undone.' });
+Object.assign(I18N.uk, { trash:'Нещодавно видалені', trashHint:'Зберігаються 30 днів, потім видаляються назавжди', trashEmpty:'Видалені нотатки й завдання з’являться тут', restore:'Відновити', restored:'Відновлено', deleteForever:'Видалити назавжди', emptyTrash:'Очистити', emptyTrashConfirm:'Видалити все звідси назавжди? Це не можна скасувати.' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -1008,6 +1015,7 @@ const IC = {
   folder: sv('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   chev: sv('<path d="m6 9 6 6 6-6"/>'),
   pin: sv('<path d="M9 3.8h6M10 3.8v6L6.8 14h10.4L14 9.8v-6M12 14v6.4"/>'),
+  trashClock: sv('<path d="M4 7h15M8.8 7V4.5h5.4V7M6 7l.9 12.2a2 2 0 0 0 2 1.8h1"/><circle cx="16.5" cy="16.5" r="4.6"/><path d="M16.5 14.3v2.4l1.6.9"/>'), // Recently Deleted
   trash: sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/>'),
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
   gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -1067,7 +1075,7 @@ function emptyState(prev){
     areas:[{id:'a1', name:L('Личное','Personal','Особисте')},{id:'a2', name:L('Работа','Work','Робота')}],
     projects:[], headings:[],
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
-    tasks:[], notes:[], links:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
+    tasks:[], notes:[], trash:[], links:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
     spaces:[], space:'all',
   };
 }
@@ -1163,7 +1171,7 @@ function seed(prev, demo=true){
   return {
     v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
     areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
-    notes:prev?.notes||[], links:prev?.links||[],
+    notes:prev?.notes||[], trash:prev?.trash||[], links:prev?.links||[],
     tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
     spaces:prev?.spaces||[], space:'all',
   };
@@ -1174,6 +1182,7 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   if(!s.hstack) s.hstack=[{v:'hub'}];
   delete s.recent; // the Recent list was removed from Home
   if(!s.notes) s.notes=[];
+  if(!s.trash) s.trash=[];
   if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
   if(s.tab==='today') s.tab='home'; // Today moved to a Home tile; its tab became the Map
   if(!s.links) s.links=[];
@@ -1331,16 +1340,15 @@ function openNote(id, o={}){
   if(typeof n.text==='object') n.text=tr(n.text);
   go({v:'note', id});
   if(o.focus===false) return markEmpty(); // opened to read (from a link or the map): no keyboard
-  // a new note starts at the title, an existing one at the end of its text
-  const ti=document.querySelector('.note-title'), ed=noteEd();
-  if(ti && !ti.value){ ti.focus({preventScroll:true}); }
-  else if(ed){ ed.focus({preventScroll:true}); caretIn(ed.lastElementChild || ed); }
+  // always in the text, never the title: an untitled note is named by its first line
+  const ed=noteEd();
+  if(ed){ ed.focus({preventScroll:true}); caretIn(ed.lastElementChild || ed); }
   markEmpty();
 }
 function newNote(){
   const id='n'+uid(); S.notes.push({id, text:'', html:'', updated:Date.now(), spaceId:curSp()}); openNote(id);
 }
-const markEmpty = () => { const ed=noteEd(); ed?.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img, hr, li')); };
+const markEmpty = () => { const ed=noteEd(); ed?.classList.toggle('blank', !ed.textContent.trim() && !ed.querySelector('img, hr, li')); };
 function saveNote(){
   const ed=noteEd(), ti=document.querySelector('.note-title'); if(!ed || !ti) return;
   const n=S.notes.find(v=>v.id===ed.dataset.note); if(!n) return;
@@ -1552,6 +1560,29 @@ function viewProject(id){
 }
 
 
+/* Recently Deleted: a fixed row in the side panel. S.trash holds {kind:'note'|'task', at, item}, newest first */
+const TRASH_DAYS=30;
+function toTrash(kind, items){ S.trash.unshift(...items.map(item=>({kind, at:Date.now(), item}))); }
+function outOfTrash(items){ S.trash=S.trash.filter(e=>!items.includes(e.item)); }
+function restoreTrash(e){
+  const x=e.item; outOfTrash([x]);
+  if(e.kind==='note') S.notes.push(x);
+  else { // its project or heading may be gone by now
+    if(!P(x.projectId)) x.projectId=null;
+    if(!S.headings.some(h=>h.id===x.headingId)) x.headingId=null;
+    S.tasks.push(x);
+  }
+  render(); toast(t('restored'));
+}
+function viewTrash(){
+  const row = e => `<button class="row" data-a="trash-item" data-id="${e.item.id}"><span class="ic">${e.kind==='note'?IC.note:IC.tabTodo}</span>
+    <span class="lbl">${esc(e.kind==='note' ? noteTitle(e.item) : tr(e.item.title))}</span><span class="trash-d">${esc(noteWhen(e.at))}</span></button>`;
+  const part = (kind, label) => { const l=S.trash.filter(e=>e.kind===kind);
+    return l.length ? `<div class="hub-sh">${t(label)}<span class="hub-n">${l.length}</span></div><div class="card">${l.map(row).join('')}</div>` : ''; };
+  return `<div class="ph"><h1>${t('trash')}</h1></div>`
+    + (S.trash.length ? `<p class="trash-hint">${t('trashHint')}</p>${part('note','notes')}${part('task','todo')}` : emptyBlock(t('trashEmpty')));
+}
+
 /* Search: the field in the bar is the input; this screen shows what it finds */
 function searchResults(q){
   const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
@@ -1586,6 +1617,7 @@ function topbar(){
   const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
+  if(cur.v==='trash') return `<div class="grp">${backB}</div><div class="grp">${S.trash.length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
   if(cur.v==='hub' && picking) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
     <span class="pick-n" role="status">${t('picked')}: ${picking.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
@@ -1644,6 +1676,7 @@ function render(){
   document.documentElement.dataset.route = r.v==='list' ? r.kind : r.v; // picks the title's watermark
   // a note left empty disappears once you leave it
   S.notes=S.notes.filter(n=>noteHas(n) || (r.v==='note' && r.id===n.id));
+  S.trash=S.trash.filter(e=>Date.now()-e.at < TRASH_DAYS*864e5);
   document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
   if(r.v!=='hub') picking=null;
   document.getElementById('phone').classList.toggle('picking', !!picking);
@@ -1653,6 +1686,7 @@ function render(){
   else if(r.v==='note') html=viewNote(r.id);
   else if(r.v==='home') html=viewTodo();
   else if(r.v==='project') html=viewProject(r.id);
+  else if(r.v==='trash') html=viewTrash();
   else if(r.v==='search') html=viewSearch();
   const view=document.getElementById('view');
   view.className='view'+(navDir==='back'?' back':navDir==='fade'?' fade':navDir==='swl'?' swl':navDir==='swr'?' swr':'');
@@ -1882,8 +1916,10 @@ function mountEditor(sh, x, isNew){
   sh.querySelector('[data-x="close"]')?.addEventListener('click', closeSheet);
   sh.querySelector('[data-x="save"]')?.addEventListener('click', ()=>commitNew(x));
   sh.querySelector('[data-x="delete"]')?.addEventListener('click', ()=>{
-    const idx=S.tasks.indexOf(x); S.tasks.splice(idx,1); closeSheet();
-    toast(t('deleted'), t('undo'), ()=>{ S.tasks.splice(idx,0,x); render(); });
+    const idx=S.tasks.indexOf(x); S.tasks.splice(idx,1);
+    if(String(tr(x.title)).trim()) toTrash('task',[x]);
+    closeSheet();
+    toast(t('deleted'), t('undo'), ()=>{ outOfTrash([x]); S.tasks.splice(idx,0,x); render(); });
   });
   if(isNew) focusSoon(sh.querySelector('.f-title'));
 }
@@ -2069,6 +2105,7 @@ function drawerHTML(){
       <div class="dr-label first">${t('projects')}<button data-d="new-project">${t('dNew')}</button></div>
       ${row('data-d="space" data-id="all"', IC.allBox, t('all'), spCount(null), !curSp())}
       ${S.spaces.map(v=>row(`data-d="space" data-id="${v.id}"`, IC.folder, esc(v.name), spCount(v.id), curSp()===v.id)).join('')}
+      ${row('data-d="trash"', IC.trashClock, t('trash'), S.trash.length)}
     </div>
     <div class="dr-foot">
       <button data-d="set" data-page="profile">${avatarHTML()}<span>${t('profile')}</span></button>
@@ -2093,6 +2130,7 @@ document.getElementById('drawer').addEventListener('click', e=>{
   const k=b.dataset.d;
   if(k==='close') closeDrawer();
   else if(k==='space') closeDrawer(()=>pickSpace(b.dataset.id));
+  else if(k==='trash') closeDrawer(()=>{ S.tab='home'; S.hstack=[{v:'hub'},{v:'trash'}]; navDir='fade'; scrollTop(); render(); placeLens(true); });
   else if(k==='new-project') closeDrawer(newSpaceSheet);
   else if(k==='set') closeDrawer(()=>settingsSheet(b.dataset.page));
 });
@@ -2141,9 +2179,9 @@ function toggleTask(id, el){
 /* delete notes, with a way back; shared by the open note, the menu of a held one and picking several */
 function deleteNotes(ids){
   const gone=S.notes.map((n,i)=>[i,n]).filter(([,n])=>ids.includes(n.id) && noteHas(n)); if(!gone.length) return;
-  S.notes=S.notes.filter(n=>!ids.includes(n.id)); render();
+  S.notes=S.notes.filter(n=>!ids.includes(n.id)); toTrash('note', gone.map(([,n])=>n)); render();
   const many=gone.length>1; // several at once: more time to change your mind
-  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ gone.forEach(([i,n])=>S.notes.splice(i,0,n)); render(); }, many?6000:3200);
+  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ outOfTrash(gone.map(([,n])=>n)); gone.forEach(([i,n])=>S.notes.splice(i,0,n)); render(); }, many?6000:3200);
 }
 function pickNotes(ids){ picking = ids && new Set(ids); render(); } // null: done picking
 function noteMenu(card){
@@ -2213,6 +2251,13 @@ document.addEventListener('click', e=>{
     case 'pick-pin': { const on=!allPinned(); S.notes.forEach(n=>{ if(picking.has(n.id)) n.pinned=on; });
       const count=picking.size; pickNotes(null); toast(`${t(on?'pinnedN':'unpinnedN')}: ${count}`); break; }
     case 'pick-delete': { const ids=[...picking]; picking=null; deleteNotes(ids); break; }
+    case 'trash-item': { const e=S.trash.find(v=>v.item.id===el.dataset.id); if(!e) break;
+      openMenu(el, [
+        {label:t('restore'), icon:IC.nUndo, run:()=>restoreTrash(e)},
+        {label:t('deleteForever'), icon:IC.trash, danger:true, run:()=>{ const i=S.trash.indexOf(e); outOfTrash([e.item]); render();
+          toast(t('deleted'), t('undo'), ()=>{ S.trash.splice(i,0,e); render(); }); }},
+      ]); break; }
+    case 'trash-empty': if(confirm(t('emptyTrashConfirm'))){ S.trash=[]; render(); toast(t('erased')); } break;
     case 'new-note': newNote(); break;
     case 'note-delete': { const id=route().id; document.activeElement?.blur?.(); back(); deleteNotes([id]); break; }
     case 'back': back(); break;
@@ -2238,7 +2283,7 @@ document.addEventListener('click', e=>{
       openMenu(el, [
         {label:t('addTask'), icon:IC.plus, run:()=>quickAdd()},
         {label:t('addHeading'), icon:IC.heading, run:()=>newHeadingSheet(pid)},
-        {label:t('deleteProject'), icon:IC.trash, danger:true, run:()=>{ S.tasks=S.tasks.filter(x=>x.projectId!==pid); S.headings=S.headings.filter(h=>h.projectId!==pid); S.projects=S.projects.filter(p=>p.id!==pid); back(); }},
+        {label:t('deleteProject'), icon:IC.trash, danger:true, run:()=>{ toTrash('task', projTasks(pid)); S.tasks=S.tasks.filter(x=>x.projectId!==pid); S.headings=S.headings.filter(h=>h.projectId!==pid); S.projects=S.projects.filter(p=>p.id!==pid); back(); }},
       ]); break; }
   }
 });
