@@ -200,7 +200,7 @@ input,textarea,select{font:inherit;color:inherit}
 }
 .capsule{position:relative;flex:1;min-width:0;height:100%;border-radius:var(--r-dock);padding:5px;display:flex;align-items:stretch}
 .tab{
-  position:relative;z-index:2;flex:1;min-width:0;border-radius:var(--r-lens);
+  position:relative;z-index:2;flex:none;width:59px;border-radius:var(--r-lens);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   color:var(--text);white-space:nowrap;transition:color .3s;
 }
@@ -245,7 +245,30 @@ input,textarea,select{font:inherit;color:inherit}
 .sfield .x{display:none;width:28px;height:28px;flex:none;border-radius:50%;background:var(--pill);color:var(--text-2);place-items:center;position:relative;z-index:2}
 .sfield.has .x{display:grid}
 .sfield .x svg{width:14px;height:14px}
-#capsule{flex:none;width:128px}
+#capsule{flex:none;width:128px;transition:width .32s cubic-bezier(.2,.9,.3,1)}
+.tab{transition:color .3s, opacity .2s}
+/* Search is a screen of its own: the tabs fold into a round "back" button and the field takes the room.
+   The top buttons fade away, and the bar rides on top of the keyboard. */
+.sback{position:absolute;z-index:3;inset:0;border-radius:inherit;display:grid;place-items:center;color:var(--text);
+  opacity:0;visibility:hidden;transform:translateX(10px);transition:opacity .2s, transform .32s cubic-bezier(.2,.9,.3,1), visibility 0s .2s}
+.sback svg{width:24px;height:24px}
+.sback:active svg{transform:translateX(-3px)}
+.topbar{transition:opacity .2s}
+.searching #capsule{width:64px;overflow:hidden}
+.searching .tab{opacity:0;visibility:hidden}
+.searching .sback{opacity:1;visibility:visible;transform:none;transition:opacity .2s .08s, transform .32s cubic-bezier(.2,.9,.3,1)}
+.searching .topbar{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
+.searching.kb-open .dock{bottom:calc(var(--kb, 0px) + 8px)}
+.searching.kb-open .toast{bottom:calc(var(--kb, 0px) + 84px)}
+.searching .screen{padding-top:calc(max(var(--sat), 8px) + 16px);padding-bottom:calc(max(var(--sab), 8px) + 92px)}
+.searching.kb-open .screen{padding-bottom:calc(var(--kb, 0px) + 88px)}
+.searching #view{min-height:100%;display:flex;flex-direction:column}
+.searching .sres{flex:1;display:flex;flex-direction:column}
+.snone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 0;text-align:center;color:var(--text-2);font-size:16px;font-weight:500}
+/* a dotted, still empty page under a magnifier */
+.snone svg{width:96px;height:96px;fill:none;stroke:color-mix(in srgb, var(--text) 58%, var(--bg));stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.snone .pg{stroke:color-mix(in srgb, var(--text) 26%, var(--bg));stroke-width:4;stroke-dasharray:1 8.2}
+.snone .hd{stroke-width:6}
 .expand{display:none}
 
 /* =========================================================
@@ -261,6 +284,14 @@ input,textarea,select{font:inherit;color:inherit}
 @keyframes viewIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
 @keyframes viewBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
 .view.fade{animation-name:fadeIn}
+/* into Search and back out of it; .ghost is the page being left, fading over the new one */
+.view.sin{animation:sIn .32s cubic-bezier(.2,.9,.3,1)}
+.view.sout{animation:sOut .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes sIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes sOut{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+.ghost{position:absolute;top:0;left:0;right:0;overflow:hidden;pointer-events:none}
+.ghost .view{animation:ghostOut .2s ease-out forwards}
+@keyframes ghostOut{to{opacity:0;transform:translate(var(--gx, 0px), var(--gy, 0px))}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* a swipe between Notes and To-do: the next tab slides in from the side the finger came from */
 .view.swl{animation:swipeL .2s cubic-bezier(.2,.9,.3,1)}
@@ -807,6 +838,7 @@ button.srow:active{background:var(--pill)}
         <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="7.5" height="7.5" rx="2.2"/><rect x="15.5" y="5" width="7.5" height="7.5" rx="2.2"/><rect x="5" y="15.5" width="7.5" height="7.5" rx="2.2"/><rect x="15.5" y="15.5" width="7.5" height="7.5" rx="2.2"/></svg>
       </button>
       <div class="lens" id="lens"><i></i></div>
+      <button class="sback" id="sback" data-a="search-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4.5M11 5.5 4.5 12l6.5 6.5"/></svg></button>
     </div>
     <label class="sfield glass lg" id="sfield">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>
@@ -847,7 +879,7 @@ const I18N = {
     save:'Добавить', create:'Создать', cancel:'Отмена', done:'Готово', delete:'Удалить', completed:'Задача выполнена', undo:'Отменить',
     settings:'Настройки', dMore:'Ещё', dNew:'Новый', menu:'Меню', spName:'Название, например «Учёба»', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
     appIcon:'Иконка приложения', reset:'Сбросить демо-данные', resetDone:'Демо-данные восстановлены',
-    search:'Поиск задач и проектов', empty:'Здесь пока пусто', inboxEmpty:'Входящие пусты',
+    search:'Нет истории поиска', empty:'Здесь пока пусто', inboxEmpty:'Входящие пусты',
     todayEmpty:'На сегодня задач нет', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показать панель', later:'Позже', clear:'Убрать', noProject:'Без проекта (Входящие)',
     addTask:'Добавить задачу', deleteHeading:'Удалить заголовок', deleteProject:'Удалить проект', addHeading:'Добавить заголовок',
     addItem:'Добавить пункт', showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
@@ -870,7 +902,7 @@ const I18N = {
     save:'Add', create:'Create', cancel:'Cancel', done:'Done', delete:'Delete', completed:'To-do completed', undo:'Undo',
     settings:'Settings', dMore:'More', dNew:'New', menu:'Menu', spName:'Name, e.g. Study', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
     appIcon:'App icon', reset:'Reset demo data', resetDone:'Demo data restored',
-    search:'Search to-dos and projects', empty:'Nothing here yet', inboxEmpty:'Inbox is empty',
+    search:'No search history', empty:'Nothing here yet', inboxEmpty:'Inbox is empty',
     todayEmpty:'No to-dos for today', tomorrow:'Tomorrow', pickDate:'Date…', showBar:'Show tab bar', later:'Later', clear:'Clear', noProject:'No project (Inbox)',
     addTask:'Add to-do', deleteHeading:'Delete heading', deleteProject:'Delete project', addHeading:'Add heading',
     addItem:'Add item', showDone:'Showing completed', hideDone:'Completed hidden',
@@ -893,7 +925,7 @@ const I18N = {
     save:'Додати', create:'Створити', cancel:'Скасувати', done:'Готово', delete:'Видалити', completed:'Завдання виконано', undo:'Скасувати',
     settings:'Налаштування', dMore:'Ще', dNew:'Новий', menu:'Меню', spName:'Назва, наприклад «Навчання»', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
     appIcon:'Іконка застосунку', reset:'Скинути демо-дані', resetDone:'Демо-дані відновлено',
-    search:'Пошук завдань і проєктів', empty:'Тут поки порожньо', inboxEmpty:'Вхідні порожні',
+    search:'Немає історії пошуку', empty:'Тут поки порожньо', inboxEmpty:'Вхідні порожні',
     todayEmpty:'На сьогодні завдань немає', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати', noProject:'Без проєкту (Вхідні)',
     addTask:'Додати завдання', deleteHeading:'Видалити заголовок', deleteProject:'Видалити проєкт', addHeading:'Додати заголовок',
     addItem:'Додати пункт', showDone:'Виконані показано', hideDone:'Виконані приховано',
@@ -935,9 +967,9 @@ Object.assign(I18N.uk, {
   iconHintWeb:'На iPhone іконку на екрані «Додому» змінити не можна: iOS не дозволяє цього вебзастосункам',
 });
 /* the bar: Notes, To-do, Search */
-Object.assign(I18N.ru, { todo:'Задачи', openList:'Нужно выполнить', doneList:'Выполненные', find:'Поиск', recentNotes:'Недавние заметки' });
-Object.assign(I18N.en, { todo:'To-do', openList:'To Be Completed', doneList:'Completed', find:'Search', recentNotes:'Recent notes' });
-Object.assign(I18N.uk, { todo:'Завдання', openList:'Потрібно виконати', doneList:'Виконані', find:'Пошук', recentNotes:'Нещодавні нотатки' });
+Object.assign(I18N.ru, { todo:'Задачи', openList:'Нужно выполнить', doneList:'Выполненные', find:'Поиск' });
+Object.assign(I18N.en, { todo:'To-do', openList:'To Be Completed', doneList:'Completed', find:'Search' });
+Object.assign(I18N.uk, { todo:'Завдання', openList:'Потрібно виконати', doneList:'Виконані', find:'Пошук' });
 /* how the Notes screen lays out its notes */
 Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список', vCards:'Карточки', vWall:'Стена', vGrid:'Сетка' });
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
@@ -1199,7 +1231,7 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   s.hstack=s.hstack.filter(r=>r.v!=='trash'); // Recently Deleted was a screen of its own, now it is picked like a project
   if(!s.space || (!['all','trash'].includes(s.space) && !s.spaces.some(v=>v.id===s.space))) s.space='all';
   // the Map and Calendar tabs are gone, and so is Someday: those to-dos simply have no date now
-  if(!['home','projects','search'].includes(s.tab)) s.tab='home';
+  if(!['home','projects'].includes(s.tab)) s.tab='home'; // Search is never reopened on launch
   delete s.mstack;
   s.tasks.forEach(x=>{ if(x.when==='someday') x.when=null; });
   if(s.stack.some(r=>r.v!=='home' && r.v!=='project')) s.stack=[{v:'home'}];
@@ -1603,22 +1635,18 @@ function searchResults(q){
   const notes = S.notes.filter(n=>inSp(n) && noteHas(n)).sort((a,b)=>b.updated-a.updated);
   const noteRow = n => `<button class="row" data-a="find-note" data-id="${n.id}"><span class="ic">${IC.note}</span><span class="lbl">${esc(noteTitle(n))}</span></button>`;
   const projRow = p => `<button class="row" data-a="find-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span></button>`;
-  if(!q){
-    const aps = Pjs();
-    if(!notes.length && !aps.length) return emptyBlock(t('search'), IC.search);
-    return (notes.length ? sh(t('recentNotes')) + `<div class="card">${notes.slice(0,4).map(noteRow).join('')}</div>` : '')
-      + (aps.length ? sh(t('projects'), aps.length) + `<div class="card">${aps.slice(0,5).map(projRow).join('')}</div>` : '');
-  }
+  if(!q) return searchNone(t('search')); // nothing typed yet: just the picture, no lists
   q = q.toLowerCase();
   const ns = notes.filter(n=>low(n.text).includes(q)), ps = Pjs().filter(p=>low(p.title).includes(q));
   const ts = Tks().filter(x=>low(x.title).includes(q) || low(x.notes).includes(q)).slice(0,30);
-  if(!ns.length && !ps.length && !ts.length) return `<div class="empty">${t('nothingFound')}</div>`;
+  if(!ns.length && !ps.length && !ts.length) return searchNone(t('nothingFound'));
   return (ns.length ? sh(t('notes'), ns.length) + `<div class="card">${ns.map(noteRow).join('')}</div>` : '')
     + (ps.length ? sh(t('projects'), ps.length) + `<div class="card">${ps.map(projRow).join('')}</div>` : '')
     + (ts.length ? sh(t('todo'), ts.length) + `<div class="section">${ts.map(x=>taskRow(x,{project:true})).join('')}</div>` : '');
 }
+const searchNone = msg => `<div class="snone"><svg viewBox="0 0 96 96" aria-hidden="true"><path class="pg" d="M30 14h24l18 18v40a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10V24a10 10 0 0 1 10-10z"/><circle cx="44" cy="47" r="14"/><path class="hd" d="m54.8 57.8 10 10"/></svg><span>${esc(msg)}</span></div>`;
 function viewSearch(){
-  return `<div class="list-title"><h1>${t('find')}</h1></div><div class="sres" id="sres">${searchResults(document.getElementById('sq').value.trim())}</div>`;
+  return `<div class="sres" id="sres">${searchResults(document.getElementById('sq').value.trim())}</div>`;
 }
 
 /* =========================================================
@@ -1635,24 +1663,22 @@ function topbar(){
   if(cur.v==='hub' && picking) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
     <span class="pick-n" role="status">${t('picked')}: ${picking.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
-  if(cur.v==='search') return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
   return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
 }
-/* the bar: Notes and To-do as icons, then the search field (the third tab, 'search') */
+/* the bar: Notes and To-do as icons, then the search field, which opens Search (S.tab 'search') */
 const TABS=[['home','tabNotes','notes'],['projects','tabTodo','todo']];
 function renderDock(){
   const cap=document.getElementById('capsule');
   const lens=document.getElementById('lens');
-  cap.querySelectorAll('.tab').forEach(e=>e.remove());
   TABS.forEach(([k,ic,label])=>{
-    const b=document.createElement('button');
-    b.className='tab'+(S.tab===k?' active':''); b.dataset.a='tab'; b.dataset.tab=k;
-    b.setAttribute('aria-label', t(label)); b.innerHTML = IC[ic];
-    cap.appendChild(b);
+    let b=cap.querySelector(`.tab[data-tab="${k}"]`); // kept between renders, so the tabs can fade when Search opens
+    if(!b){ b=document.createElement('button'); b.dataset.a='tab'; b.dataset.tab=k; b.innerHTML=IC[ic]; cap.insertBefore(b, lens); }
+    b.className='tab'+(S.tab===k?' active':''); b.setAttribute('aria-label', t(label));
   });
-  cap.appendChild(lens);
+  document.getElementById('sback').setAttribute('aria-label', t('back'));
   lens.style.opacity = S.tab==='search' ? 0 : '';
   const f=document.getElementById('sfield'), q=document.getElementById('sq');
+  if(S.tab!=='search') q.value=''; // every search starts clean
   f.classList.toggle('on', S.tab==='search'); f.classList.toggle('has', !!q.value);
   q.placeholder=t('find'); document.getElementById('sqx').setAttribute('aria-label', t('clear'));
   document.getElementById('expand').setAttribute('aria-label', t('showBar'));
@@ -1691,6 +1717,8 @@ function render(){
   S.notes=S.notes.filter(n=>noteHas(n) || (r.v==='note' && r.id===n.id));
   S.trash=S.trash.filter(e=>Date.now()-e.at < TRASH_DAYS*864e5);
   document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
+  document.getElementById('phone').classList.toggle('searching', r.v==='search');
+  searchHistory();
   if(r.v!=='hub') picking=null;
   document.getElementById('phone').classList.toggle('picking', !!picking);
   document.getElementById('pickbar').innerHTML = picking ? `<button data-a="pick-pin" ${picking.size?'':'disabled'}>${IC.pin}<span>${t(allPinned()?'unpin':'pin')}</span></button>
@@ -1701,11 +1729,11 @@ function render(){
   else if(r.v==='project') html=viewProject(r.id);
   else if(r.v==='search') html=viewSearch();
   const view=document.getElementById('view');
-  view.className='view'+(navDir==='back'?' back':navDir==='fade'?' fade':navDir==='swl'?' swl':navDir==='swr'?' swr':'');
+  view.className='view'+(navDir==='back'?' back':navDir==='fade'?' fade':navDir==='swl'?' swl':navDir==='swr'?' swr':navDir==='sin'?' sin':navDir==='sout'?' sout':'');
   view.style.animation='none';
   if(navDir){ void view.offsetWidth; view.style.animation=''; } // replay the enter animation only on navigation
   view.innerHTML=html;
-  document.getElementById('topbar').innerHTML=topbar();
+  if(r.v!=='search') document.getElementById('topbar').innerHTML=topbar(); // Search has none: the old buttons fade out
   renderDock();
   navDir=null;
   save();
@@ -1713,6 +1741,46 @@ function render(){
 function go(r){ stk().push(r); navDir='fwd'; scrollTop(); render(); }
 function back(){ if(stk().length>1){ stk().pop(); navDir='back'; scrollTop(); render(); } }
 function scrollTop(){ const sc=document.getElementById('screen'); sc.scrollTop=0; }
+/* Search opens over the current screen and gives it back as it was, scroll included.
+   Ways back: the round button, a sideways swipe, the phone's back gesture, Escape. */
+let searchFrom={tab:'home', top:0};
+function ghost(gx, gy){ // a copy of the page being left, fading away from wherever the finger put it
+  const sc=document.getElementById('screen'), v=document.getElementById('view'), g=document.createElement('div'), c=v.cloneNode(true);
+  sc.querySelector('.ghost')?.remove();
+  const pad=parseFloat(getComputedStyle(sc).paddingTop);
+  g.className='ghost'; g.setAttribute('aria-hidden','true'); g.style.height=sc.clientHeight+'px';
+  g.style.setProperty('--gx', gx+'px'); g.style.setProperty('--gy', gy+'px');
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  c.className='view'; c.style.animation=''; c.style.transition=''; c.style.marginTop=(pad-sc.scrollTop)+'px'; c.style.minHeight=v.offsetHeight+'px';
+  if(S.tab==='search'){ c.style.display='flex'; c.style.flexDirection='column'; const r=c.querySelector('.sres'); if(r) r.style.cssText='flex:1;display:flex;flex-direction:column'; }
+  g.appendChild(c); sc.appendChild(g); setTimeout(()=>g.remove(), 220);
+}
+function openSearch(){
+  if(S.tab==='search') return;
+  searchFrom={tab:S.tab, top:document.getElementById('screen').scrollTop};
+  ghost(0, -18); S.tab='search'; navDir='sin'; scrollTop(); render();
+}
+function closeSearch(gx=0){
+  if(S.tab!=='search') return;
+  document.getElementById('sq').blur();
+  ghost(gx, gx?0:18);
+  const v=document.getElementById('view'); v.style.transform=v.style.opacity=v.style.transition='';
+  S.tab=searchFrom.tab; navDir='sout'; render(); document.getElementById('screen').scrollTop=searchFrom.top;
+}
+/* in the browser and the home-screen web app the back gesture walks the page history, so Search takes
+   one entry there; the Android app gets its own backButton event instead (end of the file) */
+const webHistory = !window.Capacitor?.isNativePlatform?.();
+if(webHistory && history.state?.search) history.replaceState(null, '');
+function searchHistory(){
+  if(!webHistory) return;
+  const here=!!history.state?.search, want=S.tab==='search';
+  if(want && !here) history.pushState({search:true}, ''); else if(!want && here) history.back();
+}
+addEventListener('popstate', ()=>{
+  if(S.tab!=='search' || history.state?.search) return;
+  if(document.getElementById('sheet').classList.contains('on')){ closeSheet(); searchHistory(); return; } // a to-do opened from the results closes first
+  closeSearch();
+});
 function switchTab(k){
   if(S.tab===k){ if(STACKED(k) && stk().length>1){ stk().splice(1); navDir='back'; scrollTop(); render(); } return; }
   S.tab=k; navDir='fade'; scrollTop(); render(); placeLens(true);
@@ -2220,7 +2288,7 @@ function spaceMenu(row){
 /* the search field in the bar: tapping or typing opens Search; results redraw as you type */
 (()=>{
   const f=document.getElementById('sfield'), q=document.getElementById('sq');
-  const open = () => { if(S.tab!=='search') switchTab('search'); };
+  const open = openSearch;
   f.addEventListener('pointerdown', open);
   q.addEventListener('focus', open);
   q.addEventListener('input', ()=>{ open(); f.classList.toggle('has', !!q.value); const r=document.getElementById('sres'); if(r) r.innerHTML=searchResults(q.value.trim()); });
@@ -2305,6 +2373,7 @@ document.addEventListener('click', e=>{
   const a=el.dataset.a;
   switch(a){
     case 'tab': switchTab(el.dataset.tab); break;
+    case 'search-close': closeSearch(); break;
     case 'quick-add': quickAdd(); break;
     case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
     case 'open-project': go({v:'project', id:el.dataset.id}); break;
@@ -2492,6 +2561,44 @@ const ORDER_TABS=['home','projects'];
   sc.addEventListener('click', e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } }, true);
 })();
 
+/* swipe Search away, to either side. The page leans after the finger and fades; let go far enough, or with
+   a flick, and the screen you came from returns. While the keyboard is up, the first swipe only puts it away. */
+(()=>{
+  const sc=document.getElementById('screen'), view=document.getElementById('view');
+  let g=null, eatClick=false;
+  sc.addEventListener('pointerdown', e=>{
+    eatClick=false;
+    g = e.isPrimary && e.button<1 && S.tab==='search' ? {id:e.pointerId, x0:e.clientX, y0:e.clientY, t:e.timeStamp, on:false, dx:0} : null;
+  });
+  sc.addEventListener('pointermove', e=>{
+    if(!g || e.pointerId!==g.id) return;
+    const dx=e.clientX-g.x0, dy=e.clientY-g.y0;
+    if(!g.on){
+      if(Math.hypot(dx, dy) < 8) return;
+      if(Math.abs(dx) < Math.abs(dy)*1.2){ g=null; return; } // a scroll
+      g.on=true; g.x0=e.clientX; g.t=e.timeStamp;
+      try{ sc.setPointerCapture(e.pointerId); }catch{}
+      view.style.animation='none'; view.style.transition='none';
+      return;
+    }
+    g.dx=dx;
+    view.style.transform=`translateX(${dx*.5}px)`; view.style.opacity=Math.max(.35, 1-Math.abs(dx)/320);
+  });
+  const end=e=>{
+    if(!g || e.pointerId!==g.id) return;
+    const {on, dx, t}=g; g=null;
+    if(!on) return;
+    eatClick=true; setTimeout(()=>eatClick=false, 400);
+    const far = e.type==='pointerup' && (Math.abs(dx)>80 || (Math.abs(dx)>24 && Math.abs(dx)/Math.max(1, e.timeStamp-t)>.4));
+    const kb = document.getElementById('phone').classList.contains('kb-open');
+    if(far && !kb && S.tab==='search') return closeSearch(dx*.5 + Math.sign(dx)*40);
+    if(far && kb) document.getElementById('sq').blur();
+    view.style.transition='transform .25s cubic-bezier(.2,.9,.3,1), opacity .25s'; view.style.transform=view.style.opacity='';
+  };
+  sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
+  sc.addEventListener('click', e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } }, true);
+})();
+
 /* scroll: fade the paper in under the top buttons (the bottom rule stays put) */
 document.getElementById('screen').addEventListener('scroll', e=>{
   document.getElementById('edgeTop').classList.toggle('on', e.target.scrollTop>8);
@@ -2499,7 +2606,9 @@ document.getElementById('screen').addEventListener('scroll', e=>{
 
 const PZ=1;
 addEventListener('resize', ()=>placeLens(false));
-addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(picking) pickNotes(null); closeMenu(); if(document.getElementById('sheet').classList.contains('on')) closeSheet(); } });
+addEventListener('keydown', e=>{ if(e.key==='Escape'){
+  if(S.tab==='search' && !['menu','sheet','drawer'].some(id=>document.getElementById(id).classList.contains('on'))) return closeSearch();
+  if(picking) pickNotes(null); closeMenu(); if(document.getElementById('sheet').classList.contains('on')) closeSheet(); } });
 
 /* refraction map (Chromium supports SVG filters inside backdrop-filter) */
 (()=>{
@@ -2525,6 +2634,7 @@ window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(document.getElementById('drawer').classList.contains('on')) return closeDrawer();
   if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
   if(picking) return pickNotes(null);
+  if(S.tab==='search') return closeSearch();
   if(STACKED(S.tab) && stk().length>1) return back();
   window.Capacitor.Plugins.App.exitApp();
 });
