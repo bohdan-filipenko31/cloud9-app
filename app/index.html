@@ -547,10 +547,13 @@ input,textarea,select{font:inherit;color:inherit}
 .drawer .dr-row .chevr{width:16px;height:16px;color:var(--text-3)}
 .drawer .dr-empty{padding:4px 12px 6px;font-size:14px;color:var(--text-3)}
 .drawer hr{border:0;height:1px;background:var(--line);margin:10px 10px 0}
-.drawer .dr-foot{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:8px;border-top:1px solid var(--line)}
-.drawer .dr-foot button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 6px;border-radius:14px;font-size:12px;font-weight:500;color:var(--text-2)}
-.drawer .dr-foot svg{width:24px;height:24px;color:var(--text)}
-.drawer .dr-foot .avatar{width:26px;height:26px;font-size:11px}
+.drawer .dr-foot{flex:none;display:flex;align-items:center;gap:2px;padding-top:8px;border-top:1px solid var(--line)}
+.drawer .dr-foot button{border-radius:14px}
+.drawer .dr-who{flex:1;min-width:0;display:flex;align-items:center;gap:11px;min-height:50px;padding:6px 8px;font-size:16px;font-weight:500;line-height:1.2;text-align:left}
+.drawer .dr-who > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer .dr-who .avatar{width:38px;height:38px;font-size:15px}
+.drawer .dr-set{flex:none;width:46px;height:46px;display:grid;place-items:center;color:var(--text-2)}
+.drawer .dr-set svg{width:23px;height:23px}
 .sheet{
   position:absolute;left:8px;right:8px;bottom:calc(var(--sab) + 8px);z-index:80;max-height:calc(100% - var(--sat) - var(--sab) - 40px);
   border-radius:26px;padding:10px 18px 22px;overflow-y:auto;scrollbar-width:none;
@@ -2083,8 +2086,8 @@ function settingsSheet(start='main'){
 }
 
 /* =========================================================
-   Side panel (the ••• button): sections with counts, projects, More, and a footer
-   with Profile · Data · Settings. Slides in from the left; tap outside, swipe left
+   Side panel (the ••• button): projects with counts, and a footer with the profile
+   and Settings (Data is inside Settings). Slides in from the left; tap outside, swipe left
    or the panel icon closes it.
    ========================================================= */
 /* notes + open to-dos in a space (null = All), the same ones its lists show */
@@ -2119,9 +2122,8 @@ function drawerHTML(){
       ${row('data-d="trash"', IC.trashClock, t('trash'), S.trash.length, inTrash())}
     </div>
     <div class="dr-foot">
-      <button data-d="set" data-page="profile">${avatarHTML()}<span>${t('profile')}</span></button>
-      <button data-d="set" data-page="data">${IC.database}<span>${t('data')}</span></button>
-      <button data-d="set" data-page="main">${IC.gear}<span>${t('settings')}</span></button>
+      <button class="dr-who" data-d="set" data-page="profile">${avatarHTML()}<span>${esc(S.profile.name.trim()||t('profile'))}</span></button>
+      <button class="dr-set" data-d="set" data-page="main" aria-label="${t('settings')}">${IC.gear}</button>
     </div>`;
 }
 function openDrawer(){
