@@ -178,22 +178,22 @@ input,textarea,select{font:inherit;color:inherit}
 /* while a sheet is open the bars are hidden: on Android the keyboard shrinks the window, which would
    lift the dock above it. The delay on the way back lets the keyboard leave first. */
 .phone.sheet-open :is(.dock, .topbar){opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
-.dock .glass{
+:is(.dock .glass, .pickbar){
   background:var(--glass-bg);box-shadow:var(--glass-shadow);
   backdrop-filter:blur(5px) saturate(200%) brightness(1.05);
   -webkit-backdrop-filter:blur(5px) saturate(200%) brightness(1.05);
 }
 /* refraction at the rim (Chromium only, enabled from JS) */
-.refract .dock .glass{backdrop-filter:blur(1.5px) url(#lg-refract) blur(4px) saturate(200%) brightness(1.05)}
+.refract :is(.dock .glass, .pickbar){backdrop-filter:blur(1.5px) url(#lg-refract) blur(4px) saturate(200%) brightness(1.05)}
 /* rim light: gradient hairline (bright top-left, faint middle, bright bottom-right) */
-.dock .glass::before{
+:is(.dock .glass, .pickbar)::before{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(135deg, var(--glass-rim) 0%, var(--glass-rim-2) 32%, var(--glass-rim-2) 62%, var(--glass-rim) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask-composite:exclude;
 }
 /* specular sheen on the upper half */
-.dock .glass::after{
+:is(.dock .glass, .pickbar)::after{
   content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg, rgba(255,255,255,var(--sheen)), rgba(255,255,255,0) 45%);
   mix-blend-mode:soft-light;
@@ -282,6 +282,39 @@ input,textarea,select{font:inherit;color:inherit}
 .nrow .nb{font-size:14px;line-height:1.42;color:var(--text-2);overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .nrow .nd{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-top:2px}
+.nrow .nd svg{width:12px;height:12px;color:var(--accent);margin-right:5px;vertical-align:-2px}
+/* a held note: a copy of the card rises above the dimmed screen, with its menu next to it */
+.notes-list.lift{position:absolute;z-index:85;display:block;columns:auto;margin:0;pointer-events:none;
+  transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.lift .nrow{margin:0;height:100%;transform:none;transition:box-shadow .3s}
+.lift.on .nrow{box-shadow:var(--float-shadow)}
+.nrow.lifted{visibility:hidden}
+/* picking several notes: a circle on every card, the bar gives way to Pin and Delete. The circle sits on the
+   date line (in List, in the date's place), so the cards keep their size */
+.picking .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
+.picking .nrow.new{opacity:.35;pointer-events:none}
+.picking .nrow[data-id]{position:relative}
+.picking .nrow[data-id]::after{content:"";position:absolute;right:11px;bottom:10px;width:22px;height:22px;border-radius:50%;
+  border:1.8px solid var(--check-border);box-sizing:border-box;transition:background .15s, border-color .15s}
+.picking .nv-list .nrow[data-id]::after{bottom:auto;top:11px}
+.picking .nv-list .nd{visibility:hidden}
+.picking .nrow.picked{box-shadow:inset 0 0 0 2px var(--accent)}
+.picking .nrow.picked::after{border-color:var(--accent);background:var(--accent)}
+.picking .nrow.picked::before{content:"";position:absolute;z-index:1;right:19px;bottom:17.5px;width:6px;height:10px;box-sizing:border-box;
+  border:solid var(--on-accent);border-width:0 2.2px 2.2px 0;transform:rotate(42deg)}
+.picking .nv-list .nrow.picked::before{bottom:auto;top:16px}
+.pick-n{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.pickbar{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(var(--sab), 8px) + 6px);z-index:51;
+  height:68px;padding:5px;gap:4px;border-radius:24px}
+/* denser than the bar: small words must stay readable over the cards */
+.picking .pickbar{display:flex;background:color-mix(in srgb, var(--sheet) 86%, transparent);animation:pickUp .28s cubic-bezier(.25,1.15,.4,1)}
+@keyframes pickUp{from{opacity:0;transform:translate(-50%, 24px)}}
+.pickbar button{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:92px;
+  border-radius:19px;font-size:12px;font-weight:600;white-space:nowrap;transition:background .2s, opacity .2s}
+.pickbar button:active{background:var(--lens-bg)}
+.pickbar button:disabled{opacity:.4}
+.pickbar button.danger{color:var(--danger)}
+.pickbar svg{width:23px;height:23px}
 .nrow.new{flex-direction:row;align-items:center;gap:8px;padding:14px 15px;background:transparent;
   box-shadow:inset 0 0 0 1.5px var(--line);color:var(--accent);font-size:15px;font-weight:600}
 .nrow.new svg{width:18px;height:18px;flex:none}
@@ -477,6 +510,7 @@ input,textarea,select{font:inherit;color:inherit}
    ========================================================= */
 .scrim{position:absolute;inset:0;z-index:70;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
+.scrim.soft{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 /* side panel behind the ••• button: a floating sheet that slides in from the left edge */
 .drawer{
   position:absolute;z-index:75;left:8px;top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);width:min(76%, 320px);
@@ -649,7 +683,7 @@ button.srow:active{background:var(--pill)}
 .sres .row .ic svg{width:20px;height:20px;color:var(--text-2)}
 
 .menu{
-  position:absolute;z-index:90;min-width:220px;border-radius:18px;padding:6px;
+  position:absolute;z-index:90;min-width:220px;max-width:calc(100% - 24px);border-radius:18px;padding:6px;overflow-y:auto;
   background:var(--sheet);transform-origin:top right;
   opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .2s, transform .35s cubic-bezier(.3,1.5,.5,1);
 }
@@ -662,6 +696,11 @@ button.srow:active{background:var(--pill)}
 .menu button.on, .menu button.on svg{color:var(--accent);font-weight:700}
 .menu button .tick{display:grid;margin-left:8px}
 .menu button .tick svg{width:18px;height:18px}
+/* the menu of a held note: one row, an icon with a short word under it */
+.menu.strip{display:flex;gap:2px;min-width:0;padding:5px;overflow:visible}
+.menu.strip button{flex-direction:column;justify-content:center;gap:4px;width:76px;height:58px;padding:0 2px;font-size:12px;font-weight:600}
+.menu.strip button > span{flex:none;white-space:nowrap}
+.menu.strip button svg{width:22px;height:22px}
 
 .toast{
   position:absolute;left:50%;bottom:calc(max(var(--sab), 8px) + 86px);z-index:65;height:46px;border-radius:var(--r-btn);padding:0 6px 0 18px;
@@ -768,6 +807,7 @@ button.srow:active{background:var(--pill)}
     </label>
   </nav>
 
+  <div class="pickbar" id="pickbar"></div>
   <div class="ntb" id="ntb"></div>
   <div class="toast glass" id="toast"><span></span><button></button></div>
   <div class="scrim" id="scrim"></div>
@@ -894,6 +934,10 @@ Object.assign(I18N.uk, { todo:'Завдання', openList:'Потрібно в�
 Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список', vCards:'Карточки', vWall:'Стена', vGrid:'Сетка' });
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
 Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
+/* the menu of a held note */
+Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', pick:'Выбрать', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
+Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', pick:'Select', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
+Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', pick:'Вибрати', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -963,6 +1007,8 @@ const IC = {
   cal:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/>'),
   folder: sv('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   chev: sv('<path d="m6 9 6 6 6-6"/>'),
+  pin: sv('<path d="M9 3.8h6M10 3.8v6L6.8 14h10.4L14 9.8v-6M12 14v6.4"/>'),
+  pick: sv('<circle cx="12" cy="12" r="8.4"/><path d="m8.4 12.3 2.5 2.5 4.8-5.1"/>'),
   trash: sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/>'),
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
   gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -1155,10 +1201,12 @@ const P = id => S.projects.find(p=>p.id===id);
 const TK = id => S.tasks.find(x=>x.id===id);
 const TG = id => S.tags.find(x=>x.id===id);
 const projTasks = id => S.tasks.filter(x=>x.projectId===id);
-/* own projects from the side panel ("spaces"): All shows everything; a space shows only what was made in it */
+/* own projects from the side panel ("spaces"): a space shows only what is in it. A note lives in one place, so
+   the All list holds just the notes that are in no project; its to-dos are still everything, and so is Search */
 const curSp = () => S.space && S.space!=='all' && S.spaces.some(v=>v.id===S.space) ? S.space : null;
 const inSp  = x => { const c=curSp(); return !c || x.spaceId===c; };
-const Tks = () => S.tasks.filter(inSp), Nts = () => S.notes.filter(inSp), Pjs = () => S.projects.filter(inSp);
+const inNotes = (n, id) => id ? n.spaceId===id : !S.spaces.some(v=>v.id===n.spaceId);
+const Tks = () => S.tasks.filter(inSp), Nts = () => S.notes.filter(n=>inNotes(n, curSp())), Pjs = () => S.projects.filter(inSp);
 const spTag = () => { const v=S.spaces.find(v=>v.id===curSp()); return `<div class="sp-tag">${esc(v ? v.name : t('all'))}</div>`; };
 const progress  = id => { const a=projTasks(id); return a.length ? a.filter(x=>x.done).length/a.length : 0; };
 
@@ -1223,12 +1271,16 @@ function noteWhen(ms){
 /* the four layouts, picked from the button on the Notes screen; the wall is the default */
 const NV={list:['vList','vList'], cards:['vCards','vCards'], wall:['vWall','vWall'], grid:['vGrid','vGrid']};
 const noteView = () => NV[S.noteView] ? S.noteView : 'wall';
+const notesShown = () => Nts().filter(noteHas);
+let picking=null; // while several notes are being picked: a Set of their ids
+const allPinned = () => picking.size>0 && S.notes.every(n=>!picking.has(n.id) || n.pinned);
 function notesBlock(){
-  const list=Nts().filter(noteHas).sort((a,b)=>b.updated-a.updated);
+  const list=notesShown().sort((a,b)=>!!b.pinned-!!a.pinned || b.updated-a.updated); // pinned ones first
   const card = n => { const snip=noteSnip(n);
-    return `<button class="nrow" data-a="open-note" data-id="${n.id}">
+    const on=picking?.has(n.id);
+    return `<button class="nrow${on?' picked':''}" data-a="open-note" data-id="${n.id}"${picking?` aria-pressed="${on}"`:''}>
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
-    <span class="nd">${esc(noteWhen(n.updated))}</span></button>`; };
+    <span class="nd">${n.pinned?IC.pin:''}${esc(noteWhen(n.updated))}</span></button>`; };
   return `<div class="notes-list nv-${noteView()}">
     <button class="nrow new" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
     ${list.map(card).join('')}</div>`;
@@ -1505,7 +1557,7 @@ function viewProject(id){
 function searchResults(q){
   const sh = (label, n) => `<div class="hub-sh">${label}<span class="hub-n">${n||''}</span></div>`;
   const low = v => String(tr(v)||'').toLowerCase();
-  const notes = Nts().filter(noteHas).sort((a,b)=>b.updated-a.updated);
+  const notes = S.notes.filter(n=>inSp(n) && noteHas(n)).sort((a,b)=>b.updated-a.updated);
   const noteRow = n => `<button class="row" data-a="find-note" data-id="${n.id}"><span class="ic">${IC.note}</span><span class="lbl">${esc(noteTitle(n))}</span></button>`;
   const projRow = p => `<button class="row" data-a="find-project" data-id="${p.id}"><span class="ic">${orbitIcon(progress(p.id))}</span><span class="lbl">${esc(tr(p.title))}</span></button>`;
   if(!q){
@@ -1536,6 +1588,8 @@ function topbar(){
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
+  if(cur.v==='hub' && picking) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
+    <span class="pick-n" role="status">${t('picked')}: ${picking.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
   if(cur.v==='search') return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
   return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
@@ -1592,6 +1646,10 @@ function render(){
   // a note left empty disappears once you leave it
   S.notes=S.notes.filter(n=>noteHas(n) || (r.v==='note' && r.id===n.id));
   document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
+  if(r.v!=='hub') picking=null;
+  document.getElementById('phone').classList.toggle('picking', !!picking);
+  document.getElementById('pickbar').innerHTML = picking ? `<button data-a="pick-pin" ${picking.size?'':'disabled'}>${IC.pin}<span>${t(allPinned()?'unpin':'pin')}</span></button>
+    <button class="danger" data-a="pick-delete" ${picking.size?'':'disabled'}>${IC.trash}<span>${t('delete')}</span></button>` : '';
   if(r.v==='hub') html=viewHub();
   else if(r.v==='note') html=viewNote(r.id);
   else if(r.v==='home') html=viewTodo();
@@ -1644,32 +1702,76 @@ function syncLauncherIcon(){
    Toast, menu, sheets
    ========================================================= */
 let toastTimer;
-function toast(msg, actionLabel='', onAction=null){
+function toast(msg, actionLabel='', onAction=null, ms=3200){
   const el=document.getElementById('toast');
   el.querySelector('span').textContent=msg;
   const b=el.querySelector('button'); b.textContent=actionLabel;
   b.onclick=()=>{ onAction&&onAction(); el.classList.remove('on'); };
   el.classList.add('on'); clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('on'), 3200);
+  toastTimer=setTimeout(()=>el.classList.remove('on'), ms);
 }
 
-function openMenu(anchor, items){
+/* held: the anchor is a note card being held, so it rises above the dimmed screen and the menu sits next to it
+   strip: one row of icons instead of a list */
+function openMenu(anchor, items, {held=false, strip=false}={}){
   const m=document.getElementById('menu'), ph=document.getElementById('phone');
   m.innerHTML=items.map((it,i)=>`<button data-mi="${i}" class="${it.danger?'danger':''}${it.on?' on':''}">${it.icon||''}<span>${esc(it.label)}</span>${it.on?`<i class="tick">${IC.check}</i>`:''}</button>`).join('');
   m.querySelectorAll('button').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); closeMenu(); items[+b.dataset.mi].run(); });
   const z=PZ, pr=ph.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
   const W=pr.width/z, H=pr.height/z, aR=(ar.right-pr.left)/z, aT=(ar.top-pr.top)/z, aB=(ar.bottom-pr.top)/z;
+  m.classList.toggle('strip', strip);
+  const room = held ? liftRoom() : null;
+  m.style.maxHeight = (held ? room.bottom-room.top-anchor.offsetHeight-10 : H-40)+'px';
   m.style.visibility='hidden'; m.classList.add('on');
   const mw=m.offsetWidth, mh=m.offsetHeight; m.classList.remove('on'); m.style.visibility='';
   let left=Math.min(aR-mw, W-mw-12); left=Math.max(12,left);
   let top=aB+8; let origin='top right';
   if(top+mh>H-20){ top=aT-mh-10; origin='bottom right'; }
+  if(held) ({left, top, origin} = liftNote(anchor, mw, mh, W, room));
   m.style.left=left+'px'; m.style.top=top+'px'; m.style.transformOrigin=origin;
   void m.offsetWidth; m.classList.add('on'); // reflow, not rAF: see openSheet
   document.getElementById('scrim').classList.add('on'); document.getElementById('scrim').dataset.mode='menu';
-  document.getElementById('scrim').style.background='transparent';
+  document.getElementById('scrim').classList.toggle('soft', held);
+  document.getElementById('scrim').style.background = held ? '' : 'transparent';
 }
-function closeMenu(){ document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; } }
+function closeMenu(){ dropNote(); document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; } }
+
+/* the raised copy of a held note card */
+let lift=null; // {el, card, timer}
+const liftRoom = () => { // between the system bars at the top and at the bottom
+  const tb=document.getElementById('topbar'), dock=document.getElementById('dock');
+  return {top:tb.offsetTop, bottom:dock.offsetTop+dock.offsetHeight};
+};
+function liftNote(card, mw, mh, W, room){
+  if(lift && lift.card!==card) dropNote(true);
+  const pr=document.getElementById('phone').getBoundingClientRect(), r=card.getBoundingClientRect();
+  // from the centre: the card is still shrunk a little under the finger
+  const w=card.offsetWidth, h=card.offsetHeight, x=(r.left+r.right)/2-pr.left-w/2, y0=(r.top+r.bottom)/2-pr.top-h/2;
+  let y=Math.max(room.top, Math.min(y0, room.bottom-h)), top=y+h+10, v='top';
+  if(top+mh>room.bottom){
+    if(y-10-mh>=room.top){ top=y-10-mh; v='bottom'; }
+    else { top=room.bottom-mh; y=top-10-h; } // no room on either side: the card moves up
+  }
+  if(lift) clearTimeout(lift.timer);
+  else {
+    const el=document.createElement('div'); el.className=card.parentElement.className+' lift'; el.setAttribute('aria-hidden','true');
+    Object.assign(el.style, {left:x+'px', top:y0+'px', width:w+'px', height:h+'px'});
+    const copy=card.cloneNode(true); copy.removeAttribute('data-a'); copy.tabIndex=-1; el.append(copy);
+    document.getElementById('phone').append(el); card.classList.add('lifted');
+    lift={el, card}; void el.offsetWidth;
+  }
+  lift.el.classList.add('on'); lift.el.style.transform=`translateY(${y-y0}px) scale(1.03)`;
+  const onLeft = x+w/2 <= W/2+1;
+  return {left:Math.max(12, Math.min(onLeft ? x : x+w-mw, W-mw-12)), top, origin:`${v} ${onLeft?'left':'right'}`};
+}
+// now: the list under it was redrawn, so there is no place to go back to
+function dropNote(now=false){
+  if(!lift) return;
+  const l=lift, end=()=>{ l.el.remove(); l.card.classList.remove('lifted'); if(lift===l) lift=null; };
+  clearTimeout(l.timer);
+  if(now) return end();
+  l.el.classList.remove('on'); l.el.style.transform=''; l.timer=setTimeout(end, 300);
+}
 
 let sheetClose=null, sheetBack=null;
 function openSheet(html, mount, onClose){
@@ -1941,8 +2043,8 @@ function settingsSheet(start='main'){
    with Profile · Data · Settings. Slides in from the left; tap outside, swipe left
    or the panel icon closes it.
    ========================================================= */
-/* notes + open to-dos in a space (null = All) */
-const spCount = id => { const f=x=>!id || x.spaceId===id; return S.notes.filter(n=>f(n) && noteHas(n)).length + S.tasks.filter(x=>f(x) && !x.done).length; };
+/* notes + open to-dos in a space (null = All), the same ones its lists show */
+const spCount = id => S.notes.filter(n=>inNotes(n, id) && noteHas(n)).length + S.tasks.filter(x=>(!id || x.spaceId===id) && !x.done).length;
 function pickSpace(id){
   if(id!=='all' && !S.spaces.some(v=>v.id===id)) id='all';
   S.space=id; S.stack=[{v:'home'}]; S.hstack=[{v:'hub'}]; if(S.tab==='search') S.tab='home';
@@ -2037,6 +2139,61 @@ function toggleTask(id, el){
   setTimeout(render, 900);
 }
 
+/* delete notes, with a way back; shared by the open note, the menu of a held one and picking several */
+function deleteNotes(ids){
+  const gone=S.notes.map((n,i)=>[i,n]).filter(([,n])=>ids.includes(n.id) && noteHas(n)); if(!gone.length) return;
+  S.notes=S.notes.filter(n=>!ids.includes(n.id)); render();
+  const many=gone.length>1; // several at once: more time to change your mind
+  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ gone.forEach(([i,n])=>S.notes.splice(i,0,n)); render(); }, many?6000:3200);
+}
+function pickNotes(ids){ picking = ids && new Set(ids); render(); } // null: done picking
+function noteMenu(card){
+  const n=S.notes.find(v=>v.id===card.dataset.id); if(!n) return;
+  const redraw=()=>{ dropNote(true); render(); };
+  const moveTo=id=>{ const was=n.spaceId; if((was||null)===id) return;
+    n.spaceId=id; redraw();
+    const to=S.spaces.find(v=>v.id===id)?.name || t('all'); // it leaves this list, so say where it went
+    toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; render(); }); };
+  openMenu(card, [
+    {label:t(n.pinned?'unpin':'pin'), icon:IC.pin, run:()=>{ n.pinned=!n.pinned; redraw(); }},
+    ...(S.spaces.length ? [{label:t('toProject'), icon:IC.folder, run:()=>openMenu(card, [
+      {label:t('all'), icon:IC.allBox, on:!S.spaces.some(v=>v.id===n.spaceId), run:()=>moveTo(null)},
+      ...S.spaces.map(v=>({label:v.name, icon:IC.folder, on:v.id===n.spaceId, run:()=>moveTo(v.id)})),
+    ], {held:true})}] : []),
+    {label:t('pick'), icon:IC.pick, run:()=>{ dropNote(true); pickNotes([n.id]); }},
+    {label:t('delete'), icon:IC.trash, danger:true, run:()=>{ dropNote(true); deleteNotes([n.id]); }},
+  ], {held:true, strip:true});
+}
+/* hold a note card on the Notes screen to get its menu (a right click does the same on a computer) */
+(()=>{
+  const view=document.getElementById('view'), HOLD=420;
+  let p=null, eatClick=false; // p: the finger on a card; p.open: it has been held long enough
+  const isOpen = () => document.getElementById('menu').classList.contains('on');
+  const open = card => { if(p) p.open=true; noteMenu(card); };
+  addEventListener('pointerdown', ()=>{ eatClick=false; }, true); // a new tap counts, however quick
+  view.addEventListener('pointerdown', e=>{
+    const card=!picking && e.isPrimary && e.button<1 && !e.ctrlKey && e.target.closest('.nrow[data-id]');
+    clearTimeout(p?.timer); p=null;
+    if(card) p={id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ if(card.isConnected) open(card); }, HOLD)};
+  });
+  // moving off means a scroll or a swipe between the tabs
+  addEventListener('pointermove', e=>{ if(p && !p.open && e.pointerId===p.id && Math.hypot(e.clientX-p.x, e.clientY-p.y)>8){ clearTimeout(p.timer); p=null; } });
+  const up=e=>{
+    if(!p || e.pointerId!==p.id) return;
+    clearTimeout(p.timer);
+    if(p.open){ eatClick=true; setTimeout(()=>eatClick=false, 400); } // lifting the finger is not a tap
+    p=null;
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  addEventListener('click', e=>{ if(eatClick){ e.stopPropagation(); e.preventDefault(); eatClick=false; } }, true);
+  // the finger is still down after the menu opened: the list must not scroll under it
+  view.addEventListener('touchmove', e=>{ if(p?.open && e.cancelable) e.preventDefault(); }, {passive:false});
+  view.addEventListener('contextmenu', e=>{
+    const card=e.target.closest('.nrow[data-id]'); if(!card) return;
+    e.preventDefault(); clearTimeout(p?.timer); if(!isOpen() && !picking) open(card);
+  });
+})();
+
 document.addEventListener('click', e=>{
   const el=e.target.closest('[data-a]'); if(!el || el.closest('#sheet')) return;
   const a=el.dataset.a;
@@ -2048,12 +2205,15 @@ document.addEventListener('click', e=>{
     // from Search: a note opens on Notes, a project on To-do
     case 'find-note': S.tab='home'; S.hstack=[{v:'hub'},{v:'note',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
     case 'find-project': S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
-    case 'open-note': openNote(el.dataset.id); break;
+    case 'open-note': { const id=el.dataset.id; if(!picking){ openNote(id); break; }
+      picking.has(id) ? picking.delete(id) : picking.add(id); pickNotes(picking); break; }
+    case 'pick-all': { const ids=notesShown().map(n=>n.id); pickNotes(ids.every(id=>picking.has(id)) ? [] : ids); break; }
+    case 'pick-end': pickNotes(null); break;
+    case 'pick-pin': { const on=!allPinned(); S.notes.forEach(n=>{ if(picking.has(n.id)) n.pinned=on; });
+      const count=picking.size; pickNotes(null); toast(`${t(on?'pinnedN':'unpinnedN')}: ${count}`); break; }
+    case 'pick-delete': { const ids=[...picking]; picking=null; deleteNotes(ids); break; }
     case 'new-note': newNote(); break;
-    case 'note-delete': { const id=route().id, idx=S.notes.findIndex(v=>v.id===id), n=S.notes[idx];
-      document.activeElement?.blur?.(); back();
-      if(n && noteHas(n)){ S.notes.splice(S.notes.indexOf(n),1); render(); toast(t('deleted'), t('undo'), ()=>{ S.notes.splice(idx,0,n); render(); }); }
-      break; }
+    case 'note-delete': { const id=route().id; document.activeElement?.blur?.(); back(); deleteNotes([id]); break; }
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
     case 'open-task': openTask(el.dataset.id); break;
@@ -2136,7 +2296,7 @@ const ORDER_TABS=['home','projects'];
   sc.style.touchAction='pan-y';
   const W = () => sc.clientWidth;
   const nextOf = x => ORDER_TABS[ORDER_TABS.indexOf(S.tab) + (x<0 ? 1 : -1)];
-  const canStart = target => !busy && ORDER_TABS.includes(S.tab) && stk().length===1
+  const canStart = target => !busy && !picking && ORDER_TABS.includes(S.tab) && stk().length===1
     && !document.getElementById('phone').classList.contains('sheet-open')
     && !target.closest('input, textarea, select, [contenteditable], .chips');
 
@@ -2186,6 +2346,7 @@ const ORDER_TABS=['home','projects'];
   });
   sc.addEventListener('pointermove', e=>{
     if(!g || e.pointerId!==g.id) return;
+    if(lift){ g=null; return; } // a note is being held, not swiped
     const dx=e.clientX-g.x0, dy=e.clientY-g.y0;
     if(!g.on){
       if(Math.hypot(dx, dy) < 8) return;
@@ -2224,7 +2385,7 @@ document.getElementById('screen').addEventListener('scroll', e=>{
 
 const PZ=1;
 addEventListener('resize', ()=>placeLens(false));
-addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeMenu(); if(document.getElementById('sheet').classList.contains('on')) closeSheet(); } });
+addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(picking) pickNotes(null); closeMenu(); if(document.getElementById('sheet').classList.contains('on')) closeSheet(); } });
 
 /* refraction map (Chromium supports SVG filters inside backdrop-filter) */
 (()=>{
@@ -2249,6 +2410,7 @@ window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
   if(document.getElementById('drawer').classList.contains('on')) return closeDrawer();
   if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
+  if(picking) return pickNotes(null);
   if(STACKED(S.tab) && stk().length>1) return back();
   window.Capacitor.Plugins.App.exitApp();
 });
