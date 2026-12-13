@@ -1233,11 +1233,11 @@ Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', t
 Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
 Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
 /* the menu of an open note */
-Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён',
+Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён', fileReady:'Файл готов', filePrep:'Готовлю файл…',
   bg_:'Обычный', bg_red:'Красный', bg_yellow:'Жёлтый', bg_green:'Зелёный', bg_blue:'Синий', bg_violet:'Фиолетовый', bgOwn:'Свой цвет', p_:'Чистый', p_lines:'Линейка', p_grid:'Клетка', p_dots:'Точки' });
-Object.assign(I18N.en, { noteOpts:'Note menu', share:'Share', shText:'As text', shPic:'As a picture', shPdf:'PDF', copyText:'Copy text', copied:'Text copied', dup:'Duplicate', dupDone:'Duplicated', shareFail:'Couldn’t share', fileSaved:'File saved',
+Object.assign(I18N.en, { noteOpts:'Note menu', share:'Share', shText:'As text', shPic:'As a picture', shPdf:'PDF', copyText:'Copy text', copied:'Text copied', dup:'Duplicate', dupDone:'Duplicated', shareFail:'Couldn’t share', fileSaved:'File saved', fileReady:'File ready', filePrep:'Preparing file…',
   bg_:'Default', bg_red:'Red', bg_yellow:'Yellow', bg_green:'Green', bg_blue:'Blue', bg_violet:'Violet', bgOwn:'Your colour', p_:'Plain', p_lines:'Lines', p_grid:'Grid', p_dots:'Dots' });
-Object.assign(I18N.uk, { noteOpts:'Меню нотатки', share:'Поділитися', shText:'Текстом', shPic:'Картинкою', shPdf:'PDF', copyText:'Скопіювати текст', copied:'Текст скопійовано', dup:'Зробити копію', dupDone:'Копію створено', shareFail:'Не вдалося надіслати', fileSaved:'Файл збережено',
+Object.assign(I18N.uk, { noteOpts:'Меню нотатки', share:'Поділитися', shText:'Текстом', shPic:'Картинкою', shPdf:'PDF', copyText:'Скопіювати текст', copied:'Текст скопійовано', dup:'Зробити копію', dupDone:'Копію створено', shareFail:'Не вдалося надіслати', fileSaved:'Файл збережено', fileReady:'Файл готовий', filePrep:'Готую файл…',
   bg_:'Звичайний', bg_red:'Червоний', bg_yellow:'Жовтий', bg_green:'Зелений', bg_blue:'Синій', bg_violet:'Фіолетовий', bgOwn:'Свій колір', p_:'Чистий', p_lines:'Лінійка', p_grid:'Клітинка', p_dots:'Крапки' });
 /* the menu of a held project in the side panel */
 Object.assign(I18N.ru, { rename:'Название', renameTitle:'Название проекта', projectDeleted:'Проект удалён' });
@@ -3567,7 +3567,7 @@ function noteOpts(anchor){
       return `<button data-o="move:${v.id}" class="${on?'on':''}">${v.id?IC.folder:IC.allBox}<span>${esc(v.name)}</span>${on?`<i class="tick">${IC.check}</i>`:''}</button>`; }).join(''),
     own:()=>head(t('bgOwn'))+`<div class="np-sv"><i></i></div><div class="np-hue"><i></i></div>
       <div class="np-f"><input maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t('bgOwn'))}"><button data-o="close">${esc(t('done'))}</button></div>` };
-  const show=k=>{ m.innerHTML=PAGES[k](); m.style.maxHeight=`calc(100% - ${m.offsetTop+12}px)`; if(k==='own') own(); if(k==='share') notePicture(n).catch(()=>{}); };
+  const show=k=>{ m.innerHTML=PAGES[k](); m.style.maxHeight=`calc(100% - ${m.offsetTop+12}px)`; if(k==='own') own(); if(k==='share') noteFiles(n); };
   const paint=()=>{ paintPaper(); saveSoon(); };
   function own(){ // starts from the paper the note has now, so nothing jumps
     const probe=getComputedStyle(document.getElementById('phone')).getPropertyValue('--bg').trim();
@@ -3608,14 +3608,22 @@ async function copyText(s){
   try{ await navigator.clipboard.writeText(s); }
   catch{ const x=document.createElement('textarea'); x.value=s; x.style.cssText='position:fixed;opacity:0'; document.body.append(x); x.select(); const ok=document.execCommand('copy'); x.remove(); if(!ok) throw new Error('copy'); }
 }
-/* the note drawn as it looks, for a picture or a PDF: its HTML and the app's own styles inside an SVG, put on a canvas.
-   Returns {canvas, scale, cuts, bg}; cuts are the heights a page may end at. Kept, so a tap on "Picture" needn't wait */
-let pictureOf=null; // {key, job}
-function notePicture(n, width=390){ // a PDF is drawn wider, so its text isn't huge on A4
-  const key=JSON.stringify([width, n.id, n.text, n.html, n.bg, n.pat, isDark(), S.lang]);
-  if(pictureOf?.key!==key){ const job=drawNote(n, width); pictureOf={key, job}; job.catch(()=>{ if(pictureOf?.job===job) pictureOf=null; }); }
-  return pictureOf.job;
+/* the note as a file to send: 'pic' or 'pdf'. A phone opens its "Share" window only within a few seconds of a tap,
+   so both are made as soon as Share is opened and kept until the note changes */
+let filesOf=null; // {key, pic, pdf}
+function noteFile(n, how){
+  const key=JSON.stringify([n.id, n.text, n.html, n.bg, n.pat, isDark(), S.lang]);
+  if(filesOf?.key!==key) filesOf={key};
+  const kept=filesOf;
+  return kept[how] ||= (async()=>{
+    const pic=await drawNote(n, how==='pdf' ? 620 : 390); // a PDF is drawn wider, so its text isn't huge on A4
+    try{ return how==='pdf' ? await notePdf(pic) : await canvasBlob(pic.canvas, 'image/png'); }
+    finally{ pic.canvas.width=0; } // a phone has little room for canvases
+  })().catch(e=>{ delete kept[how]; throw e; });
 }
+const noteFiles = n => noteFile(n, 'pic').catch(()=>{}).then(()=>noteFile(n, 'pdf')).catch(()=>{});
+/* the note drawn as it looks: its HTML and the app's own styles inside an SVG, put on a canvas.
+   Returns {canvas, scale, cuts, bg}; cuts are the heights a page may end at */
 const blobUrl = b => new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=no; r.readAsDataURL(b); });
 async function drawNote(n, width){
   const p=paperOf(n), box=document.createElement('div');
@@ -3672,7 +3680,7 @@ async function notePdf({canvas, scale, cuts, bg}){
     const c=document.createElement('canvas'); c.width=canvas.width; c.height=Math.round(page);
     const x=c.getContext('2d'); x.fillStyle=bg; x.fillRect(0,0,c.width,c.height);
     x.drawImage(canvas, 0, y, canvas.width, end-y, 0, top, canvas.width, end-y);
-    parts.push({w:c.width, h:c.height, jpg:new Uint8Array(await (await canvasBlob(c,'image/jpeg',.92)).arrayBuffer())}); y=end;
+    parts.push({w:c.width, h:c.height, jpg:new Uint8Array(await (await canvasBlob(c,'image/jpeg',.92)).arrayBuffer())}); c.width=0; y=end;
   }
   objs.push(['<</Type/Catalog/Pages 2 0 R>>'], [`<</Type/Pages/Count ${parts.length}/Kids[${parts.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`]);
   parts.forEach((p,i)=>{ const k=3+i*3, draw=`q ${PW} 0 0 ${PH} 0 0 cm /I Do Q`;
@@ -3694,13 +3702,20 @@ async function shareNote(n, how){
       if(navigator.share) return await navigator.share({text:noteText(n)}); // no title: some apps would paste it twice
       await copyText(noteText(n)); return toast(t('copied'));
     }
-    const pdf=how==='pdf', pic=await notePicture(n, pdf?620:390), blob=pdf ? await notePdf(pic) : await canvasBlob(pic.canvas, 'image/png');
+    const pdf=how==='pdf', note=document.getElementById('toast'); let told=false;
+    const slow=setTimeout(()=>{ told=true; toast(t('filePrep'), '', null, 30000); }, 500);
+    const blob=await noteFile(n, how).finally(()=>{ clearTimeout(slow); if(told) note.classList.remove('on'); });
     const name=(title.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/^[. ]+/,'').trim().slice(0,60) || 'Cloud 9')+(pdf?'.pdf':'.png');
     if(window.Capacitor?.isNativePlatform?.()) return await native.share({title, name, mime:blob.type, data:(await blobUrl(blob)).split(',')[1]});
     const file=new File([blob], name, {type:blob.type});
-    if(navigator.canShare?.({files:[file]})) return await navigator.share({files:[file]});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
-    toast(t('fileSaved'));
+    const keep=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000); toast(t('fileSaved')); };
+    if(!navigator.canShare?.({files:[file]})) return keep();
+    try{ await navigator.share({files:[file]}); }
+    catch(e){
+      if(e?.name!=='NotAllowedError') throw e;
+      // the tap was too long ago: ask for another one. Refused even then, the file is saved instead
+      toast(t('fileReady'), t('share'), ()=>navigator.share({files:[file]}).catch(e=>{ if(e?.name!=='AbortError') keep(); }), 10000);
+    }
   }catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } } // AbortError: closed without sending
 }
 function pickNotes(ids){ picking = ids && new Set(ids); render(); } // null: done picking
@@ -3713,7 +3728,7 @@ function noteMenu(card){
     toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; render(); }); };
   openMenu(card, [
     {label:t(n.pinned?'unpin':'pin'), icon:IC.pin, run:()=>{ n.pinned=!n.pinned; redraw(); }},
-    {label:t('share'), icon:IC.share, run:()=>{ notePicture(n).catch(()=>{}); openMenu(card, [
+    {label:t('share'), icon:IC.share, run:()=>{ noteFiles(n); openMenu(card, [
       {label:t('shText'), icon:IC.note, run:()=>shareNote(n, 'text')},
       {label:t('shPic'), icon:IC.nPic, run:()=>shareNote(n, 'pic')},
       {label:t('shPdf'), icon:IC.pdf, run:()=>shareNote(n, 'pdf')},
