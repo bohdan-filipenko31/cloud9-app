@@ -2988,7 +2988,8 @@ function openMenu(anchor, items, {held=false, strip=false}={}){
   m.innerHTML=items.map((it,i)=>`<button data-mi="${i}" class="${it.danger?'danger':''}${it.on?' on':''}">${it.icon||''}<span>${esc(it.label)}</span>${it.on?`<i class="tick">${IC.check}</i>`:''}</button>`).join('');
   m.querySelectorAll('button').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); closeMenu(); items[+b.dataset.mi].run(); });
   const z=PZ, pr=ph.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
-  const W=pr.width/z, H=pr.height/z, aR=(ar.right-pr.left)/z, aT=(ar.top-pr.top)/z, aB=(ar.bottom-pr.top)/z;
+  const kb=parseFloat(ph.style.getPropertyValue('--kb'))||0; // a keyboard that covers the page: the menu must not end up behind it
+  const W=pr.width/z, H=pr.height/z-kb, aR=(ar.right-pr.left)/z, aT=(ar.top-pr.top)/z, aB=(ar.bottom-pr.top)/z;
   m.classList.toggle('strip', strip); m.classList.remove('nopt');
   const room = held ? liftRoom() : null;
   m.style.maxHeight = (held ? room.bottom-room.top-anchor.offsetHeight-10 : H-40)+'px';
