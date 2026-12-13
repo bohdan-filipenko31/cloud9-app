@@ -171,7 +171,7 @@ input,textarea,select{font:inherit;color:inherit}
 .gbtn svg{width:22px;height:22px}
 .gbtn[data-a="settings"] svg{width:25px;height:25px} /* the ••• that opens the side panel */
 .gbtn.on{color:var(--accent)}
-/* Notes view button: a small capsule, layout icon + chevron */
+/* Notes view and To-do sort buttons: a small capsule, layout icon + chevron */
 .gbtn.vbtn{display:flex;align-items:center;gap:4px;height:38px;margin:3px 4px 3px 0;padding:0 10px 0 11px;border-radius:19px;background:var(--pill)}
 .gbtn.vbtn svg{width:21px;height:21px}
 .gbtn.vbtn .vchev{width:13px;height:13px;color:var(--text-2)}
@@ -1234,6 +1234,9 @@ Object.assign(I18N.ru, { todo:'Задачи', openList:'Нужно выполн�
 Object.assign(I18N.en, { todo:'To-do', openList:'To Be Completed', doneList:'Completed', find:'Search' });
 Object.assign(I18N.uk, { todo:'Завдання', openList:'Потрібно виконати', doneList:'Виконані', find:'Пошук' });
 /* how the Notes screen lays out its notes */
+Object.assign(I18N.ru, { taskSort:'Сортировка', srNew:'Сначала новые', srOld:'Сначала старые', srAz:'От А до Я', srZa:'От Я до А' });
+Object.assign(I18N.en, { taskSort:'Sort', srNew:'Newest first', srOld:'Oldest first', srAz:'A to Z', srZa:'Z to A' });
+Object.assign(I18N.uk, { taskSort:'Сортування', srNew:'Спочатку нові', srOld:'Спочатку старі', srAz:'Від А до Я', srZa:'Від Я до А' });
 Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список', vCards:'Карточки', vWall:'Стена', vGrid:'Сетка' });
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
 Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
@@ -1332,6 +1335,9 @@ const IC = {
   // the Notes view button: a layout (window with a side column) and a small chevron, so it reads as a menu
   vLayout: sv('<rect x="3.6" y="4" width="16.8" height="16" rx="3.4"/><path d="M10 4v16M10 10h10.4"/>'),
   vChev: sv('<path d="m6 9 6 6 6-6"/>', 'class="vchev" stroke-width="2.4"'),
+  // the To-do sort button and what its menu offers
+  sort: sv('<path d="M7.5 19V5M4 8.5 7.5 5 11 8.5M16.5 5v14M13 15.5l3.5 3.5 3.5-3.5"/>'),
+  abc: sv('<path d="M3.5 17.5 7.7 6.5l4.2 11M5 13.9h5.4"/><circle cx="17" cy="14.2" r="3.3"/><path d="M20.3 10.9v6.6"/>'),
   vList: sv('<path d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor" stroke="none"><circle cx="4.8" cy="6.5" r="1.3"/><circle cx="4.8" cy="12" r="1.3"/><circle cx="4.8" cy="17.5" r="1.3"/></g>'),
   vCards: sv('<rect x="4" y="3.8" width="16" height="7" rx="2.6"/><rect x="4" y="13.2" width="16" height="7" rx="2.6"/>'),
   // the wall: bricks laid in staggered rows
@@ -2747,7 +2753,25 @@ window.visualViewport?.addEventListener('scroll', kbSync);
 addEventListener('resize', kbSync);
 kbSync();
 
-/* To-do: the button, then two folds: To Be Completed (pinned, then newest first; open until folded) and Completed (last done on top) */
+/* the order of To Be Completed, picked from the button in the corner; the newest first by default */
+const TSORT={new:['tbDown','srNew'], old:['tbUp','srOld'], az:['abc','srAz'], za:['abc','srZa']};
+const taskSort = () => TSORT[S.taskSort] ? S.taskSort : 'new';
+function sortTasks(list){ // list: newest first
+  const by=taskSort(), name=x=>String(tr(x.title)), cmp=(a,b)=>name(a).localeCompare(name(b), S.lang, {numeric:true, sensitivity:'base'});
+  if(by==='old') list.reverse();
+  else if(by!=='new') list.sort(by==='az' ? cmp : (a,b)=>cmp(b,a));
+  return list.sort((a,b)=>!!b.pinned-!!a.pinned); // pinned ones stay on top in any order
+}
+function setTaskSort(v){
+  if(taskSort()===v) return;
+  const rows=()=>[...document.querySelectorAll('#view .fold.open .task')], top=r=>r.getBoundingClientRect().top;
+  const was=new Map(rows().map(r=>[r.dataset.id, top(r)]));
+  S.taskSort=v; render();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  rows().map(r=>[r, (was.get(r.dataset.id)??top(r))-top(r)]).forEach(([r,d],i)=>{ // every card travels to its new place
+    if(d) r.animate([{transform:`translateY(${d}px)`},{transform:'none'}], {duration:420, delay:Math.min(i*14,90), easing:'cubic-bezier(.25,1.12,.4,1)', fill:'backwards'}); });
+}
+/* To-do: the button, then two folds: To Be Completed (pinned, then in the picked order; open until folded) and Completed (last done on top) */
 function viewTodo(){
   if(inTrash()) return viewTrash('task');
   const all = Tks().slice().reverse();
@@ -2756,7 +2780,7 @@ function viewTodo(){
       <div class="fold-in"><div>${list.map(x=>taskRow(x,{project:true})).join('')}</div></div></div>` : '';
   return `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
     <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>
-    ${fold('openShut', 'openList', all.filter(x=>!x.done).sort((a,b)=>!!b.pinned-!!a.pinned), !S.openShut)}
+    ${fold('openShut', 'openList', sortTasks(all.filter(x=>!x.done)), !S.openShut)}
     ${fold('doneOpen', 'doneList', all.filter(x=>x.done).sort((a,b)=> (b.doneAt||0)-(a.doneAt||0)), !!S.doneOpen)}`;
 }
 
@@ -2845,6 +2869,7 @@ function topbar(){
   if(pk) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
     <span class="pick-n" role="status">${t('picked')}: ${pk.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
+  if(cur.v==='home' && Tks().some(x=>!x.done)) return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="task-sort" aria-label="${t('taskSort')}: ${t(TSORT[taskSort()][1])}">${IC.sort}${IC.vChev}</button></div>`;
   return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
 }
 /* the bar: Notes and To-do as icons, then the search field, which opens Search (S.tab 'search') */
@@ -3124,6 +3149,7 @@ function quickAdd(preset={}){
       S.tasks.push({id:'t'+uid(), title, notes:'', projectId:r.v==='project'?r.id:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp(), ...preset});
       S.openShut=false; // a new to-do is always seen
       inp.value=''; go.disabled=true; render();
+      if(taskSort()!=='new') document.querySelector(`#view .task[data-id="${S.tasks.at(-1).id}"]`)?.scrollIntoView({block:'center', behavior:'smooth'}); // it may have landed far down
     };
     inp.oninput=()=>{ go.disabled=!inp.value.trim(); };
     inp.onkeydown=e=>{ if(e.key!=='Enter' || e.isComposing) return; e.preventDefault(); inp.value.trim() ? add() : closeSheet(); };
@@ -3888,6 +3914,7 @@ document.addEventListener('click', e=>{
     case 'settings': openDrawer(); break;
     case 'note-view': openMenu(el, Object.entries(NV).map(([k,[ic,lbl]])=>({label:t(lbl), icon:IC[ic], on:noteView()===k,
       run:()=>{ if(S.noteView===k) return; S.noteView=k; navDir='fade'; render(); }}))); break;
+    case 'task-sort': openMenu(el, Object.entries(TSORT).map(([k,[ic,lbl]])=>({label:t(lbl), icon:IC[ic], on:taskSort()===k, run:()=>setTaskSort(k)}))); break;
     case 'heading-menu': { const hd=S.headings.find(h=>h.id===el.dataset.id);
       openMenu(el, [
         {label:t('addTask'), icon:IC.plus, run:()=>quickAdd({projectId:hd.projectId, headingId:hd.id})},
