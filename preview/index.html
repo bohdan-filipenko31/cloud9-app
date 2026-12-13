@@ -154,7 +154,8 @@ function tick(){
   const time = new Date().toLocaleTimeString('ru', { hour:'2-digit', minute:'2-digit' });
   for (const u of units) {
     u.el.querySelector('.time').textContent = time;
-    u.el.querySelector('.status').classList.toggle('dark', u.ifr.contentDocument?.documentElement?.dataset.theme === 'dark');
+    const doc = u.ifr.contentDocument, ink = doc?.getElementById('phone')?.classList; // a note's own paper colour sets its ink
+    u.el.querySelector('.status').classList.toggle('dark', !!ink && (ink.contains('ink-light') || (doc.documentElement.dataset.theme === 'dark' && !ink.contains('ink-dark'))));
   }
 }
 

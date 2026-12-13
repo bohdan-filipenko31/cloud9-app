@@ -32,9 +32,11 @@
    Cloud 9 — design tokens. "Paper": a cream sheet, beige cards set darker than the page,
    ink grotesque for content, a book serif for names (Notes, To-do, projects), small mono caps for labels and dates, one moss accent.
    ========================================================= */
-:root{
+/* .ink-dark / .ink-light: dark or light ink on a note whose paper is a colour of its own, whatever the theme */
+:root, .ink-dark{
   --page:#D9D7D0;
   --bg:#E7E5DF;          /* grey linen */
+  --linen:#E7E5DF;       /* the same, for the first paper in a note's menu */
   --surface:#D8D5CC;     /* card, a shade darker than the page */
   --sheet:#F2F0EB;       /* sheets and menus lie on top, a shade lighter */
   --text:#1C2230;        /* navy ink */
@@ -65,6 +67,8 @@
   --k-a:#A8412F; --k-b:#2F6DB5; --k-c:#3F7A4B; --k-d:#8F6412; --k-e:#7A559E; /* text colours in a note... */
   --m-a:rgba(217,164,65,.4); --m-b:rgba(110,170,120,.4); --m-c:rgba(105,150,210,.4); --m-d:rgba(214,110,95,.4); /* ...and highlighters */
 
+  --p-red:#F3D3CE; --p-yellow:#F5E9BC; --p-green:#D5E7CF; --p-blue:#CFE0F2; --p-violet:#E2D8F0; /* note paper */
+
   --c-inbox:var(--text); --c-today:var(--text); --c-upcoming:var(--text); --c-anytime:var(--text);
   --c-someday:var(--text-2); --c-logbook:var(--text-2); --c-evening:var(--text-2); --c-area:var(--sage);
 
@@ -74,10 +78,10 @@
   --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 /* dark: a night sheet — olive graphite, cream ink, the moss turned up */
-:root[data-theme="dark"]{
+:root[data-theme="dark"], .ink-light{
   /* dark linen: brown-grey with cream ink; the ink blue turns pale */
   --page:#13110F;
-  --bg:#1C1A17;
+  --bg:#1C1A17; --linen:#1C1A17;
   --surface:#292622;
   --sheet:#23211D;
   --text:#ECE7DD;
@@ -102,6 +106,7 @@
   --lens-shadow:0 2px 12px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(236,231,221,.12);
   --sheen:.12; --lens-glint:.25;
   --bar:rgba(48,45,40,.92); --bar-rim:rgba(236,231,221,.16);
+  --p-red:#3A201C; --p-yellow:#332B14; --p-green:#1C2D1B; --p-blue:#172839; --p-violet:#2B2139;
   --k-a:#E58F7C; --k-b:#8DB4E4; --k-c:#93C39C; --k-d:#DDB25C; --k-e:#C3A3DE;
 }
 
@@ -386,6 +391,26 @@ input,textarea,select{font:inherit;color:inherit}
 .nv-grid .nd{margin-top:auto}
 .nv-grid .nrow.new{flex-direction:column;justify-content:center;text-align:center}
 .nv-grid .nrow.new svg{width:26px;height:26px}
+/* note paper: a colour and a pattern, n.bg and n.pat. A colour of one's own picks the ink it can be read in */
+.ink-dark, .ink-light{color:var(--text)}
+.ink-dark{--text-2:rgba(28,34,48,.78);--text-3:rgba(28,34,48,.58)} .ink-light{--text-2:rgba(236,231,221,.82);--text-3:rgba(236,231,221,.62)}
+.nrow.tint{background:color-mix(in srgb, var(--paper) 94%, var(--text))}
+/* the pattern on a card in the list, finer than in the note; ruled cards keep every line of text 22px tall, so it sits on the rules */
+.nrow.pt-grid{background-image:linear-gradient(color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px);background-size:16px 16px;background-position:-1px -1px}
+.nrow.pt-dots{background-image:radial-gradient(circle, color-mix(in srgb, var(--text) 24%, transparent) .9px, transparent 1.4px);background-size:14px 14px}
+.nrow.pt-lines{row-gap:0;background-image:linear-gradient(transparent 21px, var(--line) 21px);background-size:100% 22px;background-origin:content-box;background-repeat:repeat}
+.nrow.pt-lines :is(.nt, .nb, .nd){line-height:22px;margin-top:0}
+:is(.p-grid, .p-dots) .view{position:relative;isolation:isolate}
+:is(.p-grid, .p-dots) .view::before{content:"";position:absolute;z-index:-1;inset:-130px 0 calc(-120px - var(--sab));pointer-events:none}
+.p-grid .view::before{background:linear-gradient(var(--line) 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 11px 0/24px 24px}
+.p-dots .view::before{background:radial-gradient(circle, var(--text-3) 1px, transparent 1.5px) -1px 0/22px 22px}
+/* ruled: every block carries its own lines, so the text sits on them below a photo or a table too; ::after rules the empty rest */
+.p-lines .note-ed{--rule:linear-gradient(transparent 31px, var(--line) 31px) 0 0/100% 32px;line-height:32px;overflow:visible clip}
+.p-lines .note-ed :is(p, h2, h3, blockquote, ul, ol, li):not(td *){margin-top:0;margin-bottom:0;line-height:32px}
+.p-lines .note-ed > :is(p:not(.code), h2, h3, ul, ol){background:var(--rule)}
+.p-lines .note-ed span[style*="font-size"]{line-height:1.2}
+.p-lines .note-ed ul.chk li::before{top:6px}
+.p-lines .note-ed::after{content:"";display:block;height:3000px;margin-bottom:-3000px;background:var(--rule);pointer-events:none}
 /* note editor: the whole screen is the page */
 .note-date{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin:4px 2px 14px}
 .note-title{display:block;width:100%;border:0;outline:0;background:transparent;padding:0 2px;margin:0 0 6px;
@@ -456,6 +481,12 @@ input,textarea,select{font:inherit;color:inherit}
 /* a line sent to the Inbox keeps a small tag */
 .note-ed [data-task]::after{content:"● " attr(data-label);display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;
   font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;line-height:18px;vertical-align:2px;background:var(--accent-soft);color:var(--accent);text-decoration:none}
+
+/* the note as a picture: see drawNote */
+.note-pic{position:fixed;left:0;top:0;z-index:-1;width:390px;padding:30px 24px 34px;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+.note-pic .view{padding:0;animation:none} .note-pic .note-title{margin-bottom:12px;overflow-wrap:anywhere} .note-pic .note-ed{min-height:0}
+.note-pic.p-lines .note-ed::after{display:none}
+.note-pic .view::before{inset:-30px -24px -34px!important}
 
 /* note editor: a capsule of tools above the keyboard, pulled sideways with a finger. --kb is the keyboard's height
    where the window doesn't shrink for it (iOS); on Android the window shrinks, so the strip simply sits at the bottom. */
@@ -918,6 +949,34 @@ button.srow:active{background:var(--pill)}
 .menu.strip button > span{flex:none;white-space:nowrap}
 .menu.strip button svg{width:22px;height:22px}
 
+/* the menu of an open note: paper first, then what can be done with it */
+.menu.nopt{width:276px;padding:8px;border-radius:20px}
+.nopt .np-row{display:flex;padding:1px 2px 0}
+.nopt .np-row button{flex:1;width:auto;min-width:0;height:44px;padding:0;display:grid;place-items:center}
+.nopt .np-row i{width:27px;height:27px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--check-border)}
+.nopt .np-row .on i{box-shadow:inset 0 0 0 1px var(--line), 0 0 0 2.5px var(--sheet), 0 0 0 4.5px var(--accent)}
+.nopt .np-own i{background:conic-gradient(#E4564A,#E9B33C,#6DB35C,#3FA7B5,#4C78D0,#A35BC4,#E4564A);box-shadow:none;display:grid;place-items:center}
+.nopt .np-own i::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--c, var(--sheet))}
+.nopt .np-seg{display:flex;margin:4px 4px 8px;padding:3px;border-radius:14px;background:var(--pill)}
+.nopt .np-seg button{flex:1;width:auto;min-width:0;height:40px;padding:0;display:grid;place-items:center;border-radius:11px}
+.nopt .np-seg svg{width:23px;height:23px}
+.nopt .np-seg .on{background:var(--accent)} .nopt .np-seg .on svg{color:var(--on-accent)}
+.nopt .end{width:16px;height:16px;color:var(--text-3)}
+.nopt hr{border:0;height:1px;margin:6px 12px;background:var(--line)}
+.nopt button:disabled{opacity:.35}
+.nopt .np-h{display:flex;align-items:center;gap:2px;font-size:17px;font-weight:700}
+.nopt .np-h button{flex:none;width:40px;padding:0;display:grid;place-items:center}
+/* a colour of one's own: how deep and how bright, then the hue, or its number */
+.np-sv, .np-hue{position:relative;touch-action:none;cursor:pointer}
+.np-sv{height:150px;margin:4px 4px 14px;border-radius:12px;background:linear-gradient(transparent,#000), linear-gradient(90deg,#fff,transparent), hsl(var(--h) 100% 50%)}
+.np-hue{height:24px;margin:0 4px 12px;border-radius:12px;background:linear-gradient(90deg,#f00,#ff0 16.7%,#0f0 33.3%,#0ff 50%,#00f 66.7%,#f0f 83.3%,#f00)}
+.np-hue::before{content:"";position:absolute;inset:-10px 0}
+:is(.np-sv, .np-hue) i{position:absolute;left:var(--x);top:var(--y, 50%);width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);pointer-events:none}
+.nopt .np-f{display:flex;align-items:center;gap:8px;margin:0 4px 4px}
+.nopt .np-f input{flex:1;min-width:0;height:42px;padding:0 12px;border:1.5px solid transparent;border-radius:12px;outline:0;background:var(--pill);font:500 15px var(--mono);text-transform:uppercase}
+.nopt .np-f input:focus{border-color:var(--accent)}
+.nopt .np-f button{flex:none;width:auto;height:42px;padding:0 16px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:600}
+
 .toast{
   position:absolute;left:50%;bottom:calc(max(var(--sab), 8px) + 86px);z-index:65;height:46px;border-radius:var(--r-btn);padding:0 6px 0 18px;
   display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600;white-space:nowrap;
@@ -1173,6 +1232,13 @@ Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Спис
 Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
 Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
 Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
+/* the menu of an open note */
+Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён',
+  bg_:'Обычный', bg_red:'Красный', bg_yellow:'Жёлтый', bg_green:'Зелёный', bg_blue:'Синий', bg_violet:'Фиолетовый', bgOwn:'Свой цвет', p_:'Чистый', p_lines:'Линейка', p_grid:'Клетка', p_dots:'Точки' });
+Object.assign(I18N.en, { noteOpts:'Note menu', share:'Share', shText:'As text', shPic:'As a picture', shPdf:'PDF', copyText:'Copy text', copied:'Text copied', dup:'Duplicate', dupDone:'Duplicated', shareFail:'Couldn’t share', fileSaved:'File saved',
+  bg_:'Default', bg_red:'Red', bg_yellow:'Yellow', bg_green:'Green', bg_blue:'Blue', bg_violet:'Violet', bgOwn:'Your colour', p_:'Plain', p_lines:'Lines', p_grid:'Grid', p_dots:'Dots' });
+Object.assign(I18N.uk, { noteOpts:'Меню нотатки', share:'Поділитися', shText:'Текстом', shPic:'Картинкою', shPdf:'PDF', copyText:'Скопіювати текст', copied:'Текст скопійовано', dup:'Зробити копію', dupDone:'Копію створено', shareFail:'Не вдалося надіслати', fileSaved:'Файл збережено',
+  bg_:'Звичайний', bg_red:'Червоний', bg_yellow:'Жовтий', bg_green:'Зелений', bg_blue:'Синій', bg_violet:'Фіолетовий', bgOwn:'Свій колір', p_:'Чистий', p_lines:'Лінійка', p_grid:'Клітинка', p_dots:'Крапки' });
 /* the menu of a held project in the side panel */
 Object.assign(I18N.ru, { rename:'Название', renameTitle:'Название проекта', projectDeleted:'Проект удалён' });
 Object.assign(I18N.en, { rename:'Rename', renameTitle:'Rename project', projectDeleted:'Project deleted' });
@@ -1270,6 +1336,13 @@ const IC = {
   folder: sv('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   chev: sv('<path d="m6 9 6 6 6-6"/>'),
   pin: sv('<path d="M9 3.8h6M10 3.8v6L6.8 14h10.4L14 9.8v-6M12 14v6.4"/>'),
+  share: sv('<path d="M12 15V3.8M7.8 7.7 12 3.5l4.2 4.2"/><path d="M8 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>'),
+  // note paper: plain, lines, grid, dots
+  p_: sv('<rect x="4" y="4" width="16" height="16" rx="3.6"/>'),
+  p_lines: sv('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  p_grid: sv('<rect x="4" y="4" width="16" height="16" rx="3.6"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>'),
+  p_dots: sv('<g fill="currentColor" stroke="none">'+[6,12,18].flatMap(y=>[6,12,18].map(x=>`<circle cx="${x}" cy="${y}" r="1.5"/>`)).join('')+'</g>'),
+  pdf: sv('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>'),
   trashClock: sv('<path d="M4 7h15M8.8 7V4.5h5.4V7M6 7l.9 12.2a2 2 0 0 0 2 1.8h1"/><circle cx="16.5" cy="16.5" r="4.6"/><path d="M16.5 14.3v2.4l1.6.9"/>'), // Recently Deleted
   trash: sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/>'),
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
@@ -1544,7 +1617,8 @@ function notesBlock(){
   const list=notesShown().sort((a,b)=>!!b.pinned-!!a.pinned || b.updated-a.updated); // pinned ones first
   const card = n => { const snip=noteSnip(n);
     const on=picking?.has(n.id);
-    return `<button class="nrow${on?' picked':''}" data-a="open-note" data-id="${n.id}"${picking?` aria-pressed="${on}"`:''}>
+    const pp=paperOf(n), tint=pp.bg?` tint${pp.ink}`:'', pat=pp.pat?' pt-'+pp.pat:'';
+    return `<button class="nrow${on?' picked':''}${tint}${pat}"${tint?` style="--paper:${pp.css}"`:''} data-a="open-note" data-id="${n.id}"${picking?` aria-pressed="${on}"`:''}>
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
     <span class="nd">${n.pinned?IC.pin:''}${esc(noteWhen(n.updated))}</span></button>`; };
   return `<div class="notes-list nv-${noteView()}">
@@ -2736,7 +2810,7 @@ function topbar(){
   const eye = `<button class="gbtn glass lg ${S.showDone?'on':''}" data-a="eye" aria-label="show completed">${S.showDone?IC.eye:IC.eyeOff}</button>`;
   const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
   const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
-  if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-delete" aria-label="${t('delete')}">${IC.trash}</button></div>`;
+  if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-opts" aria-label="${t('noteOpts')}">${IC.more}</button></div>`;
   if(inTrash() && (cur.v==='hub' || cur.v==='home')) return `<div class="grp">${moreB()}</div><div class="grp">${trashOf(cur.v==='hub'?'note':'task').length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
   if(cur.v==='hub' && picking) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
@@ -2795,7 +2869,7 @@ function render(){
   // a note left empty disappears once you leave it
   S.notes=S.notes.filter(n=>noteHas(n) || (r.v==='note' && r.id===n.id));
   S.trash=S.trash.filter(e=>Date.now()-e.at < TRASH_DAYS*864e5);
-  document.getElementById('phone').classList.toggle('note-mode', r.v==='note');
+  document.getElementById('phone').classList.toggle('note-mode', r.v==='note'); paintPaper();
   document.getElementById('phone').classList.toggle('searching', r.v==='search');
   searchHistory();
   if(r.v!=='hub') picking=null;
@@ -2878,9 +2952,12 @@ function applyTheme(){
   const dark = isDark();
   document.documentElement.dataset.theme = dark?'dark':'light';
   document.getElementById('favicon').href=iconSrc();
-  document.getElementById('themeColor').content = dark ? '#1C1A17' : '#E7E5DF';
-  const SB = window.Capacitor?.Plugins?.StatusBar;
-  SB?.setStyle?.({ style: dark ? 'DARK' : 'LIGHT' }).catch?.(()=>{});
+  barColour(dark ? '#1C1A17' : '#E7E5DF', dark);
+}
+/* the phone's status bar; an open note on coloured paper has its own */
+function barColour(colour, dark){
+  document.getElementById('themeColor').content = colour;
+  window.Capacitor?.Plugins?.StatusBar?.setStyle?.({ style: dark ? 'DARK' : 'LIGHT' }).catch?.(()=>{});
 }
 mq.addEventListener?.('change', ()=>{ if(S.theme==='system') render(); });
 /* Android: the icon on the home screen. AppIconPlugin (android/.../AppIconPlugin.java) switches it when
@@ -2907,11 +2984,12 @@ function toast(msg, actionLabel='', onAction=null, ms=3200){
    strip: one row of icons instead of a list */
 function openMenu(anchor, items, {held=false, strip=false}={}){
   const m=document.getElementById('menu'), ph=document.getElementById('phone');
+  m.onclick=null;
   m.innerHTML=items.map((it,i)=>`<button data-mi="${i}" class="${it.danger?'danger':''}${it.on?' on':''}">${it.icon||''}<span>${esc(it.label)}</span>${it.on?`<i class="tick">${IC.check}</i>`:''}</button>`).join('');
   m.querySelectorAll('button').forEach(b=>b.onclick=(e)=>{ e.stopPropagation(); closeMenu(); items[+b.dataset.mi].run(); });
   const z=PZ, pr=ph.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
   const W=pr.width/z, H=pr.height/z, aR=(ar.right-pr.left)/z, aT=(ar.top-pr.top)/z, aB=(ar.bottom-pr.top)/z;
-  m.classList.toggle('strip', strip);
+  m.classList.toggle('strip', strip); m.classList.remove('nopt');
   const room = held ? liftRoom() : null;
   m.style.maxHeight = (held ? room.bottom-room.top-anchor.offsetHeight-10 : H-40)+'px';
   m.style.visibility='hidden'; m.classList.add('on');
@@ -3442,6 +3520,188 @@ function deleteNotes(ids){
   const many=gone.length>1; // several at once: more time to change your mind
   toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ outOfTrash(gone.map(([,n])=>n)); gone.forEach(([i,n])=>S.notes.splice(i,0,n)); render(); }, many?6000:3200);
 }
+/* =========================================================
+   Open note: paper, menu, sharing
+   ========================================================= */
+const PAPERS=['','red','yellow','green','blue','violet'], PATTERNS=['','lines','grid','dots'];
+/* n.bg: a name from PAPERS (it has a shade for each theme) or '#rrggbb', which stays as picked and chooses its ink */
+function paperOf(n){
+  const bg=n?.bg||'', pat=PATTERNS.includes(n?.pat) ? n.pat : '';
+  if(/^#[0-9a-f]{6}$/i.test(bg)) return {bg, pat, own:true, css:bg, ink:darkInk(bg)?' ink-dark':' ink-light'};
+  return PAPERS.includes(bg) && bg ? {bg, pat, css:`var(--p-${bg})`, ink:''} : {bg:'', pat, css:'', ink:''};
+}
+function lum(hex){ const [r,g,b]=[1,3,5].map(i=>{ const c=parseInt(hex.slice(i,i+2),16)/255; return c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4; }); return .2126*r+.7152*g+.0722*b; }
+const darkInk = hex => { const l=lum(hex); return (l+.05)/(lum('#1C2230')+.05) >= (lum('#ECE7DD')+.05)/(l+.05); }; // whichever ink stands out more
+const openedNote = () => route().v==='note' ? S.notes.find(n=>n.id===route().id) : null;
+function paintPaper(){
+  const ph=document.getElementById('phone'), n=openedNote(), p=paperOf(n);
+  ph.classList.toggle('ink-dark', p.ink===' ink-dark'); ph.classList.toggle('ink-light', p.ink===' ink-light');
+  PATTERNS.forEach(k=>k && ph.classList.toggle('p-'+k, p.pat===k));
+  p.css ? ph.style.setProperty('--bg', p.css) : ph.style.removeProperty('--bg');
+  if(p.css) barColour(p.own ? p.bg : getComputedStyle(document.documentElement).getPropertyValue('--p-'+p.bg).trim(), p.own ? p.ink===' ink-light' : isDark());
+}
+const hsvHex = ([h,s,v]) => '#'+[5,3,1].map(k=>{ const x=(k+h/60)%6; return Math.round(255*(v-v*s*Math.max(0,Math.min(x,4-x,1)))).toString(16).padStart(2,'0'); }).join('');
+function hexHsv(hex){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255), v=Math.max(r,g,b), d=v-Math.min(r,g,b);
+  return [d ? 60*(v===r ? ((g-b)/d+6)%6 : v===g ? (b-r)/d+2 : (r-g)/d+4) : 0, v ? d/v : 0, v];
+}
+function noteOpts(anchor){
+  const n=openedNote(); if(!n) return;
+  const m=document.getElementById('menu'), sc=document.getElementById('scrim'), $=q=>m.querySelector(q);
+  openMenu(anchor, []); m.classList.add('nopt');
+  m.style.left=document.getElementById('phone').clientWidth-m.offsetWidth-12+'px'; // it is wider than the plain menu openMenu measured
+  const full=noteHas(n), off=full?'':' disabled';
+  const row=(d,ic,l,x='',cls='')=>`<button data-o="${d}" class="${cls}"${x}>${ic}<span>${esc(l)}</span>${/^page:/.test(d)?IC.chevR.replace('<svg','<svg class="end"'):''}</button>`;
+  const head=l=>`<div class="np-h"><button data-o="page:" aria-label="${esc(t('back'))}">${IC.back}</button>${esc(l)}</div>`;
+  let hsv=null;
+  const main=()=>{ const p=paperOf(n);
+    return `<div class="np-row">${PAPERS.map(k=>`<button data-o="bg:${k}" class="${!p.own && p.bg===k?'on':''}" aria-label="${esc(t('bg_'+k))}" aria-pressed="${!p.own && p.bg===k}"><i style="--c:${k?`var(--p-${k})`:'var(--linen)'}"></i></button>`).join('')}<button data-o="own" class="np-own${p.own?' on':''}" aria-label="${esc(t('bgOwn'))}" aria-pressed="${!!p.own}"><i${p.own?` style="--c:${p.bg}"`:''}></i></button></div>
+      <div class="np-seg">${PATTERNS.map(k=>`<button data-o="pat:${k}" class="${p.pat===k?'on':''}" aria-pressed="${p.pat===k}" aria-label="${esc(t('p_'+k))}">${IC['p_'+k]}</button>`).join('')}</div>`
+      + row('page:share', IC.share, t('share'), off) + row('pin', IC.pin, t(n.pinned?'unpin':'pin'), off)
+      + (S.spaces.length ? row('page:move', IC.folder, t('toProject'), off) : '') + row('dup', IC.nDup, t('dup'), off)
+      + '<hr>' + row('del', IC.trash, t('delete'), '', 'danger'); };
+  const PAGES={ '':main,
+    share:()=>head(t('share'))+row('send:text', IC.note, t('shText'))+row('send:pic', IC.nPic, t('shPic'))+row('send:pdf', IC.pdf, t('shPdf'))+row('copy', IC.nDup, t('copyText')),
+    move:()=>head(t('toProject'))+[{id:'',name:t('all')},...S.spaces].map(v=>{ const on=(S.spaces.some(q=>q.id===n.spaceId) ? n.spaceId : '')===v.id;
+      return `<button data-o="move:${v.id}" class="${on?'on':''}">${v.id?IC.folder:IC.allBox}<span>${esc(v.name)}</span>${on?`<i class="tick">${IC.check}</i>`:''}</button>`; }).join(''),
+    own:()=>head(t('bgOwn'))+`<div class="np-sv"><i></i></div><div class="np-hue"><i></i></div>
+      <div class="np-f"><input maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t('bgOwn'))}"><button data-o="close">${esc(t('done'))}</button></div>` };
+  const show=k=>{ m.innerHTML=PAGES[k](); m.style.maxHeight=`calc(100% - ${m.offsetTop+12}px)`; if(k==='own') own(); if(k==='share') notePicture(n).catch(()=>{}); };
+  const paint=()=>{ paintPaper(); saveSoon(); };
+  function own(){ // starts from the paper the note has now, so nothing jumps
+    const probe=getComputedStyle(document.getElementById('phone')).getPropertyValue('--bg').trim();
+    const sv=$('.np-sv'), hue=$('.np-hue'), f=$('input');
+    const draw=typed=>{ const c=hsvHex(hsv);
+      sv.style.setProperty('--h', hsv[0]); sv.firstChild.style.cssText=`--x:${hsv[1]*100}%;--y:${(1-hsv[2])*100}%;--c:${c}`;
+      hue.firstChild.style.cssText=`--x:${hsv[0]/3.6}%;--c:hsl(${hsv[0]} 100% 50%)`; if(!typed) f.value=c; };
+    hsv=hexHsv(/^#[0-9a-f]{6}$/i.test(probe) ? probe : '#E7E5DF'); draw();
+    const pull=(el, set)=>{ const at=e=>{ const r=el.getBoundingClientRect(), k=(a,b,w)=>Math.max(0, Math.min(1, (a-b)/w)); set(k(e.clientX,r.left,r.width), k(e.clientY,r.top,r.height)); draw(); n.bg=hsvHex(hsv); paint(); };
+      el.onpointerdown=e=>{ f.blur(); el.setPointerCapture(e.pointerId); at(e); }; el.onpointermove=e=>{ if(el.hasPointerCapture(e.pointerId)) at(e); }; };
+    pull(sv, (x,y)=>{ hsv[1]=x; hsv[2]=1-y; });
+    pull(hue, x=>{ hsv[0]=Math.min(359.9, x*360); if(hsv[1]<.08){ hsv[1]=.35; hsv[2]=Math.max(hsv[2],.85); } }); // on grey the hue would change nothing
+    f.oninput=()=>{ const v='#'+f.value.replace(/[^0-9a-f]/gi,''); if(v.length!==7) return; hsv=hexHsv(v); draw(true); n.bg=v.toLowerCase(); paint(); };
+    f.onkeydown=e=>{ if(e.key==='Enter') f.blur(); }; f.onblur=()=>draw();
+  }
+  show('');
+  sc.dataset.mode='menu';
+  m.onclick=e=>{
+    const b=e.target.closest('[data-o]'); if(!b) return; e.stopPropagation();
+    const [d,v]=b.dataset.o.split(':');
+    if(d==='page') return show(v);
+    if(d==='own') return show('own');
+    if(d==='bg'){ n.bg=v; paint(); return show(''); }
+    if(d==='pat'){ n.pat=v; paint(); return show(''); }
+    closeMenu();
+    if(d==='pin'){ n.pinned=!n.pinned; save(); toast(t(n.pinned?'pinnedN':'unpinnedN')); }
+    else if(d==='move'){ const was=n.spaceId; if((was||'')===v) return; n.spaceId=v||null; save();
+      const to=S.spaces.find(q=>q.id===v)?.name || t('all');
+      toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; save(); }); }
+    else if(d==='dup'){ const c={...n, id:'n'+uid(), pinned:false, updated:Date.now()}; S.notes.push(c); save();
+      toast(t('dupDone'), t('undo'), ()=>{ S.notes=S.notes.filter(q=>q!==c); render(); }); }
+    else if(d==='copy') copyText(noteText(n)).then(()=>toast(t('copied')), ()=>toast(t('shareFail')));
+    else if(d==='send') shareNote(n, v);
+    else if(d==='del'){ back(); deleteNotes([n.id]); }
+  };
+}
+async function copyText(s){
+  try{ await navigator.clipboard.writeText(s); }
+  catch{ const x=document.createElement('textarea'); x.value=s; x.style.cssText='position:fixed;opacity:0'; document.body.append(x); x.select(); const ok=document.execCommand('copy'); x.remove(); if(!ok) throw new Error('copy'); }
+}
+/* the note drawn as it looks, for a picture or a PDF: its HTML and the app's own styles inside an SVG, put on a canvas.
+   Returns {canvas, scale, cuts, bg}; cuts are the heights a page may end at. Kept, so a tap on "Picture" needn't wait */
+let pictureOf=null; // {key, job}
+function notePicture(n, width=390){ // a PDF is drawn wider, so its text isn't huge on A4
+  const key=JSON.stringify([width, n.id, n.text, n.html, n.bg, n.pat, isDark(), S.lang]);
+  if(pictureOf?.key!==key){ const job=drawNote(n, width); pictureOf={key, job}; job.catch(()=>{ if(pictureOf?.job===job) pictureOf=null; }); }
+  return pictureOf.job;
+}
+const blobUrl = b => new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=no; r.readAsDataURL(b); });
+async function drawNote(n, width){
+  const p=paperOf(n), box=document.createElement('div');
+  box.className=`note-pic${p.ink}${p.pat?' p-'+p.pat:''}`; if(p.css) box.style.setProperty('--bg', p.css);
+  box.innerHTML=`<div class="view">${noteSplit(n)[0] ? `<div class="note-title">${esc(noteSplit(n)[0])}</div>` : ''}<div class="note-ed">${(n.html!=null ? cleanNote(n.html) : plainToHtml(noteSplit(n)[1]))}</div></div>`;
+  box.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  box.style.width=width+'px'; document.body.append(box);
+  const imgs=[...box.querySelectorAll('img')]; await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
+  const wide=Math.max(0, ...[...box.querySelectorAll('table')].map(x=>x.scrollWidth-x.clientWidth)); // a wide table is shown whole
+  const W=Math.ceil(width+wide); box.style.width=W+'px';
+  const H=Math.ceil(box.getBoundingClientRect().height), top=box.getBoundingClientRect().top;
+  const cuts=[...box.querySelectorAll('.note-title, .note-ed > *, .note-ed li, .note-ed tr')].map(e=>Math.ceil(e.getBoundingClientRect().bottom-top)).sort((a,b)=>a-b);
+  const bg=getComputedStyle(box).backgroundColor;
+  // fonts: a picture can't reach the app's files, so the ones in use are put inside
+  const text=[...new Set(box.textContent.match(/[\p{L}\p{N}]/gu)||[])], css=[...document.styleSheets].flatMap(s=>{ try{ return [...s.cssRules]; }catch{ return []; } });
+  const uses={ 'Golos Text':true, 'JetBrains Mono':!!box.querySelector('.f-mono, .code, [data-task]'), 'Literata':!!box.querySelector('.f-serif') };
+  const faces=await Promise.all(css.filter(r=>r instanceof CSSFontFaceRule).map(async r=>{
+    const st=r.style, fam=st.getPropertyValue('font-family').replace(/["']/g,''), src=st.getPropertyValue('src').match(/url\(["']?([^"')]+)/)?.[1];
+    if(!uses[fam] || !src) return null;
+    const range=st.getPropertyValue('unicode-range'), spans=range.split(',').map(u=>{ const [a,b]=u.trim().slice(2).split('-').map(x=>parseInt(x,16)); return [a, b||a]; });
+    const ch=text.find(c=>{ const k=c.codePointAt(0); return spans.some(([a,b])=>k>=a && k<=b); }); if(!ch) return null;
+    const data=await blobUrl(await (await fetch(src)).blob());
+    return {fam, ch, css:`@font-face{font-family:'${fam}';font-weight:${st.getPropertyValue('font-weight')};unicode-range:${range};src:url(${data}) format('woff2')}`};
+  })).then(a=>a.filter(Boolean));
+  const rules=css.filter(r=>r instanceof CSSStyleRule && /:root|\.note-|\.ink-|\.p-|\.tk-|^\*/.test(r.selectorText)).map(r=>r.cssText).join('\n');
+  const NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), fo=document.createElementNS(NS,'foreignObject'), style=document.createElement('style');
+  svg.setAttribute('width', W); svg.setAttribute('height', H+40); svg.dataset.theme=document.documentElement.dataset.theme;
+  fo.setAttribute('width', '100%'); fo.setAttribute('height', '100%');
+  style.textContent=faces.map(f=>f.css).join('\n')+rules; box.remove(); box.style.position='relative'; box.style.zIndex=0; box.style.height=H+'px';
+  // a strip below the note with one letter of every font: the browser draws no text at all until a font is ready
+  const strip=document.createElement('div'); strip.style.cssText='height:40px;background:#fff;color:#000;font-size:28px;line-height:40px;display:flex';
+  strip.innerHTML=faces.map(f=>`<span style="width:40px;font-family:'${f.fam}'">${f.ch}</span>`).join('');
+  fo.append(style, box, strip); svg.append(fo);
+  const im=new Image(); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)); await im.decode();
+  const scale=Math.min(2.5, 16000/H, Math.sqrt(16e6/(W*H))), c=document.createElement('canvas'); // what a phone's canvas can hold
+  c.width=Math.round(W*scale); c.height=Math.round(H*scale);
+  const x=c.getContext('2d'), pc=document.createElement('canvas'), px=pc.getContext('2d', {willReadFrequently:true}); pc.width=40*faces.length||1; pc.height=40;
+  const ready=()=>{ px.fillStyle='#fff'; px.fillRect(0,0,pc.width,40); px.drawImage(im, 0, -H, W, H+40);
+    return faces.every((_,i)=>px.getImageData(i*40,0,40,40).data.some((v,k)=>k%4===0 && v<128)); };
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)), webkit=/AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);
+  let left=60; while(!ready()){ if(!left--) throw new Error('fonts'); await wait(50); }
+  if(webkit && imgs.length) for(let i=0; i<3; i++){ x.drawImage(im, 0, 0, W*scale, (H+40)*scale); await wait(120); } // Safari: photos inside the SVG wake up only once drawn
+  x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); x.drawImage(im, 0, 0, W*scale, (H+40)*scale);
+  return {canvas:c, scale, cuts, bg};
+}
+const canvasBlob = (c, type, q) => new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('canvas')), type, q));
+/* a PDF of A4 pages, each a JPEG; a page ends between lines or rows, never through one unless it is taller than the page */
+async function notePdf({canvas, scale, cuts, bg}){
+  const PW=595, PH=842, page=canvas.width*PH/PW, gap=30*scale, parts=[], objs=[], enc=new TextEncoder();
+  for(let y=0; y<canvas.height-1;){
+    const top=y ? gap : 0, room=page-top-gap; // the first page has the note's own margin above
+    let end=canvas.height-y<=page-top ? canvas.height : y+room;
+    if(end<canvas.height) end=cuts.map(c=>c*scale).filter(c=>c<=end && c>y+page*.25).pop() || end;
+    const c=document.createElement('canvas'); c.width=canvas.width; c.height=Math.round(page);
+    const x=c.getContext('2d'); x.fillStyle=bg; x.fillRect(0,0,c.width,c.height);
+    x.drawImage(canvas, 0, y, canvas.width, end-y, 0, top, canvas.width, end-y);
+    parts.push({w:c.width, h:c.height, jpg:new Uint8Array(await (await canvasBlob(c,'image/jpeg',.92)).arrayBuffer())}); y=end;
+  }
+  objs.push(['<</Type/Catalog/Pages 2 0 R>>'], [`<</Type/Pages/Count ${parts.length}/Kids[${parts.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`]);
+  parts.forEach((p,i)=>{ const k=3+i*3, draw=`q ${PW} 0 0 ${PH} 0 0 cm /I Do Q`;
+    objs.push([`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</I ${k+2} 0 R>>>>/Contents ${k+1} 0 R>>`],
+      [`<</Length ${draw.length}>>stream\n${draw}\nendstream`],
+      [`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpg.length}>>stream\n`, p.jpg, '\nendstream']); });
+  const out=[], at=[]; let len=0; const put=v=>{ const b=typeof v==='string' ? enc.encode(v) : v; out.push(b); len+=b.length; };
+  put('%PDF-1.4\n'); objs.forEach((o,i)=>{ at.push(len); put(`${i+1} 0 obj\n`); o.forEach(put); put('\nendobj\n'); });
+  const x=len; put(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${at.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(out, {type:'application/pdf'});
+}
+/* hands a copy of the note to the phone's own "Share" window: ShareNotePlugin.java in the Android app, navigator.share on the web.
+   A browser without one gets the text copied or the file saved */
+async function shareNote(n, how){
+  const title=noteTitle(n), native=window.Capacitor?.Plugins?.ShareNote;
+  try{
+    if(how==='text'){
+      if(window.Capacitor?.isNativePlatform?.()) return await native.share({title, text:noteText(n)});
+      if(navigator.share) return await navigator.share({text:noteText(n)}); // no title: some apps would paste it twice
+      await copyText(noteText(n)); return toast(t('copied'));
+    }
+    const pdf=how==='pdf', pic=await notePicture(n, pdf?620:390), blob=pdf ? await notePdf(pic) : await canvasBlob(pic.canvas, 'image/png');
+    const name=(title.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/^[. ]+/,'').trim().slice(0,60) || 'Cloud 9')+(pdf?'.pdf':'.png');
+    if(window.Capacitor?.isNativePlatform?.()) return await native.share({title, name, mime:blob.type, data:(await blobUrl(blob)).split(',')[1]});
+    const file=new File([blob], name, {type:blob.type});
+    if(navigator.canShare?.({files:[file]})) return await navigator.share({files:[file]});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+    toast(t('fileSaved'));
+  }catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } } // AbortError: closed without sending
+}
 function pickNotes(ids){ picking = ids && new Set(ids); render(); } // null: done picking
 function noteMenu(card){
   const n=S.notes.find(v=>v.id===card.dataset.id); if(!n) return;
@@ -3520,7 +3780,7 @@ document.addEventListener('click', e=>{
     case 'trash-empty': { const kind=S.tab==='home'?'note':'task'; // only what this tab shows
       if(confirm(t(kind==='note'?'emptyNotes':'emptyTasks'))){ S.trash=S.trash.filter(e=>e.kind!==kind); render(); toast(t('erased')); } break; }
     case 'new-note': newNote(); break;
-    case 'note-delete': { const id=route().id; document.activeElement?.blur?.(); back(); deleteNotes([id]); break; }
+    case 'note-opts': document.activeElement?.blur?.(); noteOpts(el); break;
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
     case 'open-task': openTask(el.dataset.id); break;

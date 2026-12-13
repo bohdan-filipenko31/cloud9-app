@@ -30,6 +30,7 @@ public class AppActivity extends BridgeActivity {
         final long start = SystemClock.uptimeMillis();
 
         registerPlugin(AppIconPlugin.class);
+        registerPlugin(ShareNotePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
