@@ -47,7 +47,7 @@
       <option value="projects">Задачи</option>
       <option value="project">Проект «Презентация»</option>
       <option value="search">Поиск</option>
-      <option value="task">Карточка задачи</option>
+      <option value="task">Правка задачи</option>
       <option value="settings">Настройки</option>
     </select>
     <button id="reload">Перезагрузить</button>
@@ -108,7 +108,7 @@ function setup(u){
 }
 function run(u, code){ try { u.ifr.contentWindow.eval(code); } catch (e) { console.warn(e); } }
 function openView(u, view){
-  run(u, `if(document.getElementById('sheet').classList.contains('on')) closeSheet();
+  run(u, `taskEd?.end(); if(document.getElementById('sheet').classList.contains('on')) closeSheet();
     ${VIEWS[view]}; navDir='fade'; document.getElementById('screen').scrollTop=0; render(); placeLens(false);
     ${AFTER[view] || ''}`);
 }

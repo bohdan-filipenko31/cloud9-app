@@ -187,7 +187,7 @@ input,textarea,select{font:inherit;color:inherit}
 }
 /* while a sheet is open the bars are hidden: on Android the keyboard shrinks the window, which would
    lift the dock above it. The delay on the way back lets the keyboard leave first. */
-.phone.sheet-open :is(.dock, .topbar){opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
+.phone:is(.sheet-open, .task-edit) :is(.dock, .topbar){opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 :is(.dock .glass, .pickbar){
   background:var(--glass-bg);box-shadow:var(--glass-shadow);
   backdrop-filter:blur(5px) saturate(200%) brightness(1.05);
@@ -686,6 +686,15 @@ input,textarea,select{font:inherit;color:inherit}
 .task.checking .check{transform:scale(1.15)}
 .task.leaving{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0}
 .task.done .tt{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--text-3)}
+/* a to-do being edited: the text is a field, a bin beside it, everything else on the page steps back */
+.task.ed{box-shadow:inset 0 0 0 1.5px var(--accent);max-height:none}
+.tline > .te{display:block;width:100%;margin:0;padding:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;font-weight:500;caret-color:var(--accent)}
+.tdel{position:relative;flex:none;width:38px;height:38px;margin:-7px -6px -7px -4px;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
+.tdel::before{content:"";position:absolute;inset:-4px}
+.tdel:active{background:var(--pill)}
+.tdel svg{width:20px;height:20px}
+.task-edit #view :is(.task:not(.ed, .leaving), .newbtn, .fold-b, .list-title, .ph, .notes, .chips, .sh, .hub-sh, .sres .card, .nodate){opacity:.3;transition:opacity .2s}
+.phone.task-edit .screen{padding-bottom:calc(var(--kb, 0px) + 120px)}
 /* To Be Completed and Completed: the arrow turns down when a fold opens */
 .fold + .fold{margin-top:10px}
 .newbtn:has(+ .fold){margin-bottom:8px}
@@ -822,31 +831,6 @@ input,textarea,select{font:inherit;color:inherit}
 .field{width:100%;border:0;outline:0;background:transparent;resize:none}
 .f-title{font-size:24px;font-weight:700;letter-spacing:-.03em;padding:8px 2px}
 .f-title::placeholder{color:var(--text-3)}
-.f-notes{font-size:16px;line-height:1.45;color:var(--text-2);padding:4px 2px;min-height:48px}
-.f-notes::placeholder{color:var(--text-3)}
-.opts{display:flex;flex-direction:column;gap:2px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.opt{display:flex;align-items:center;gap:12px;min-height:46px}
-.opt > svg{width:20px;height:20px;color:var(--text-2);flex:none}
-.opt .wrap{display:flex;flex-wrap:wrap;gap:7px;flex:1}
-.opt .chip{height:30px;padding:0 12px;font-size:14px}
-.opt select, .opt input[type=date]{
-  flex:1;height:36px;border-radius:12px;border:0;background:var(--pill);padding:0 10px;font-size:15px;outline:0;
-  color-scheme:light dark;
-}
-.datechip{position:relative;overflow:hidden;cursor:pointer}
-.datechip input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
-.datechip input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
-.cl-list{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px 32px}
-.cl-item{display:flex;align-items:center;gap:10px;min-height:34px}
-.cl-item .check{width:18px;height:18px;border-radius:50%}
-.cl-item .check::before{inset:-6px}
-.cl-item .check svg{width:11px;height:11px}
-.cl-item.done .check{background:var(--accent);border-color:var(--accent)}
-.cl-item.done .check svg{opacity:1;transform:none}
-.cl-item.done input{color:var(--text-3);text-decoration:line-through}
-.cl-item input{flex:1;border:0;outline:0;background:transparent;font-size:15.5px}
-.link{color:var(--accent);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;height:34px}
-.link svg{width:16px;height:16px}
 
 .welcome{padding:16px 18px 18px}
 .welcome b{font-size:18px}
@@ -1128,9 +1112,9 @@ const I18N = {
     settings:'Настройки', dMore:'Ещё', dNew:'Новый', menu:'Меню', spName:'Название, например «Учёба»', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
     appIcon:'Иконка приложения', reset:'Сбросить демо-данные', resetDone:'Демо-данные восстановлены',
     search:'Нет истории поиска', empty:'Здесь пока пусто', inboxEmpty:'Входящие пусты',
-    todayEmpty:'На сегодня задач нет', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показать панель', later:'Позже', clear:'Убрать', noProject:'Без проекта (Входящие)',
+    todayEmpty:'На сегодня задач нет', tomorrow:'Завтра', showBar:'Показать панель', later:'Позже', clear:'Убрать',
     addTask:'Добавить задачу', deleteHeading:'Удалить заголовок', deleteProject:'Удалить проект', addHeading:'Добавить заголовок',
-    addItem:'Добавить пункт', showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
+    showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
     daysLeft:n=>`осталось ${n} дн.`, dueToday:'дедлайн сегодня', overdue:'просрочено',
     projectName:'Название проекта', area:'Область', headingName:'Название заголовка', noTasksDay:'Нет задач',
     version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Добавьте первую задачу или загрузите пример с проектами и задачами.',
@@ -1153,9 +1137,9 @@ const I18N = {
     settings:'Settings', dMore:'More', dNew:'New', menu:'Menu', spName:'Name, e.g. Study', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
     appIcon:'App icon', reset:'Reset demo data', resetDone:'Demo data restored',
     search:'No search history', empty:'Nothing here yet', inboxEmpty:'Inbox is empty',
-    todayEmpty:'No to-dos for today', tomorrow:'Tomorrow', pickDate:'Date…', showBar:'Show tab bar', later:'Later', clear:'Clear', noProject:'No project (Inbox)',
+    todayEmpty:'No to-dos for today', tomorrow:'Tomorrow', showBar:'Show tab bar', later:'Later', clear:'Clear',
     addTask:'Add to-do', deleteHeading:'Delete heading', deleteProject:'Delete project', addHeading:'Add heading',
-    addItem:'Add item', showDone:'Showing completed', hideDone:'Completed hidden',
+    showDone:'Showing completed', hideDone:'Completed hidden',
     daysLeft:n=>`${n} days left`, dueToday:'due today', overdue:'overdue',
     projectName:'Project name', area:'Area', headingName:'Heading name', noTasksDay:'No to-dos',
     version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Add your first to-do or load a sample with projects and to-dos.',
@@ -1178,9 +1162,9 @@ const I18N = {
     settings:'Налаштування', dMore:'Ще', dNew:'Новий', menu:'Меню', spName:'Назва, наприклад «Навчання»', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
     appIcon:'Іконка застосунку', reset:'Скинути демо-дані', resetDone:'Демо-дані відновлено',
     search:'Немає історії пошуку', empty:'Тут поки порожньо', inboxEmpty:'Вхідні порожні',
-    todayEmpty:'На сьогодні завдань немає', tomorrow:'Завтра', pickDate:'Дата…', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати', noProject:'Без проєкту (Вхідні)',
+    todayEmpty:'На сьогодні завдань немає', tomorrow:'Завтра', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати',
     addTask:'Додати завдання', deleteHeading:'Видалити заголовок', deleteProject:'Видалити проєкт', addHeading:'Додати заголовок',
-    addItem:'Додати пункт', showDone:'Виконані показано', hideDone:'Виконані приховано',
+    showDone:'Виконані показано', hideDone:'Виконані приховано',
     daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
     projectName:'Назва проєкту', area:'Область', headingName:'Назва заголовка', noTasksDay:'Немає завдань',
     version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання або завантажте приклад із проєктами й завданнями.',
@@ -1530,6 +1514,7 @@ let saveT; const saveSoon = () => { clearTimeout(saveT); saveT=setTimeout(save, 
 addEventListener('pagehide', ()=>save());
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
 let S = load() || seed(null, false);
+let taskEd = null; // the to-do being edited in the list, see openTask
 
 /* =========================================================
    Queries
@@ -2713,6 +2698,7 @@ function kbSync(){
   const ph=document.getElementById('phone');
   ph.style.setProperty('--kb', (cover>80 ? cover : 0)+'px');
   ph.classList.toggle('kb-open', cover>80 || innerHeight<kbMaxH-150);
+  taskEd?.seat();
 }
 window.visualViewport?.addEventListener('resize', kbSync);
 window.visualViewport?.addEventListener('scroll', kbSync);
@@ -2861,6 +2847,7 @@ function route(){ return STACKED(S.tab) ? stk()[stk().length-1] : {v:S.tab}; }
 let navDir='fade';
 function render(){
   applyTheme();
+  if(taskEd) return save(); // redrawn when the editing ends
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   if(S.tab==='home'){ const st=stk(), top=st[st.length-1]; if(top.v==='note' && !S.notes.some(n=>n.id===top.id)) st.pop(); }
@@ -2931,7 +2918,8 @@ function searchHistory(){
 }
 addEventListener('popstate', ()=>{
   if(S.tab!=='search' || history.state?.search) return;
-  if(document.getElementById('sheet').classList.contains('on')){ closeSheet(); searchHistory(); return; } // a to-do opened from the results closes first
+  if(taskEd){ taskEd.end(); return; } // a to-do being edited in the results closes first; render() puts the entry back
+  if(document.getElementById('sheet').classList.contains('on')){ closeSheet(); searchHistory(); return; }
   closeSearch();
 });
 function switchTab(k){
@@ -3083,83 +3071,7 @@ document.getElementById('scrim').addEventListener('click', ()=>{
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
 
-/* ---------- task card: everything about a to-do; a new one starts as a single line, see quickAdd ---------- */
-function whenChips(cur){
-  const opts=[['today',t('today'),IC.starFill],['evening',t('evening').split(' ').pop(),IC.moon],[dayISO(1),t('tomorrow'),'']];
-  const isCustom = isDate(cur) && cur!==dayISO(1);
-  return opts.map(([v,l])=>`<button class="chip soft ${cur===v?'on':''}" data-when="${v}">${esc(l)}</button>`).join('')
-    + datePickChip('data-when-date', isCustom?cur:'', t('pickDate'))
-    + (cur?`<button class="chip" data-when="">${t('clear')}</button>`:'');
-}
-/* a chip that opens the native date picker */
-function datePickChip(attr, value, label){
-  return `<span class="chip soft datechip ${value?'on':''}">${value?fmtShort(value):esc(label)}<input type="date" ${attr} value="${value}"></span>`;
-}
-function projectOptions(sel){
-  return `<option value="">${esc(t('noProject'))}</option>` + Pjs().map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(tr(p.title))}</option>`).join('');
-}
-function editorHTML(x){
-  return `
-  <div class="sheet-head">
-    <button class="sbtn danger" data-x="delete">${IC.trash.replace('<svg','<svg width="18" height="18"')}</button><h2></h2><button class="sbtn primary" data-x="close">${t('done')}</button>
-  </div>
-  <textarea class="field f-title" rows="1" data-f="title" placeholder="${esc(t('taskTitle'))}">${esc(tr(x.title))}</textarea>
-  <textarea class="field f-notes" rows="2" data-f="notes" placeholder="${esc(t('notes'))}">${esc(tr(x.notes))}</textarea>
-  <div class="cl-list" data-cl></div>
-  <button class="link" data-x="add-cl" style="margin-left:2px">${IC.list}${t('addItem')}</button>
-  <div class="opts">
-    <div class="opt">${IC.cal}<div class="wrap" data-whenwrap>${whenChips(x.when)}</div></div>
-    <div class="opt">${IC.tag}<div class="wrap" data-tagwrap></div></div>
-    <div class="opt">${IC.orbit}<select data-f="projectId">${projectOptions(x.projectId)}</select></div>
-    <div class="opt">${IC.flag}<div class="wrap" data-dlwrap></div></div>
-  </div>`;
-}
-function mountEditor(sh, x){
-  const sync=()=>save();
-  const auto = ta => { ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; };
-  sh.querySelectorAll('textarea').forEach(ta=>{ auto(ta); ta.addEventListener('input',()=>{ auto(ta); x[ta.dataset.f]=ta.value; sync(); }); });
-  sh.querySelector('.f-title').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); closeSheet(); } });
-  sh.querySelector('[data-f="projectId"]').addEventListener('change', e=>{ x.projectId=e.target.value||null; x.headingId=null; sync(); });
-  const dlWrap=sh.querySelector('[data-dlwrap]');
-  const drawDl=()=>{
-    dlWrap.innerHTML = datePickChip('data-dl', x.deadline||'', t('deadline')) + (x.deadline?`<button class="chip" data-dl-clear>${t('clear')}</button>`:'');
-    dlWrap.querySelector('[data-dl]').onchange=e=>{ x.deadline=e.target.value||null; drawDl(); sync(); };
-    dlWrap.querySelector('[data-dl-clear]')?.addEventListener('click', ()=>{ x.deadline=null; drawDl(); sync(); });
-  }; drawDl();
-  const whenWrap=sh.querySelector('[data-whenwrap]');
-  const bindWhen=()=>{
-    whenWrap.querySelectorAll('[data-when]').forEach(b=>b.onclick=()=>{ x.when=b.dataset.when||null; whenWrap.innerHTML=whenChips(x.when); bindWhen(); sync(); });
-    whenWrap.querySelector('[data-when-date]').onchange=e=>{ x.when=e.target.value||null; whenWrap.innerHTML=whenChips(x.when); bindWhen(); sync(); };
-  }; bindWhen();
-  const tagWrap=sh.querySelector('[data-tagwrap]');
-  const drawTags=()=>{ tagWrap.innerHTML=S.tags.map(g=>`<button class="chip soft ${x.tags.includes(g.id)?'on':''}" data-tg="${g.id}">${esc(tr(g.name))}</button>`).join('');
-    tagWrap.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{ const id=b.dataset.tg; x.tags = x.tags.includes(id)? x.tags.filter(v=>v!==id) : [...x.tags,id]; drawTags(); sync(); }); };
-  drawTags();
-  const cl=sh.querySelector('[data-cl]');
-  const drawCl=(focusLast)=>{
-    cl.innerHTML=x.checklist.map(c=>`<div class="cl-item ${c.done?'done':''}" data-c="${c.id}"><button class="check">${IC.check}</button><input value="${esc(tr(c.text))}"></div>`).join('');
-    cl.querySelectorAll('.cl-item').forEach(row=>{
-      const c=x.checklist.find(v=>v.id===row.dataset.c);
-      row.querySelector('.check').onclick=()=>{ c.done=!c.done; drawCl(); sync(); };
-      const inp=row.querySelector('input');
-      inp.oninput=()=>{ c.text=inp.value; sync(); };
-      inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); x.checklist.push({id:uid(),text:'',done:false}); drawCl(true); sync(); }
-        if(e.key==='Backspace' && !inp.value){ e.preventDefault(); x.checklist=x.checklist.filter(v=>v!==c); drawCl(true); sync(); } };
-    });
-    if(focusLast){ const ins=cl.querySelectorAll('input'); ins[ins.length-1]?.focus(); }
-  };
-  drawCl();
-  sh.querySelector('[data-x="add-cl"]').onclick=()=>{ x.checklist.push({id:uid(),text:'',done:false}); drawCl(true); sync(); };
-  sh.querySelector('[data-x="close"]')?.addEventListener('click', closeSheet);
-  sh.querySelector('[data-x="delete"]')?.addEventListener('click', ()=>{
-    const idx=S.tasks.indexOf(x); S.tasks.splice(idx,1);
-    if(String(tr(x.title)).trim()) toTrash('task',[x]);
-    closeSheet();
-    toast(t('deleted'), t('undo'), ()=>{ outOfTrash([x]); S.tasks.splice(idx,0,x); render(); });
-  });
-}
-/* New To-Do: just the title. The line stays for the next one; an empty Enter, a tap outside or Back puts it away.
-   Day, tags, notes and the rest are set on the task card. */
+/* New To-Do: just the title. The line stays for the next one; an empty Enter, a tap outside or Back puts it away. */
 function quickAdd(preset={}){
   const r=route();
   openSheet(`<span class="nl-ring"></span><input class="nl-in" placeholder="${esc(t('taskTitle'))}" aria-label="${esc(t('newTask'))}" enterkeyhint="done" autocomplete="off">
@@ -3178,12 +3090,52 @@ function quickAdd(preset={}){
     inp.focus({preventScroll:true}); // at once, not focusSoon: iOS opens the keyboard only from within the tap
   }, null, true);
 }
+/* a tap on a to-do edits its text where it stands: no window, the other rows just fade. Enter, a tap elsewhere, Back
+   or putting the keyboard away ends it; an emptied field leaves the old text. While it lasts render() only saves,
+   so nothing (a finished to-do leaving the list, say) takes the field from under the keyboard. */
 function openTask(id){
-  const x=TK(id); if(!x) return;
-  // demo data is bilingual; once edited, a field becomes a plain string
-  ['title','notes'].forEach(k=>{ if(typeof x[k]==='object' && x[k]) x[k]=tr(x[k]); });
-  x.checklist.forEach(c=>{ if(typeof c.text==='object') c.text=tr(c.text); });
-  openSheet(editorHTML(x), sh=>mountEditor(sh,x));
+  taskEd?.end();
+  const x=TK(id), row=x && document.querySelector(`#view .task[data-id="${id}"]`); if(!row) return;
+  const ph=document.getElementById('phone'), sc=document.getElementById('screen'), old=tr(x.title);
+  const box=document.createElement('div'); box.className='tmain'; // a field can't live inside a button
+  box.innerHTML=`<div class="tline"><textarea class="te" rows="1" enterkeyhint="done" autocomplete="off" aria-label="${esc(t('taskTitle'))}">${esc(old)}</textarea></div>`;
+  const main=row.querySelector('.tmain'), sub=main.querySelector('.tsub'); if(sub) box.append(sub);
+  main.replaceWith(box);
+  row.insertAdjacentHTML('beforeend', `<button class="tdel" aria-label="${esc(t('delete'))}">${IC.trash}</button>`);
+  row.classList.add('ed'); ph.classList.add('task-edit');
+  const ta=box.querySelector('.te'), del=row.querySelector('.tdel'), check=row.querySelector('.check');
+  let kbWas=false;
+  const fit=()=>{ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; };
+  const seat=()=>{ // the row stays above the keyboard
+    const kb=ph.classList.contains('kb-open');
+    if(kbWas && !kb) return end();
+    kbWas=kb;
+    const low=row.getBoundingClientRect().bottom + 16 - (innerHeight - (parseFloat(ph.style.getPropertyValue('--kb'))||0));
+    if(low>0) sc.scrollTop+=low;
+  };
+  const end=()=>{
+    if(taskEd!==me) return;
+    taskEd=null; document.removeEventListener('click', tap, true);
+    ph.classList.remove('task-edit'); ta.blur(); render();
+  };
+  const tap=e=>{
+    if(e.target.closest('#toast')) return end(); // Undo still works
+    if(row.contains(e.target) && !check.contains(e.target) && !del.contains(e.target)) return;
+    e.stopPropagation(); e.preventDefault(); end();
+    if(check.contains(e.target)){ const el=document.querySelector(`#view .task[data-id="${id}"] .check`); if(el) toggleTask(id, el); }
+    else if(del.contains(e.target)) deleteTask(x);
+  };
+  const me=taskEd={end, seat};
+  document.addEventListener('click', tap, true);
+  ta.addEventListener('input', ()=>{ fit(); seat(); x.title=ta.value.replace(/\s*\n\s*/g,' ').trim() || old; saveSoon(); });
+  ta.addEventListener('keydown', e=>{ if(e.isComposing || (e.key!=='Enter' && e.key!=='Escape')) return; e.preventDefault(); e.stopPropagation(); end(); });
+  ta.addEventListener('blur', ()=>setTimeout(()=>{ if(document.activeElement!==ta) end(); }, 150)); // later than the tap that caused it
+  for(const b of [del, check]) b.addEventListener('pointerdown', e=>e.preventDefault()); // the field keeps the focus until the tap is over
+  fit(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length, ta.value.length); seat(); // at once: iOS opens the keyboard only from within the tap
+}
+function deleteTask(x){
+  const i=S.tasks.indexOf(x); S.tasks.splice(i,1); toTrash('task',[x]); render();
+  toast(t('deleted'), t('undo'), ()=>{ outOfTrash([x]); S.tasks.splice(i,0,x); render(); });
 }
 
 function newHeadingSheet(pid){
@@ -3885,7 +3837,7 @@ const ORDER_TABS=['home','projects'];
   sc.style.touchAction='pan-y';
   const W = () => sc.clientWidth;
   const nextOf = x => ORDER_TABS[ORDER_TABS.indexOf(S.tab) + (x<0 ? 1 : -1)];
-  const canStart = target => !busy && !picking && ORDER_TABS.includes(S.tab) && stk().length===1
+  const canStart = target => !busy && !picking && !taskEd && ORDER_TABS.includes(S.tab) && stk().length===1
     && !document.getElementById('phone').classList.contains('sheet-open')
     && !target.closest('input, textarea, select, [contenteditable], .chips');
 
@@ -3974,7 +3926,7 @@ const ORDER_TABS=['home','projects'];
   let g=null, eatClick=false;
   sc.addEventListener('pointerdown', e=>{
     eatClick=false;
-    g = e.isPrimary && e.button<1 && S.tab==='search' ? {id:e.pointerId, x0:e.clientX, y0:e.clientY, t:e.timeStamp, on:false, dx:0} : null;
+    g = e.isPrimary && e.button<1 && S.tab==='search' && !taskEd ? {id:e.pointerId, x0:e.clientX, y0:e.clientY, t:e.timeStamp, on:false, dx:0} : null;
   });
   sc.addEventListener('pointermove', e=>{
     if(!g || e.pointerId!==g.id) return;
@@ -4038,6 +3990,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
 
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
+  if(taskEd) return taskEd.end();
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
   if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('ok'); // what was drawn is kept
   if(stylesOn()) return closeStyles();
