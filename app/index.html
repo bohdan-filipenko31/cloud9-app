@@ -3712,6 +3712,12 @@ function noteMenu(card){
     toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; render(); }); };
   openMenu(card, [
     {label:t(n.pinned?'unpin':'pin'), icon:IC.pin, run:()=>{ n.pinned=!n.pinned; redraw(); }},
+    {label:t('share'), icon:IC.share, run:()=>{ notePicture(n).catch(()=>{}); openMenu(card, [
+      {label:t('shText'), icon:IC.note, run:()=>shareNote(n, 'text')},
+      {label:t('shPic'), icon:IC.nPic, run:()=>shareNote(n, 'pic')},
+      {label:t('shPdf'), icon:IC.pdf, run:()=>shareNote(n, 'pdf')},
+      {label:t('copyText'), icon:IC.nDup, run:()=>copyText(noteText(n)).then(()=>toast(t('copied')), ()=>toast(t('shareFail')))},
+    ], {held:true}); }},
     ...(S.spaces.length ? [{label:t('toProject'), icon:IC.folder, run:()=>openMenu(card, [
       {label:t('all'), icon:IC.allBox, on:!S.spaces.some(v=>v.id===n.spaceId), run:()=>moveTo(null)},
       ...S.spaces.map(v=>({label:v.name, icon:IC.folder, on:v.id===n.spaceId, run:()=>moveTo(v.id)})),
