@@ -698,16 +698,18 @@ input,textarea,select{font:inherit;color:inherit}
    ========================================================= */
 .scrim{position:absolute;inset:0;z-index:70;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
+.sheet-open .scrim{transition:opacity .3s, background-color .3s} /* from the side panel's lighter dimming to the sheet's */
 .scrim.soft{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 /* side panel behind the ••• button: a floating sheet that slides in from the left edge */
 .drawer{
   position:absolute;z-index:75;left:8px;top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);width:min(76%, 320px);
   display:flex;flex-direction:column;border-radius:28px;padding:10px 10px 8px;background:var(--sheet);box-shadow:var(--float-shadow);
-  transform:translateX(calc(-100% - 24px));visibility:hidden;
-  transition:transform .32s cubic-bezier(.4,0,.6,1), visibility 0s .32s;
+  transform:translateX(calc((var(--p, 0) - 1) * (100% + 24px)));visibility:hidden;
 }
-.drawer.on{transform:translateX(var(--dx, 0px));visibility:visible;transition:transform .5s cubic-bezier(.22,1.12,.36,1)}
-.drawer.drag{transition:none}
+/* --p (0 closed, 1 open; see slideDrawer) moves the panel, the dimming and the page behind it together */
+.dr-move .drawer{visibility:visible}
+.dr-move .scrim:is([data-mode=""], [data-mode="drawer"]){opacity:var(--p, 0);transition:none}
+.dr-move :is(.screen, .topbar, .dock, .ntb){translate:calc(var(--p, 0) * 72px) 0}
 /* sideways swipes belong to the panel; without this the browser takes the gesture and cancels the pointer */
 .drawer, .drawer .dr-body, .scrim{touch-action:pan-y}
 .drawer .dr-top{display:flex;align-items:center;height:44px;flex:none}
@@ -2924,7 +2926,7 @@ function openMenu(anchor, items, {held=false, strip=false}={}){
   document.getElementById('scrim').classList.toggle('soft', held);
   if(!drawerOpen()) document.getElementById('scrim').style.background = held ? '' : 'transparent'; // over the side panel the dimming stays as it is
 }
-function closeMenu(){ dropNote(); document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu' && drawerOpen()){ sc.dataset.mode='drawer'; document.querySelector('.dr-row.held')?.classList.remove('held'); } else if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; } }
+function closeMenu(){ dropNote(); document.getElementById('menu').classList.remove('on'); const sc=document.getElementById('scrim'); if(sc.dataset.mode==='menu' && drawerOpen()){ sc.dataset.mode='drawer'; document.querySelector('.dr-row.held')?.classList.remove('held'); } else if(sc.dataset.mode==='menu'){ sc.classList.remove('on'); sc.dataset.mode=''; } }
 
 /* the raised copy of a held note card */
 let lift=null; // {el, card, timer}
@@ -3276,16 +3278,36 @@ function drawerHTML(){
       <button class="dr-set" data-d="set" data-page="main" aria-label="${t('settings')}">${IC.gear}</button>
     </div>`;
 }
+/* the panel's place: p runs from 0 (closed) to 1 (open). The finger sets it directly; otherwise a spring
+   without a bounce takes it to `to`, starting at the speed v (p per second) it already has */
+const DR={p:0, v:0, to:0, raf:0};
+function paintDrawer(){
+  const ph=document.getElementById('phone');
+  ph.classList.toggle('dr-move', DR.p>0 || DR.to>0); ph.style.setProperty('--p', DR.p.toFixed(4));
+}
+function slideDrawer(to){
+  cancelAnimationFrame(DR.raf); DR.to=to;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ DR.p=to; DR.v=0; return paintDrawer(); }
+  let last=performance.now();
+  const step=now=>{
+    const h=Math.min(.032, Math.max(0, now-last)/1000)/4; last=now;
+    for(let i=0;i<4;i++){ DR.v+=(-170*(DR.p-to)-26*DR.v)*h; DR.p+=DR.v*h; }
+    DR.p=Math.max(0, Math.min(1, DR.p));
+    if(Math.abs(DR.p-to)<.002 && Math.abs(DR.v)<.02){ DR.p=to; DR.v=0; } else DR.raf=requestAnimationFrame(step);
+    paintDrawer();
+  };
+  paintDrawer(); DR.raf=requestAnimationFrame(step);
+}
 function openDrawer(){
   const d=document.getElementById('drawer'), sc=document.getElementById('scrim');
   d.innerHTML=drawerHTML(); d.setAttribute('aria-hidden','false');
   sc.dataset.mode='drawer'; sc.style.background='color-mix(in srgb, var(--scrim) 45%, transparent)';
-  sc.classList.add('on'); void d.offsetWidth; d.classList.add('on');
+  sc.classList.add('on'); d.classList.add('on'); slideDrawer(1);
 }
 function closeDrawer(then){
   const d=document.getElementById('drawer'), sc=document.getElementById('scrim');
-  d.classList.remove('on'); d.setAttribute('aria-hidden','true'); d.style.removeProperty('--dx');
-  if(sc.dataset.mode==='drawer'){ sc.classList.remove('on'); sc.style.background=''; sc.dataset.mode=''; }
+  d.classList.remove('on'); d.setAttribute('aria-hidden','true'); slideDrawer(0);
+  if(sc.dataset.mode==='drawer'){ sc.classList.remove('on'); sc.dataset.mode=''; } // its colour stays while it fades (a reset flashes dark); whoever opens next sets their own
   then&&then();
 }
 document.getElementById('drawer').addEventListener('click', e=>{
@@ -3354,7 +3376,8 @@ function spaceMenu(row){
 // swipe left, on the panel or on the dimmed page beside it, to close the panel: far enough or with a flick
 (()=>{
   const d=document.getElementById('drawer'), sc=document.getElementById('scrim');
-  let g=null, eatClick=false; // g: the finger; s holds its last moments, for the speed
+  let g=null, eatClick=false; // g: the finger; s holds its last moments, for the speed; p: where the panel was
+  const width = () => (d.offsetWidth+24)*PZ;
   const down=e=>{ eatClick=false;
     g = e.isPrimary && e.button<1 && sc.dataset.mode==='drawer' ? {id:e.pointerId, x0:e.clientX, y0:e.clientY, on:false, dx:0, s:[]} : null; };
   const move=e=>{
@@ -3364,9 +3387,9 @@ function spaceMenu(row){
       if(Math.hypot(mx,my)<8) return;
       if(mx>0 || Math.abs(mx)<Math.abs(my)){ g=null; return; } // a scroll, or the wrong way
       g.on=true; g.x0=e.clientX; // start from here, so the panel does not jump
-      d.classList.add('drag'); try{ e.currentTarget.setPointerCapture(e.pointerId); }catch{}
+      g.p=DR.p; cancelAnimationFrame(DR.raf); try{ e.currentTarget.setPointerCapture(e.pointerId); }catch{}
     }
-    g.dx=Math.min(0, e.clientX-g.x0); d.style.setProperty('--dx', g.dx+'px');
+    g.dx=Math.min(0, e.clientX-g.x0); DR.p=Math.max(0, g.p+g.dx/width()); paintDrawer();
     g.s.push([e.timeStamp, g.dx]); while(g.s.length>2 && e.timeStamp-g.s[0][0]>90) g.s.shift();
   };
   const end=e=>{
@@ -3374,9 +3397,9 @@ function spaceMenu(row){
     const {on, dx, s}=g; g=null;
     if(!on) return;
     eatClick=true; setTimeout(()=>eatClick=false, 400);
-    d.classList.remove('drag');
     const a=s[0], z=s[s.length-1], v=(z[1]-a[1])/Math.max(1, z[0]-a[0]); // px per ms, negative = closing
-    if(e.type==='pointerup' && v<.3 && (dx<-70 || (dx<-16 && v<-.3))) closeDrawer(); else d.style.removeProperty('--dx');
+    DR.v=v*1000/width(); // carries on at the finger's speed
+    if(e.type==='pointerup' && v<.3 && (dx<-70 || (dx<-16 && v<-.3))) closeDrawer(); else slideDrawer(drawerOpen() ? 1 : 0);
   };
   for(const el of [d, sc]){
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
