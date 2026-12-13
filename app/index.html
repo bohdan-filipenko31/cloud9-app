@@ -423,11 +423,36 @@ input,textarea,select{font:inherit;color:inherit}
 .note-ed figure img{display:block;max-width:100%;border-radius:var(--r-card)}
 /* a drawing lies in the note on its white sheet, in both themes */
 .note-ed figure.draw img{width:100%;border-radius:4px;background:#fff;cursor:pointer}
-.note-ed table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:4px 0 12px;border:1px solid var(--line);border-radius:var(--r-btn);overflow:hidden;font-size:16px;line-height:1.4}
-.note-ed td{height:40px;padding:8px 11px;vertical-align:top;border:0 solid var(--line);border-width:0 1px 1px 0}
-.note-ed td:last-child{border-right-width:0}
+.note-ed table{--h:40px;display:block;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:4px 0 12px;border:1px solid var(--line);border-radius:var(--r-btn);font-size:16px;line-height:1.4}
+/* rows are grids so a column can have a width of its own and the table can be wider than the phone; --tc and --tw come from tbSync */
+.note-ed table::-webkit-scrollbar{display:none}
+.note-ed table.fit{width:fit-content;max-width:100%}
+.note-ed table.dn-s{--h:32px;font-size:15px} .note-ed table.dn-l{--h:50px}
+.note-ed tbody{display:block;width:max(100%, var(--tw, 100%))} .note-ed .fit tbody{width:var(--tw)}
+.note-ed tr{display:grid;grid-template-columns:var(--tc)}
+.note-ed td{position:relative;isolation:isolate;display:block;min-width:0;min-height:var(--h);padding:calc((var(--h) - 1.4em) / 2) 11px;border:0 solid var(--line);border-width:0 1px 1px 0}
+.note-ed td:last-child, .note-ed .nogrid td{border-right-width:0}
 .note-ed tr:last-child td{border-bottom-width:0}
-.note-ed tr:first-child td{background:var(--pill);font-weight:600}
+.note-ed td:is(.nm, .al-r){text-align:right} .note-ed td.ck{text-align:center} .note-ed td.al-l{text-align:left} .note-ed td.al-c{text-align:center}
+.note-ed td.nm{font-variant-numeric:tabular-nums}
+.note-ed td[data-u]::after{content:"\00a0" attr(data-u)}
+.note-ed tr.zb td{background:color-mix(in srgb, var(--text) 4%, transparent)}
+.note-ed td.th, .note-ed tr.tot td{background:var(--pill);font-weight:600}
+.note-ed td.flt{color:var(--accent)} .note-ed td.flt::before{content:"";display:inline-block;width:0;height:0;margin-right:5px;vertical-align:2px;border:4.5px solid transparent;border-top:6px solid;border-bottom:0}
+.note-ed tr.tot td{padding-block:4px} .note-ed tr.tot small{display:block;font-size:11px;font-weight:500;line-height:1.2;color:var(--text-2)}
+.note-ed tr.tot td:not(:has(small)){display:flex;align-items:center}
+.note-ed:not(.all) tr.hid{display:none}
+.note-ed td.cb{font-weight:700} .note-ed td.ci{font-style:italic} .note-ed td.cs{text-decoration:line-through}
+.note-ed td.bg-a{background:var(--m-a)} .note-ed td.bg-b{background:var(--m-b)} .note-ed td.bg-c{background:var(--m-c)} .note-ed td.bg-d{background:var(--m-d)}
+.note-ed :is(td.calc, td.ck:not(.th), tr.tot td, td[data-d]){caret-color:transparent}
+/* a tick box; the tick itself is the cell's text */
+.note-ed td.ck:not(.th){color:transparent;cursor:pointer}
+.note-ed td.ck:not(.th)::before{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:6px;box-sizing:border-box;border:1.8px solid var(--check-border)}
+.note-ed td.yes::before{border-color:var(--accent)!important;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+/* a tag: its word on a patch of colour */
+.tk-a{--tk:var(--k-a)} .tk-b{--tk:var(--k-b)} .tk-c{--tk:var(--k-c)} .tk-d{--tk:var(--k-d)} .tk-e{--tk:var(--k-e)}
+.note-ed td.tg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tk);font-weight:600;font-size:.92em}
+.note-ed td.tg::before{content:"";position:absolute;z-index:-1;inset:5px 4px auto;height:calc(var(--h) - 11px);border-radius:8px;background:color-mix(in srgb, var(--tk) 15%, transparent)}
 /* a line sent to the Inbox keeps a small tag */
 .note-ed [data-task]::after{content:"● " attr(data-label);display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;
   font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.04em;line-height:18px;vertical-align:2px;background:var(--accent-soft);color:var(--accent);text-decoration:none}
@@ -459,13 +484,6 @@ input,textarea,select{font:inherit;color:inherit}
 .ntb svg{width:26px;height:26px}
 .ntb .on{color:var(--accent)} .ntb .on::before{background:var(--accent-soft)}
 .ntb .off{opacity:.32;pointer-events:none}
-/* the second capsule: rows and columns, while the caret is in a table */
-.ntb-pop{display:none;height:52px;border-radius:26px;margin-bottom:8px;padding:0 6px;transform-origin:40px 100%;animation:ntbPop .26s cubic-bezier(.2,.9,.3,1)}
-.ntb[data-pop="table"] .ntb-table{display:flex}
-@keyframes ntbPop{from{opacity:0;transform:translateY(12px) scale(.96)}}
-.ntb-pop button{flex:1;width:auto;min-width:0;height:52px}
-.ntb-pop button::before{inset:6px 4px}
-.ntb-pop svg{width:23px;height:23px}
 .ntb .gl{font-size:22px;font-weight:500;line-height:1;letter-spacing:-.03em}
 
 /* text styles: a panel that takes the keyboard's place. Three pages side by side; pulled down, it gives the keyboard back */
@@ -517,6 +535,15 @@ input,textarea,select{font:inherit;color:inherit}
 .ts-track::after{content:"";position:absolute;left:calc(var(--p) * 100%);top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--accent)}
 .ts-num{flex:none;width:66px;height:47px;border:1.5px solid transparent;outline:0;border-radius:13px;background:var(--cell);text-align:center;font-size:19px;font-weight:600;color:var(--text)}
 .ts-num:focus{border-color:var(--accent)}
+/* the table panel: the same parts */
+.ts-hd > span{display:flex} .tb-nm{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-g > button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.tb-g svg, .tb-st svg{flex:none;width:21px;height:21px} .tb-g .b, .tb-g .i, .tb-g .s{font-size:19px}
+.tb-st{display:flex;align-items:center;gap:7px;background:var(--cell);font-size:15px;font-weight:500} .tsp .ts-sc > button:not(.tb-st, .ts-st){flex:none}
+.tsp .tb-tag{background:color-mix(in srgb, var(--tk) 15%, transparent);color:var(--tk);font-weight:600} .tsp .tb-tag.on{background:var(--tk);color:var(--sheet)}
+.tsp button.del{color:var(--danger)}
+.ts-size.tb-w{gap:22px;font-size:15px;padding-right:25px} .tb-hint{padding:4px 6px;line-height:1.4}
+.tb-day{position:relative;flex:1;height:47px;display:grid;place-items:center} .tb-day svg{width:23px;height:23px} .tb-day input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 /* while the number is typed the keyboard is up: only the size row stays above it */
 .tsp.typing :is(.ts-tabs, .ts-r:not(.ts-szr)){display:none}
 .tsp.typing .ts-pages{overflow:hidden}
@@ -1051,7 +1078,7 @@ const I18N = {
     tStyle:'Стиль', tList:'Список', tHeading:'Заголовок', tBold:'Жирный', tItalic:'Курсив',
     tStrike:'Зачёркнутый', tNum:'Нумерация', tQuote:'Цитата', tUnder:'Подчеркнуть', tMark:'Маркер',
     tRedo:'Вернуть',
-    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Рисунок', tTable:'Таблица', tRowAdd:'Добавить строку', tColAdd:'Добавить столбец', tRowDel:'Удалить строку', tColDel:'Удалить столбец', tTableDel:'Удалить таблицу', tShoot:'Снять фото', tGallery:'Загрузить с устройства', tErase:'Ластик', tPencil:'Карандаш', tPen:'Перо', tMarker:'Маркер', tOwn:'Свой цвет', tInk:'Цвет', tWidth:'Толщина', noRoom:'Не хватает места на телефоне', tText:'Текст', tPara:'Абзац', tColour:'Цвет', tFSans:'Обычный', tFSerif:'Книжный', tFMono:'Печатный', tClear:'Убрать стиль', tSize:'Размер текста', tSub:'Подзаголовок', tCode:'Код', tOut:'Меньше отступ', tInd:'Больше отступ', tLeft:'По левому краю', tCenter:'По центру', tRight:'По правому краю', tTight:'Плотные строки', tLoose:'Свободные строки', tNoMark:'Без маркера', tKeys:'Вернуть клавиатуру',
+    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Рисунок', tTable:'Таблица', tColAdd:'Добавить столбец', tRowDel:'Удалить строку', tColDel:'Удалить столбец', tTableDel:'Удалить таблицу', tShoot:'Снять фото', tGallery:'Загрузить с устройства', tErase:'Ластик', tPencil:'Карандаш', tPen:'Перо', tMarker:'Маркер', tOwn:'Свой цвет', tInk:'Цвет', tWidth:'Толщина', noRoom:'Не хватает места на телефоне', tText:'Текст', tPara:'Абзац', tColour:'Цвет', tFSans:'Обычный', tFSerif:'Книжный', tFMono:'Печатный', tClear:'Убрать стиль', tSize:'Размер текста', tSub:'Подзаголовок', tCode:'Код', tOut:'Меньше отступ', tInd:'Больше отступ', tLeft:'По левому краю', tCenter:'По центру', tRight:'По правому краю', tTight:'Плотные строки', tLoose:'Свободные строки', tNoMark:'Без маркера', tKeys:'Вернуть клавиатуру',
     photoFail:'Не удалось открыть фото',
   },
   en:{
@@ -1076,7 +1103,7 @@ const I18N = {
     tStyle:'Style', tList:'List', tHeading:'Heading', tBold:'Bold', tItalic:'Italic',
     tStrike:'Strikethrough', tNum:'Numbers', tQuote:'Quote', tUnder:'Underline', tMark:'Highlight',
     tRedo:'Redo',
-    tPhoto:'Camera', tCheck:'Checkbox', tDraw:'Drawing', tTable:'Table', tRowAdd:'Add row', tColAdd:'Add column', tRowDel:'Delete row', tColDel:'Delete column', tTableDel:'Delete table', tShoot:'Take photo', tGallery:'Upload from device', tErase:'Eraser', tPencil:'Pencil', tPen:'Pen', tMarker:'Marker', tOwn:'Custom colour', tInk:'Colour', tWidth:'Thickness', noRoom:'Not enough space on the phone', tText:'Text', tPara:'Paragraph', tColour:'Colour', tFSans:'Plain', tFSerif:'Book', tFMono:'Mono', tClear:'Clear style', tSize:'Text size', tSub:'Subheading', tCode:'Code', tOut:'Less indent', tInd:'More indent', tLeft:'Align left', tCenter:'Centre', tRight:'Align right', tTight:'Tight lines', tLoose:'Loose lines', tNoMark:'No highlight', tKeys:'Back to keyboard',
+    tPhoto:'Camera', tCheck:'Checkbox', tDraw:'Drawing', tTable:'Table', tColAdd:'Add column', tRowDel:'Delete row', tColDel:'Delete column', tTableDel:'Delete table', tShoot:'Take photo', tGallery:'Upload from device', tErase:'Eraser', tPencil:'Pencil', tPen:'Pen', tMarker:'Marker', tOwn:'Custom colour', tInk:'Colour', tWidth:'Thickness', noRoom:'Not enough space on the phone', tText:'Text', tPara:'Paragraph', tColour:'Colour', tFSans:'Plain', tFSerif:'Book', tFMono:'Mono', tClear:'Clear style', tSize:'Text size', tSub:'Subheading', tCode:'Code', tOut:'Less indent', tInd:'More indent', tLeft:'Align left', tCenter:'Centre', tRight:'Align right', tTight:'Tight lines', tLoose:'Loose lines', tNoMark:'No highlight', tKeys:'Back to keyboard',
     photoFail:'Couldn’t open the photo',
   },
   uk:{
@@ -1101,7 +1128,7 @@ const I18N = {
     tStyle:'Стиль', tList:'Список', tHeading:'Заголовок', tBold:'Жирний', tItalic:'Курсив',
     tStrike:'Закреслений', tNum:'Нумерація', tQuote:'Цитата', tUnder:'Підкреслити', tMark:'Маркер',
     tRedo:'Повернути',
-    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Малюнок', tTable:'Таблиця', tRowAdd:'Додати рядок', tColAdd:'Додати стовпець', tRowDel:'Видалити рядок', tColDel:'Видалити стовпець', tTableDel:'Видалити таблицю', tShoot:'Зняти фото', tGallery:'Завантажити з пристрою', tErase:'Гумка', tPencil:'Олівець', tPen:'Перо', tMarker:'Маркер', tOwn:'Свій колір', tInk:'Колір', tWidth:'Товщина', noRoom:'Не вистачає місця на телефоні', tText:'Текст', tPara:'Абзац', tColour:'Колір', tFSans:'Звичайний', tFSerif:'Книжковий', tFMono:'Друкований', tClear:'Прибрати стиль', tSize:'Розмір тексту', tSub:'Підзаголовок', tCode:'Код', tOut:'Менший відступ', tInd:'Більший відступ', tLeft:'Ліворуч', tCenter:'По центру', tRight:'Праворуч', tTight:'Щільні рядки', tLoose:'Вільні рядки', tNoMark:'Без маркера', tKeys:'Повернути клавіатуру',
+    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Малюнок', tTable:'Таблиця', tColAdd:'Додати стовпець', tRowDel:'Видалити рядок', tColDel:'Видалити стовпець', tTableDel:'Видалити таблицю', tShoot:'Зняти фото', tGallery:'Завантажити з пристрою', tErase:'Гумка', tPencil:'Олівець', tPen:'Перо', tMarker:'Маркер', tOwn:'Свій колір', tInk:'Колір', tWidth:'Товщина', noRoom:'Не вистачає місця на телефоні', tText:'Текст', tPara:'Абзац', tColour:'Колір', tFSans:'Звичайний', tFSerif:'Книжковий', tFMono:'Друкований', tClear:'Прибрати стиль', tSize:'Розмір тексту', tSub:'Підзаголовок', tCode:'Код', tOut:'Менший відступ', tInd:'Більший відступ', tLeft:'Ліворуч', tCenter:'По центру', tRight:'Праворуч', tTight:'Щільні рядки', tLoose:'Вільні рядки', tNoMark:'Без маркера', tKeys:'Повернути клавіатуру',
     photoFail:'Не вдалося відкрити фото',
   }
 };
@@ -1150,6 +1177,10 @@ Object.assign(I18N.uk, { rename:'Назва', renameTitle:'Назва проєк
 Object.assign(I18N.ru, { trash:'Недавно удалённые', trashHint:'Хранятся 30 дней, потом удаляются навсегда', trashNotes:'Удалённые заметки появятся здесь', trashTasks:'Удалённые задачи появятся здесь', restore:'Восстановить', restored:'Восстановлено', deleteForever:'Удалить навсегда', emptyTrash:'Очистить', emptyNotes:'Удалить все эти заметки навсегда? Это нельзя отменить.', emptyTasks:'Удалить все эти задачи навсегда? Это нельзя отменить.' });
 Object.assign(I18N.en, { trash:'Recently Deleted', trashHint:'Kept for 30 days, then deleted for good', trashNotes:'Deleted notes will show up here', trashTasks:'Deleted to-dos will show up here', restore:'Restore', restored:'Restored', deleteForever:'Delete for good', emptyTrash:'Empty', emptyNotes:'Delete all these notes for good? This cannot be undone.', emptyTasks:'Delete all these to-dos for good? This cannot be undone.' });
 Object.assign(I18N.uk, { trash:'Нещодавно видалені', trashHint:'Зберігаються 30 днів, потім видаляються назавжди', trashNotes:'Видалені нотатки з’являться тут', trashTasks:'Видалені завдання з’являться тут', restore:'Відновити', restored:'Відновлено', deleteForever:'Видалити назавжди', emptyTrash:'Очистити', emptyNotes:'Видалити всі ці нотатки назавжди? Це не можна скасувати.', emptyTasks:'Видалити всі ці завдання назавжди? Це не можна скасувати.' });
+// the table panel
+Object.assign(I18N.ru, { tbCell:'Ячейка', tbRow:'Строка', tbCol:'Столбец', tb_text:'Текст', tb_num:'Число', tb_money:'Деньги', tb_pct:'Процент', tb_date:'Дата', tb_check:'Галочка', tb_tag:'Метка', tb_sum:'Сумма', tb_avg:'Среднее', tb_min:'Минимум', tb_max:'Максимум', tb_count:'Количество', tbNoSum:'Без итога', tbTotal:'Итого', tbYes:'Да', tbNo:'Нет', tbNone:'Пусто', tbAbove:'Выше среднего', tbBelow:'До среднего', tbShare:'Доля', tbShareOf:'Доля от «%»', tbFill:'Заливка', tbNoFill:'Без заливки', tbUp:'Выше', tbDown:'Ниже', tbCopy:'Копия', tbWipe:'Очистить', tbAsc:'По возрастанию', tbDesc:'По убыванию', tbMoveL:'Сдвинуть влево', tbMoveR:'Сдвинуть вправо', tbWidth:'Ширина', tbFxHint:'Расчёты появятся, когда в таблице будет столбец с числами', tbHead:'Шапка', tbFoot:'Итоги', tbZebra:'Полосы', tbGrid:'Сетка', tbTight:'Тесно', tbNormal:'Обычно', tbLoose:'Свободно', tbOnly:'Показать только', tbAll:'Показать всё', tbNeeded:'«%» нужен для «%»', tbDate:'Другой день' });
+Object.assign(I18N.en, { tbCell:'Cell', tbRow:'Row', tbCol:'Column', tb_text:'Text', tb_num:'Number', tb_money:'Money', tb_pct:'Percent', tb_date:'Date', tb_check:'Checkbox', tb_tag:'Tag', tb_sum:'Sum', tb_avg:'Average', tb_min:'Minimum', tb_max:'Maximum', tb_count:'Count', tbNoSum:'No total', tbTotal:'Total', tbYes:'Yes', tbNo:'No', tbNone:'Empty', tbAbove:'Above average', tbBelow:'Up to average', tbShare:'Share', tbShareOf:'Share of “%”', tbFill:'Fill', tbNoFill:'No fill', tbUp:'Above', tbDown:'Below', tbCopy:'Copy', tbWipe:'Clear', tbAsc:'Ascending', tbDesc:'Descending', tbMoveL:'Move left', tbMoveR:'Move right', tbWidth:'Width', tbFxHint:'Calculations appear once the table has a column of numbers', tbHead:'Header', tbFoot:'Totals', tbZebra:'Stripes', tbGrid:'Grid', tbTight:'Tight', tbNormal:'Normal', tbLoose:'Roomy', tbOnly:'Show only', tbAll:'Show all', tbNeeded:'“%” is used by “%”', tbDate:'Another day' });
+Object.assign(I18N.uk, { tbCell:'Клітинка', tbRow:'Рядок', tbCol:'Стовпець', tb_text:'Текст', tb_num:'Число', tb_money:'Гроші', tb_pct:'Відсоток', tb_date:'Дата', tb_check:'Галочка', tb_tag:'Мітка', tb_sum:'Сума', tb_avg:'Середнє', tb_min:'Мінімум', tb_max:'Максимум', tb_count:'Кількість', tbNoSum:'Без підсумку', tbTotal:'Разом', tbYes:'Так', tbNo:'Ні', tbNone:'Порожньо', tbAbove:'Вище середнього', tbBelow:'До середнього', tbShare:'Частка', tbShareOf:'Частка від «%»', tbFill:'Заливка', tbNoFill:'Без заливки', tbUp:'Вище', tbDown:'Нижче', tbCopy:'Копія', tbWipe:'Очистити', tbAsc:'За зростанням', tbDesc:'За спаданням', tbMoveL:'Зсунути ліворуч', tbMoveR:'Зсунути праворуч', tbWidth:'Ширина', tbFxHint:'Розрахунки з’являться, коли в таблиці буде стовпець із числами', tbHead:'Шапка', tbFoot:'Підсумки', tbZebra:'Смуги', tbGrid:'Сітка', tbTight:'Тісно', tbNormal:'Звичайно', tbLoose:'Вільно', tbOnly:'Показати лише', tbAll:'Показати все', tbNeeded:'«%» потрібен для «%»', tbDate:'Інший день' });
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
@@ -1198,8 +1229,11 @@ const IC = {
   nTable: sv('<rect x="3" y="4" width="18" height="16" rx="3.2"/><path d="M3 9.5h18M3 14.8h18M12 9.5V20"/>'),
   nRowAdd: sv('<rect x="3.5" y="4" width="17" height="7" rx="2.2"/><path d="M12 14.5v6M9 17.5h6"/>'),
   nColAdd: sv('<rect x="4" y="3.5" width="7" height="17" rx="2.2"/><path d="M14.5 12h6M17.5 9v6"/>'),
-  nRowDel: sv('<rect x="3.5" y="4" width="17" height="7" rx="2.2"/><path d="M9 17.5h6"/>'),
-  nColDel: sv('<rect x="4" y="3.5" width="7" height="17" rx="2.2"/><path d="M14.5 12h6"/>'),
+  nDup: sv('<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.8A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.500 6v7a2.500 2.500 0 0 0 2.300 2.500"/>'),
+  tbUp: sv('<path d="M7 19V5M3.800 8.200 7 5l3.200 3.200M13 7h4M13 12h5.500M13 17h7.500"/>'),
+  tbDown: sv('<path d="M7 5v14M3.800 15.800 7 19l3.200-3.200M13 7h7.500M13 12h5.500M13 17h4"/>'),
+  tbLeft: sv('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  tbRight: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   nOl: sv('<path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10"/><g fill="currentColor" stroke="none" font-family="Golos Text, sans-serif" font-size="6.5" font-weight="800"><text x="3" y="8.8">1</text><text x="3" y="14.3">2</text><text x="3" y="19.8">3</text></g>'),
   kbd: sv('<rect x="2.5" y="5" width="19" height="13" rx="3"/><path d="M6.5 9h.01M10.2 9h.01M13.8 9h.01M17.5 9h.01M6.5 12h.01M10.2 12h.01M13.8 12h.01M17.5 12h.01M8.5 15h7"/>'),
   tLeft: sv('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'),
@@ -1534,19 +1568,22 @@ function cleanNote(html){
     if(n.nodeType!==1 || /^(SCRIPT|STYLE|TEMPLATE|IFRAME|OBJECT|EMBED|SVG|MATH)$/i.test(n.tagName)) continue;
     const tag=NOTE_TAGS[n.tagName];
     if(!tag){ walk(n, dst); continue; }
+    if(tag==='tr' && n.classList.contains('tot')) continue; // counted anew
     if(tag==='img'){ const src=n.getAttribute('src')||''; if(/^data:image\/(png|jpe?g|webp|gif);base64,[\w+/=]+$/i.test(src)){ const im=doc.createElement('img'); im.src=src; dst.append(im); } continue; }
     if(tag==='span' && !spanSize(n) && !spanClasses(n).length){ walk(n, dst); continue; }
     const el=doc.createElement(tag);
     if(tag==='span'){ if(spanClasses(n).length) el.className=spanClasses(n).join(' '); if(spanSize(n)) el.style.fontSize=spanSize(n)+'px'; }
-    if(/^(p|h2|h3|blockquote|li|td)$/.test(tag)) el.className=[...n.classList].filter(v=>LINE_CLASS.test(v) || (tag==='p' && v==='code')).join(' ');
+    if(/^(p|h2|h3|blockquote|li|td)$/.test(tag)) el.className=[...n.classList].filter(v=>(tag==='td' ? CELL_CLASS : LINE_CLASS).test(v) || (tag==='p' && v==='code')).join(' ');
     if(tag==='ul' && n.classList.contains('chk')) el.className='chk';
     if(tag==='li' && n.classList.contains('done')) el.classList.add('done');
     if(!el.className) el.removeAttribute('class');
+    if(tag==='table' && n.dataset.tb) el.dataset.tb=n.dataset.tb;
+    if(tag==='td' && okDay(n.dataset.d)) el.dataset.d=n.dataset.d;
     if(tag==='figure'){ el.setAttribute('contenteditable','false'); if(n.classList.contains('draw')) el.className='draw'; }
     if(/^t[\w-]+$/.test(n.dataset.task||'')){ el.dataset.task=n.dataset.task; el.dataset.label=String(n.dataset.label||'').slice(0,30); }
     walk(n, el); dst.append(el);
   } };
-  const out=doc.createElement('div'); walk(tpl.content, out); return out.innerHTML;
+  const out=doc.createElement('div'); walk(tpl.content, out); out.querySelectorAll('table').forEach(tbSync); return out.innerHTML;
 }
 function viewNote(id){
   const n=S.notes.find(v=>v.id===id); if(!n) return viewHub();
@@ -1578,12 +1615,13 @@ const markEmpty = () => { const ed=noteEd(); ed?.classList.toggle('blank', !ed.t
 function storeNote(){
   const ed=noteEd(), ti=document.querySelector('.note-title'); if(!ed || !ti) return;
   const n=S.notes.find(v=>v.id===ed.dataset.note); if(!n) return;
-  const body=ed.innerText.replace(/\n{2,}/g, '\n').trim();
+  ed.classList.add('all'); // rows hidden by a filter are still found by search
+  const body=ed.innerText.replace(/\n{2,}/g, '\n').trim(); ed.classList.remove('all');
   n.text = body ? ti.value+'\n'+body : ti.value; n.html=ed.innerHTML; n.updated=Date.now();
   markEmpty(); saveSoon();
 }
 /* step: this change is undone on its own, not together with the typing around it */
-function saveNote(step){ noteKeep(step===true); storeNote(); }
+function saveNote(step){ tbSyncAll(); noteKeep(step===true); storeNote(); }
 /* undo for the open note. The browser's own history knows nothing of tables, photos and drawings put in by the app,
    so the note keeps its own: a copy of the body per step, a step being one tool or a run of typing */
 let hist=null; // {ed, html, caret, past, next, t, t0}
@@ -1615,7 +1653,9 @@ function noteStep(back){
   const h=histFor(), from=back ? h?.past : h?.next; if(!from?.length) return;
   (back ? h.next : h.past).push([h.html, caretPath(h.ed)]);
   const [html, caret]=from.pop();
+  const at=[...h.ed.querySelectorAll('table')].map(x=>x.scrollLeft);
   h.ed.innerHTML=h.html=html; h.caret=caret; h.t=0;
+  h.ed.querySelectorAll('table').forEach((x,i)=>x.scrollLeft=at[i]||0);
   caretTo(h.ed, caret); storeNote(); ntbSync(); keepCaret();
 }
 document.addEventListener('input', e=>{
@@ -1652,8 +1692,7 @@ document.execCommand('defaultParagraphSeparator', false, 'p');
 let noteRange=null; // where the caret was, so a tool tapped after the editor lost focus still lands there
 function ntbHTML(){
   const b = (cmd, icon, label) => `<button data-n="${cmd}" aria-label="${esc(label)}">${icon}</button>`;
-  return `<div class="ntb-cap ntb-pop ntb-table">${b('row+', IC.nRowAdd, t('tRowAdd'))}${b('col+', IC.nColAdd, t('tColAdd'))}${b('row-', IC.nRowDel, t('tRowDel'))}${b('col-', IC.nColDel, t('tColDel'))}${b('tdel', IC.trash, t('tTableDel'))}</div>
-    <div class="ntb-cap"><div class="ntb-main">${b('style', '<span class="gl">Aa</span>', t('tStyle'))}${b('photo', IC.nPhoto, t('tPhoto'))}${b('draw', IC.nDraw, t('tDraw'))}${b('check', IC.nCheck, t('tCheck'))}${b('table', IC.nTable, t('tTable'))}
+  return `<div class="ntb-cap"><div class="ntb-main">${b('style', '<span class="gl">Aa</span>', t('tStyle'))}${b('photo', IC.nPhoto, t('tPhoto'))}${b('draw', IC.nDraw, t('tDraw'))}${b('check', IC.nCheck, t('tCheck'))}${b('table', IC.nTable, t('tTable'))}
       ${b('list', IC.nList, t('tList'))}${b('ol', IC.nOl, t('tNum'))}${b('mark', IC.nMark, t('tMark'))}${b('undo', IC.nUndo, t('undo'))}${b('redo', IC.nRedo, t('tRedo'))}</div></div>`;
 }
 const ntb = document.getElementById('ntb');
@@ -1695,10 +1734,9 @@ ntb.addEventListener('click', e=>{
   if(c==='photo') return cameraOrGallery(b);
   if(c==='draw') return openDraw();
   if(c==='table'){
-    if(cell){ ntb.dataset.pop = ntb.dataset.pop==='table' ? '' : 'table'; return ntbSync(); }
+    if(cell) return openStyles('table');
     return insertTable();
   }
-  if(/^(row|col)[+-]$|^tdel$/.test(c)) return cell && editTable(cell, c);
   if(cell && NOT_IN_CELL.includes(c)) return;
   // text typed straight into the editor has no line of its own yet: give it one
   if(!cell && !noteBlock() && getSelection().anchorNode && ed.contains(getSelection().anchorNode)) cmd('formatBlock', 'p');
@@ -1751,47 +1789,182 @@ function keepBlock(){
   ntbSync(); keepCaret();
 }
 
-/* ---------- tables: plain cells, the first row is the heading ---------- */
+/* ---------- tables ----------
+   The cells hold what was typed. What the columns are (type, width, total, formula) and how the table looks is kept as JSON
+   in data-tb on the table itself; everything that follows from it (classes, results, the totals row) is put back by tbSync. */
 const NOT_IN_CELL=['check','list','ol'];
+const MAX_COLS=12, TB_W=[56,240], tbAutoW = c => c.t==='text' || c.t==='tag' ? 112 : c.t==='money' ? 100 : 84; // a column without a width of its own shares the room, but never gets narrower
+const TB_TYPES=['text','num','money','pct','date','check','tag'], TB_SUMS=['sum','avg','min','max','count'], TB_CUR=['€','$','₴','₽','£','zł'], TB_TAGS=['c','b','d','a','e'];
+const TB_OPS={mul:'×', add:'+', sub:'−', share:'', tax:''};
+const CELL_CLASS=/^(al-[lcr]|in-[1-4]|ld-[12]|bg-[a-d]|cb|ci|cs)$/;
+const tbNum = c => c.t==='num' || c.t==='money' || c.t==='pct';
 function noteCell(){
   const ed=noteEd(), n=getSelection().anchorNode, c=(n?.nodeType===1 ? n : n?.parentElement)?.closest('td');
   return c && ed?.contains(c) ? c : null;
 }
-const newCell = () => { const c=document.createElement('td'); c.append(document.createElement('br')); return c; };
-const newRow = n => { const r=document.createElement('tr'); for(let i=0;i<n;i++) r.append(newCell()); return r; };
-const MAX_COLS=5; // more would not fit a phone
+/* the same, also while the focus is in the panel's own field */
+function tbCell(){
+  const ed=noteEd(), n=noteRange?.startContainer, c=(n?.nodeType===1 ? n : n?.parentElement)?.closest('td');
+  return c && ed?.contains(c) ? c : null;
+}
+/* only a well-formed description gets in: notes also come from backups */
+function tbRead(tb){
+  let m; try{ m=JSON.parse(tb.dataset.tb); }catch{} if(!m || typeof m!=='object') m={};
+  const ids=new Set(), id=v=>typeof v==='string' && /^c\d{1,4}$/.test(v);
+  const c=(Array.isArray(m.c) ? m.c : []).filter(x=>x && id(x.i) && !ids.has(x.i) && ids.add(x.i)).map(x=>{
+    const o={i:x.i, t:TB_TYPES.includes(x.t) ? x.t : 'text'};
+    if(Number.isFinite(x.w)) o.w=Math.round(Math.max(TB_W[0], Math.min(TB_W[1], x.w)));
+    if(TB_SUMS.includes(x.s) && (tbNum(o) || x.s==='count')) o.s=x.s;
+    if(typeof x.n==='string') o.n=x.n.slice(0,60); // its heading while the header row is off
+    if(o.t==='money') o.u=TB_CUR.includes(x.u) ? x.u : TB_CUR[0];
+    if(tbNum(o) && Array.isArray(x.f) && Object.hasOwn(TB_OPS, x.f[0]) && x.f.slice(1).every(id)) o.f=x.f.slice(0,3);
+    if(o.t==='tag') o.o=(Array.isArray(x.o) ? x.o : []).filter(v=>Array.isArray(v) && typeof v[0]==='string' && TB_TAGS.includes(v[1])).map(v=>[v[0], v[1]]);
+    return o;
+  });
+  for(const x of c) if(x.f && (x.f.length<(TB_OPS[x.f[0]] ? 3 : 2) || !x.f.slice(1).every(v=>c.some(y=>y.i===v && tbNum(y))))) delete x.f;
+  const f=m.flt, flt=f && c.some(x=>x.i===f.i) && Array.isArray(f.v) && f.v.length ? {i:f.i, v:f.v.map(String)} : null;
+  return {c, head:m.head!==0, foot:m.foot!==0, zebra:m.zebra===1, grid:m.grid!==0, dens:/^[sl]$/.test(m.dens) ? m.dens : 'm', flt};
+}
+function tbWrite(tb, m){
+  const o={c:m.c}; for(const k of ['head','foot','grid']) if(!m[k]) o[k]=0;
+  if(m.zebra) o.zebra=1; if(m.dens!=='m') o.dens=m.dens; if(m.flt) o.flt=m.flt;
+  const s=JSON.stringify(o); if(tb.dataset.tb!==s) tb.dataset.tb=s;
+}
+const tbFreeId = c => { let n=1; while(c.some(x=>x.i==='c'+n)) n++; return 'c'+n; };
+const tbRows = tb => [...tb.rows].filter(r=>!r.classList.contains('tot'));
+const cellText = td => td.textContent.replace(/[\s  ]+/g, ' ').trim();
+function cellSet(td, s){
+  if(s ? td.textContent===s : td.childNodes.length===1 && td.firstChild.nodeName==='BR') return;
+  td.replaceChildren(s ? td.ownerDocument.createTextNode(s) : td.ownerDocument.createElement('br'));
+}
+function parseNum(s){
+  s=s.replace(/[\s  €$₴₽£%]|zł/g, '').replace('−','-').replace(',','.');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : null;
+}
+const okDay = s => /^\d{4}-\d\d-\d\d$/.test(s||'') && !isNaN(new Date(s+'T12:00')) ? s : '';
+/* 5.12, 5/12/2026 or 2026-12-05 */
+function parseDay(s){
+  if(okDay(s)) return s;
+  const m=/^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d\d))?$/.exec(s); if(!m || +m[2]<1 || +m[2]>12) return '';
+  const y=m[3] ? (m[3].length===2 ? 2000+ +m[3] : +m[3]) : new Date().getFullYear(), d=new Date(y, m[2]-1, +m[1], 12);
+  return d.getDate()===+m[1] ? `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}` : '';
+}
+const showDay = s => { const d=new Date(s+'T12:00'); return new Intl.DateTimeFormat(locale(), {day:'numeric', month:'short', ...(d.getFullYear()!==new Date().getFullYear() ? {year:'numeric'} : {})}).format(d); };
+const showNum = (v, pct) => new Intl.NumberFormat(locale(), {maximumFractionDigits:pct ? 1 : 2}).format(pct ? v*100 : v);
+/* what a cell is worth: a number, a string, or null when empty */
+function tbVal(m, rows, r, x, seen=[]){
+  const c=m.c[x], td=r.cells[x]; if(!c || !td) return null;
+  if(c.f){
+    if(seen.includes(x)) return null; seen=[...seen, x];
+    const [op, a, b]=c.f, at=i=>m.c.findIndex(q=>q.i===i), A=tbVal(m, rows, r, at(a), seen); if(typeof A!=='number' && (TB_OPS[op]==='' || op==='mul')) return null;
+    if(op==='tax') return A*1.2;
+    if(op==='share'){ const all=rows.reduce((s,q)=>s+(+tbVal(m, rows, q, at(a), seen)||0), 0); return all ? A/all : null; }
+    const B=tbVal(m, rows, r, at(b), seen);
+    if(op==='mul') return typeof B==='number' ? A*B : null;
+    return A==null && B==null ? null : op==='add' ? (A||0)+(B||0) : (A||0)-(B||0);
+  }
+  if(c.t==='check') return td.textContent.includes('✓') ? 1 : 0;
+  if(c.t==='date') return okDay(td.dataset.d) || cellText(td) || null;
+  if(tbNum(c)){ const n=parseNum(cellText(td)); return n==null ? null : c.t==='pct' ? n/100 : n; }
+  return cellText(td) || null;
+}
+function tbSum(m, rows, list, x, how){
+  const v=list.map(r=>tbVal(m, rows, r, x)).filter(q=>q!=null && q!=='');
+  if(how==='count') return m.c[x].t==='check' ? v.filter(Boolean).length : v.length;
+  const n=v.filter(q=>typeof q==='number'); if(!n.length) return null;
+  const s=n.reduce((a,b)=>a+b, 0); return how==='sum' ? s : how==='avg' ? s/n.length : Math[how](...n);
+}
+/* the word a row is filtered by */
+const tbLabel = (m, r, x) => m.c[x].t==='check' ? t(tbVal(m, [], r, x) ? 'tbYes' : 'tbNo') : cellText(r.cells[x]) || t('tbNone');
+function tbSync(tb){
+  const doc=tb.ownerDocument, m=tbRead(tb), live=tb.isConnected ? tbCell() : null, all=tbRows(tb), body=tb.tBodies[0];
+  if(!body || !all.length) return m;
+  const n=Math.max(1, ...all.map(r=>r.cells.length));
+  while(m.c.length<n) m.c.push({i:tbFreeId(m.c), t:'text'}); m.c.length=n;
+  for(const c of m.c) if(c.f && !c.f.slice(1).every(i=>m.c.some(q=>q.i===i))) delete c.f;
+  if(m.flt && !m.c.some(c=>c.i===m.flt.i)) m.flt=null;
+  const blank=()=>{ const c=doc.createElement('td'); c.append(doc.createElement('br')); return c; };
+  for(const r of all) while(r.cells.length<n) r.append(blank());
+  const rows=m.head ? all.slice(1) : all, cls=(el, s)=>{ if(el.className!==s) el.className=s; if(!s) el.removeAttribute('class'); };
+  // days typed by hand, ticks; tags keep their colour while the word is there
+  m.c.forEach((c,x)=>{
+    if(c.t==='date') for(const r of rows){ const td=r.cells[x]; if(!okDay(td.dataset.d) && td!==live){ const d=parseDay(cellText(td)); if(d) td.dataset.d=d; else delete td.dataset.d; } if(td.dataset.d) cellSet(td, showDay(td.dataset.d)); }
+    if(c.t==='check') for(const r of rows) cellSet(r.cells[x], r.cells[x].textContent.includes('✓') ? '✓' : '');
+    if(c.t==='tag'){ const now=[...new Set(rows.map(r=>cellText(r.cells[x])).filter(Boolean))]; c.o=c.o.filter(v=>now.includes(v[0]));
+      for(const w of now) if(!c.o.some(v=>v[0]===w)) c.o.push([w, TB_TAGS.find(k=>!c.o.some(v=>v[1]===k)) || TB_TAGS[c.o.length%5]]); }
+  });
+  // which rows are in sight; the one being written in always is
+  const fx=m.flt ? m.c.findIndex(c=>c.i===m.flt.i) : -1, mean=fx>=0 && tbNum(m.c[fx]) ? tbSum(m, rows, rows, fx, 'avg')||0 : 0;
+  const seen=rows.filter(r=>fx<0 || r.contains(live) || (tbNum(m.c[fx]) ? m.flt.v.some(v=>{ const q=tbVal(m, rows, r, fx); return q!=null && (v==='hi' ? q>mean : q<=mean); }) : m.flt.v.includes(tbLabel(m, r, fx))));
+  if(m.head) cls(all[0], '');
+  rows.forEach(r=>{ const i=seen.indexOf(r); cls(r, i<0 ? 'hid' : m.zebra && i%2 ? 'zb' : ''); });
+  all.forEach((r,y)=>[...r.cells].forEach((td,x)=>{
+    const c=m.c[x], keep=[...td.classList].filter(v=>CELL_CLASS.test(v)), th=m.head && !y; let u='';
+    if(th){ keep.push('th'); if(tbNum(c)) keep.push('nm'); if(c.t==='check') keep.push('ck'); if(x===fx) keep.push('flt'); }
+    else {
+      if(c.f){ const v=tbVal(m, rows, r, x); cellSet(td, v==null ? '' : showNum(v, c.t==='pct')); keep.push('calc'); }
+      if(tbNum(c)){ keep.push('nm'); if(tbVal(m, rows, r, x)!=null) u=c.t==='money' ? c.u : c.t==='pct' ? '%' : ''; }
+      if(c.t==='check'){ keep.push('ck'); if(td.textContent.includes('✓')) keep.push('yes'); }
+      if(c.t==='tag'){ const o=c.o.find(v=>v[0]===cellText(td)); if(o) keep.push('tg', 'tk-'+o[1]); }
+    }
+    if(c.t!=='date' || th) delete td.dataset.d;
+    if(u){ if(td.dataset.u!==u) td.dataset.u=u; } else if('u' in td.dataset) delete td.dataset.u;
+    cls(td, keep.join(' '));
+  }));
+  // the totals row, under everything
+  let tot=[...tb.rows].find(r=>r.classList.contains('tot'));
+  if(m.foot && m.c.some(c=>c.s)){
+    if(!tot){ tot=doc.createElement('tr'); tot.className='tot'; }
+    if(body.lastChild!==tot) body.append(tot);
+    while(tot.cells.length<n) tot.append(blank()); while(tot.cells.length>n) tot.lastChild.remove();
+    const first=m.c.findIndex(c=>!c.s);
+    m.c.forEach((c,x)=>{ const td=tot.cells[x], v=c.s ? tbSum(m, rows, seen, x, c.s) : null;
+      const s=c.s ? (v==null ? '0' : c.s==='count' ? String(v) : showNum(v, c.t==='pct')) : '', lb=c.s ? t('tb_'+c.s) : '', key=lb+'|'+s;
+      if(c.s){ if(td.children.length!==1 || td.firstChild.nodeName!=='SMALL' || td.textContent!==lb+s){ const sm=doc.createElement('small'); sm.textContent=lb; td.replaceChildren(sm, s); } }
+      else cellSet(td, x===first ? t('tbTotal') : '');
+      const u=c.s && c.s!=='count' ? (c.t==='money' ? c.u : c.t==='pct' ? '%' : '') : ''; if(u) td.dataset.u=u; else delete td.dataset.u;
+      cls(td, [...all[all.length-1].cells[x].classList].filter(v=>/^al-/.test(v)).concat(tbNum(c) ? 'nm' : c.t==='check' ? 'ck0' : []).join(' '));
+    });
+  } else tot?.remove();
+  const auto=m.c.some(c=>!c.w), wide=m.c.reduce((a,c)=>a+(c.w||tbAutoW(c)), 0);
+  cls(tb, [auto ? '' : 'fit', m.grid ? '' : 'nogrid', m.dens==='m' ? '' : 'dn-'+m.dens].filter(Boolean).join(' '));
+  const st=`--tc:${m.c.map(c=>c.w ? c.w+'px' : `minmax(${tbAutoW(c)}px,1fr)`).join(' ')};--tw:${wide}px`;
+  if(tb.getAttribute('style')!==st) tb.setAttribute('style', st);
+  tbWrite(tb, m); return m;
+}
+const tbSyncAll = () => noteEd()?.querySelectorAll('table').forEach(tbSync);
+const newCell = like => { const c=document.createElement('td'); c.append(document.createElement('br')); const al=[...(like?.classList||[])].find(v=>/^al-/.test(v)); if(al) c.className=al; return c; };
+const newRow = (n, like) => { const r=document.createElement('tr'); for(let i=0;i<n;i++) r.append(newCell(like?.cells[i])); return r; };
+/* the caret into a cell, and the table pulled sideways so the cell is in sight */
+function tbGo(td){ caretIn(td); noteRange=getSelection().getRangeAt(0).cloneRange(); tbReveal(td); }
+function tbReveal(td){
+  const tb=td.closest('table'), a=td.getBoundingClientRect(), b=tb.getBoundingClientRect();
+  if(a.right>b.right) tb.scrollLeft+=a.right-b.right+(td.nextElementSibling ? 24 : 0); else if(a.left<b.left) tb.scrollLeft-=b.left-a.left+(td.previousElementSibling ? 24 : 0);
+}
 function insertTable(){
   const tb=document.createElement('table'), body=document.createElement('tbody');
   body.append(newRow(2), newRow(2), newRow(2)); tb.append(body);
-  insertBlock(tb); caretIn(tb.querySelector('td')); ntb.dataset.pop='table'; keepBlock();
+  insertBlock(tb); tbGo(tb.querySelector('td')); keepBlock();
 }
 function dropTable(tb){
   let p=tb.nextElementSibling; if(p?.tagName!=='P'){ p=document.createElement('p'); p.append(document.createElement('br')); tb.after(p); }
-  tb.remove(); caretIn(p, false);
-}
-function editTable(cell, c){
-  const tb=cell.closest('table'), row=cell.parentNode, x=cell.cellIndex, y=row.rowIndex, rows=[...tb.rows], cols=row.cells.length; histFor();
-  if(c==='row+'){ const r=newRow(cols); row.after(r); caretIn(r.cells[0]); }
-  else if(c==='col+'){ if(cols>=MAX_COLS) return; rows.forEach(r=>r.cells[x].after(newCell())); caretIn(row.cells[x+1]); }
-  else if(c==='tdel' || (c==='row-' && rows.length===1) || (c==='col-' && cols===1)) dropTable(tb);
-  else if(c==='row-'){ row.remove(); caretIn(tb.rows[Math.min(y, rows.length-2)].cells[x]); }
-  else { rows.forEach(r=>r.cells[x].remove()); caretIn(row.cells[Math.min(x, cols-2)]); }
-  saveNote(true); ntbSync(); keepCaret();
+  tb.remove(); caretIn(p, false); noteRange=getSelection().getRangeAt(0).cloneRange();
 }
 /* Enter goes down the column, Tab goes to the next cell; past the last row there is a new one */
 function cellStep(cell, next){
-  const row=cell.parentNode, tb=cell.closest('table'); histFor();
-  let to = next ? cell.nextElementSibling || row.nextElementSibling?.cells[0] : row.nextElementSibling?.cells[cell.cellIndex];
-  if(!to){ const r=newRow(row.cells.length); row.after(r); to=r.cells[next ? 0 : cell.cellIndex]; saveNote(true); }
-  caretIn(to); ntbSync(); keepCaret();
+  const tb=cell.closest('table'), row=cell.parentNode, rows=tbRows(tb).filter(r=>!r.classList.contains('hid')); histFor();
+  if(row.classList.contains('tot')) return tbGo(rows[rows.length-1].cells[cell.cellIndex]);
+  let to = next && cell.nextElementSibling;
+  if(!to){ const x=next ? 0 : cell.cellIndex; let r=rows[rows.indexOf(row)+1]; if(!r){ r=newRow(row.cells.length, row); row.after(r); } to=r.cells[x]; }
+  tbGo(to); saveNote(true); ntbSync(); keepCaret();
 }
 document.addEventListener('keydown', e=>{
   if(!e.target.matches?.('.note-ed')) return;
   const cell=noteCell(), k=e.key.toLowerCase();
   if(e.key==='Tab' && cell){
     e.preventDefault();
-    const all=[...cell.closest('table').querySelectorAll('td')], i=all.indexOf(cell);
-    if(!e.shiftKey) cellStep(cell, true); else if(i) caretIn(all[i-1]);
+    const all=tbRows(cell.closest('table')).filter(r=>!r.classList.contains('hid')).flatMap(r=>[...r.cells]), i=all.indexOf(cell);
+    if(!e.shiftKey) cellStep(cell, true); else if(i>0) tbGo(all[i-1]);
   }
   else if((e.metaKey || e.ctrlKey) && !e.altKey && (k==='z' || k==='y')){ e.preventDefault(); noteStep(k==='z' && !e.shiftKey); }
 });
@@ -1800,6 +1973,9 @@ document.addEventListener('beforeinput', e=>{
   const cell=noteCell(), s=getSelection();
   if(e.inputType==='historyUndo' || e.inputType==='historyRedo'){ e.preventDefault(); return noteStep(e.inputType==='historyUndo'); }
   if(cell && e.inputType==='insertParagraph'){ e.preventDefault(); return cellStep(cell, false); }
+  // results, totals and ticks are not written by hand; a day goes away whole
+  if(cell && (cell.matches('.calc, .ck:not(.th)') || cell.parentNode.classList.contains('tot'))) return e.preventDefault();
+  if(cell?.dataset.d){ e.preventDefault(); if(/^delete/.test(e.inputType)){ histFor(); delete cell.dataset.d; cellSet(cell, ''); tbGo(cell); saveNote(true); } return; }
   // Backspace at the start of the line under a table steps into the table instead of pulling the line inside it
   if(e.inputType==='deleteContentBackward' && s.isCollapsed && !cell){
     let top=s.anchorNode; const ed=noteEd(); while(top && top.parentNode!==ed) top=top.parentNode;
@@ -1808,9 +1984,154 @@ document.addEventListener('beforeinput', e=>{
     if(r.toString()) return;
     e.preventDefault();
     if(bare(top) && top.nextElementSibling){ top.remove(); saveNote(true); }
-    caretIn([...tb.querySelectorAll('td')].pop()); ntbSync();
+    tbGo([...tbRows(tb).pop().cells].pop()); ntbSync();
   }
 });
+/* a tick is set by tapping it, without calling the keyboard up; days and tags are picked in the panel */
+let tbTap=null;
+document.addEventListener('mousedown', e=>{
+  const td=e.target.closest?.('.note-ed td'); tbTap=td && {td, was:document.activeElement===noteEd() && tbCell()===td};
+  if(td?.matches('.ck:not(.th)') && document.activeElement!==noteEd()) e.preventDefault();
+});
+document.addEventListener('click', e=>{
+  const td=e.target.closest?.('.note-ed td'), was=tbTap?.td===td && tbTap.was; if(!td || !getSelection().isCollapsed) return;
+  const tb=td.closest('table'), c=tbRead(tb).c[td.cellIndex], plain=td.classList.contains('th') || td.parentNode.classList.contains('tot');
+  if(c?.t==='check' && !plain){ histFor(); cellSet(td, td.textContent.includes('✓') ? '' : '✓'); if(document.activeElement===noteEd()) tbGo(td); saveNote(true); return; }
+  if(document.activeElement!==noteEd()) return;
+  // the browser has moved the caret but told of it only later: the panel and the keyboard must not go by the old place
+  const s=getSelection(); if(td.contains(s.anchorNode)) noteRange=s.getRangeAt(0).cloneRange(); else tbGo(td);
+  const pick=!plain && (c?.t==='date' || (c?.t==='tag' && c.o.length>0));
+  if(!stylesOn()){ if(pick){ openStyles('table'); tbAuto=true; tbPage(0); } }
+  else if(tsp.dataset.mode==='table' && !pick && (was || tbAuto)) closeStyles(); // a second tap on the cell: write in it
+});
+
+/* ---------- the table panel: Cell, Column, Table. It stands where the styles panel does and moves the same way ---------- */
+let tbScope='cell', tbFresh=false, tbAuto=false; // tbAuto: the panel came up by itself for a day or a tag
+const TB_ICON={text:'<b>T</b>', num:'<b>12</b>', pct:'<b>%</b>', date:IC.cal, check:IC.nCheck, tag:IC.tag};
+function tbPage(i, smooth){ const p=tsp.querySelector('.ts-pages'); p?.scrollTo({left:i*p.clientWidth, behavior:smooth ? 'smooth' : 'instant'}); }
+function tbName(tb, m, x){ return (m.head && cellText(tb.rows[0].cells[x])) || t('tbCol')+' '+(x+1); }
+function tbPresets(tb, m, x){
+  const raw=m.c.map((c,i)=>i).filter(i=>tbNum(m.c[i]) && !m.c[i].f), a=raw.includes(x) ? x : raw[0], s=tbNum(m.c[x]) ? x : a, N=i=>tbName(tb, m, i), out=[];
+  for(const b of raw) if(b!==a) for(const op of ['mul','add','sub']) out.push({f:[op, m.c[a].i, m.c[b].i], l:`${N(a)} ${TB_OPS[op]} ${N(b)}`, n:t('tbTotal'), like:m.c[a].t==='money' ? m.c[a] : m.c[b]});
+  if(s!=null) out.push({f:['share', m.c[s].i], l:t('tbShareOf').replace('%', N(s)), n:t('tbShare'), like:{t:'pct'}}, {f:['tax', m.c[s].i], l:N(s)+' + 20%', n:'+ 20%', like:m.c[s]});
+  return out;
+}
+const tbPicks = (tb, m, x) => tbNum(m.c[x]) ? [['hi', t('tbAbove')], ['lo', t('tbBelow')]] : [...new Set((m.head ? tbRows(tb).slice(1) : tbRows(tb)).map(r=>tbLabel(m, r, x)))].map(v=>[v, v]);
+function tbSorted(tb, m, x, down){
+  const all=tbRows(tb), rows=m.head ? all.slice(1) : all, key=new Map(rows.map(r=>[r, tbVal(m, rows, r, x)])), no=v=>v==null || v==='';
+  return rows.slice().sort((a,b)=>{ const p=key.get(a), q=key.get(b); if(no(p) || no(q)) return no(p)-no(q);
+    return (typeof p==='number' && typeof q==='number' ? p-q : String(p).localeCompare(String(q), locale(), {numeric:true}))*(down ? -1 : 1); });
+}
+/* the cells the colour, the weight and the alignment go to */
+function tbPicked(cell){
+  const tb=cell.closest('table'), m=tbRead(tb), rows=tbRows(tb), data=m.head ? rows.slice(1) : rows;
+  if(tbScope==='col') return data.map(r=>r.cells[cell.cellIndex]);
+  const row=cell.parentNode.classList.contains('tot') ? rows[rows.length-1] : cell.parentNode;
+  return tbScope==='row' ? [...row.cells] : [row.cells[cell.cellIndex]];
+}
+function tableHTML(){
+  return `<div class="ts-hd"><b class="tb-nm"></b><span><button data-tb="undo" aria-label="${esc(t('undo'))}">${IC.nUndo}</button><button data-tb="keys" aria-label="${esc(t('tKeys'))}">${IC.kbd}</button></span></div>
+    <div class="ts-tabs">${['tbCell','tbCol','tTable'].map((k,i)=>`<button data-tab="${i}" class="${i===1?'on':''}">${t(k)}</button>`).join('')}</div>
+    <div class="ts-pages"><div class="ts-pg"></div><div class="ts-pg"></div><div class="ts-pg"></div></div>`;
+}
+function tbPanel(){
+  const cell=tbCell(); if(!cell) return;
+  const tb=cell.closest('table'), m=tbRead(tb), x=cell.cellIndex, c=m.c[x]; if(!c) return;
+  const rows=tbRows(tb), data=m.head ? rows.slice(1) : rows, tot=cell.parentNode.classList.contains('tot'), th=m.head && cell.parentNode===rows[0], own=tbPicked(cell), has=k=>own.length>0 && own.every(q=>q.classList.contains(k));
+  const b=(a, html, on, cl='', label='')=>`<button class="${on?'on':''} ${cl}" data-tb="${esc(a)}"${label ? ` aria-label="${esc(label)}"` : ''}>${html}</button>`;
+  const g=(...q)=>`<div class="ts-g tb-g">${q.join('')}</div>`, r=(...q)=>`<div class="ts-r">${q.join('')}</div>`, sc=(k, q)=>`<div class="ts-r ts-sc" data-keep="${k}">${q.join('')}</div>`, pill=(a, html, on)=>b(a, html, on, 'ts-st tb-st');
+  const al=['l','c','r'].find(k=>has('al-'+k)) || (tbNum(c) ? 'r' : c.t==='check' ? 'c' : 'l'), bg=['a','b','c','d'].find(k=>has('bg-'+k)) || '';
+  const free=!th && !tot, today=iso(new Date()), tmr=iso(new Date(Date.now()+864e5));
+  const write = free && c.t==='date' ? r(g(b('day:'+today, t('today'), cell.dataset.d===today), b('day:'+tmr, t('tomorrow'), cell.dataset.d===tmr), `<label class="tb-day">${IC.cal}<input type="date" value="${okDay(cell.dataset.d)}" aria-label="${esc(t('tbDate'))}"></label>`))
+    : free && c.t==='tag' && c.o.length ? sc('tag', c.o.map(([w,k],i)=>b('tag:'+i, esc(w), cellText(cell)===w, 'ts-st tb-tag tk-'+k)))
+    : r(g(b('cb', '<span class="b">B</span>', has('cb'), '', t('tBold')), b('ci', '<span class="i">I</span>', has('ci'), '', t('tItalic')), b('cs', '<span class="s">S</span>', has('cs'), '', t('tStrike'))),
+        g(b('al:l', IC.tLeft, al==='l', '', t('tLeft')), b('al:c', IC.tCenter, al==='c', '', t('tCenter')), b('al:r', IC.tRight, al==='r', '', t('tRight'))));
+  const last=data.length<2, sorted=d=>data.length>1 && (()=>{ const s=tbSorted(tb, m, x, d), o=tbSorted(tb, m, x, !d); return s.every((q,i)=>q===data[i]) && !o.every((q,i)=>q===data[i]); })();
+  const full=m.c.length>=MAX_COLS, w=c.w || Math.round(cell.getBoundingClientRect().width), fx=m.flt?.i===c.i ? m.flt.v : [];
+  const pages=[
+    r(g(...[['cell','tbCell'],['row','tbRow'],['col','tbCol']].map(([k,l])=>b('scope:'+k, t(l), tbScope===k))))
+    +`<div class="ts-r">${['','a','b','c','d'].map((k,i)=>b('bg:'+k, `<i style="--c:${k ? `var(--m-${k})` : 'none'}"></i>`, bg===k, 'ts-dot mk'+(k ? '' : ' none'), t(k ? 'tbFill' : 'tbNoFill')+(k ? ' '+i : ''))).join('')}</div>`
+    +write
+    +r(g(b('row:up', IC.nRowAdd+t('tbUp'), 0, th ? 'off' : ''), b('row:down', IC.nRowAdd+t('tbDown')), b('row:dup', IC.nDup+t('tbCopy'), 0, th ? 'off' : '')))
+    +r(g(b('wipe', t('tbWipe')), b('row:del', t('tRowDel'), 0, 'del'+(th || last ? ' off' : '')))),
+    sc('type', TB_TYPES.flatMap(k=>k==='money' ? [pill('type:money', `<b>${c.u || (TB_CUR.includes(S.cur) ? S.cur : TB_CUR[0])}</b>`+t('tb_money'), c.t==='money'), ...(c.t==='money' ? TB_CUR.filter(q=>q!==c.u).map(q=>pill('cur:'+q, `<b>${q}</b>`)) : [])] : [pill('type:'+k, TB_ICON[k]+t('tb_'+k), c.t===k)]))
+    +sc('sum', [pill('sum:', t('tbNoSum'), !c.s), ...TB_SUMS.filter(k=>tbNum(c) || k==='count').map(k=>pill('sum:'+k, t('tb_'+k), c.s===k))])
+    +r(g(b('sort:0', IC.tbUp, sorted(false), '', t('tbAsc')), b('sort:1', IC.tbDown, sorted(true), '', t('tbDesc'))),
+       g(b('col:L', IC.tbLeft, 0, x ? '' : 'off', t('tbMoveL')), b('col:R', IC.tbRight, 0, x<m.c.length-1 ? '' : 'off', t('tbMoveR'))),
+       g(b('col:add', IC.nColAdd, 0, full ? 'off' : '', t('tColAdd')), b('col:del', IC.trash, 0, 'del'+(m.c.length<2 ? ' off' : ''), t('tColDel'))))
+    +r(`<div class="ts-size tb-w">${t('tbWidth')}<div class="ts-track" role="slider" aria-label="${esc(t('tbWidth'))}" aria-valuemin="${TB_W[0]}" aria-valuemax="${TB_W[1]}" aria-valuenow="${w}" style="--p:${Math.max(0, Math.min(1, (w-TB_W[0])/(TB_W[1]-TB_W[0])))}"><i></i></div></div>`)
+    +(tbPresets(tb, m, x).length ? sc('fx', tbPresets(tb, m, x).map((p,i)=>b('fx:'+i, '<b>fx</b>'+esc(p.l), 0, 'ts-st tb-st'+(full ? ' off' : '')))) : `<div class="ts-lb tb-hint">${t('tbFxHint')}</div>`),
+    r(g(...[['head','tbHead'],['foot','tbFoot'],['zebra','tbZebra'],['grid','tbGrid']].map(([k,l])=>b('set:'+k, t(l), m[k]))))
+    +r(g(...[['s','tbTight'],['m','tbNormal'],['l','tbLoose']].map(([k,l])=>b('dens:'+k, t(l), m.dens===k))))
+    +`<div class="ts-lb">${t('tbOnly')}: ${esc(tbName(tb, m, x))}</div>`
+    +sc('flt', [...(m.flt ? [pill('flt0', IC.close+t('tbAll'))] : []), ...tbPicks(tb, m, x).map(([v,l],i)=>pill('flt:'+i, esc(l), fx.includes(v)))])
+    +r(g(b('row:end', IC.nRowAdd+t('tbRow')), b('col:end', IC.nColAdd+t('tbCol'), 0, full ? 'off' : ''), b('drop', IC.trash, 0, 'del', t('tTableDel')))),
+  ];
+  tsp.querySelector('.tb-nm').textContent=tbName(tb, m, x); tsp.querySelector('[data-tb="undo"]').classList.toggle('off', !hist?.past.length);
+  tsp.querySelectorAll('.ts-pg').forEach((p,i)=>{
+    if(p._h===pages[i]) return; const at={}; p.querySelectorAll('[data-keep]').forEach(q=>at[q.dataset.keep]=q.scrollLeft);
+    p.innerHTML=p._h=pages[i]; p.querySelectorAll('[data-keep]').forEach(q=>q.scrollLeft=at[q.dataset.keep]||0);
+  });
+  const tr=tsp.querySelector('.tb-w .ts-track');
+  tr.onpointerdown=e=>{
+    if(!e.isPrimary) return; e.stopPropagation(); try{ tr.setPointerCapture(e.pointerId); }catch{} histFor();
+    const move=ev=>{ const q=tr.getBoundingClientRect(), p=Math.max(0, Math.min(1, (ev.clientX-q.left)/q.width)), m=tbRead(tb); m.c[x].w=Math.round(TB_W[0]+p*(TB_W[1]-TB_W[0])); tbWrite(tb, m); tbSync(tb); tbReveal(cell); tr.style.setProperty('--p', p); };
+    tr.onpointermove=move; tr.onpointerup=tr.onpointercancel=()=>{ tr.onpointermove=tr.onpointerup=tr.onpointercancel=null; saveNote(true); tbPanel(); }; move(e);
+  };
+  const day=tsp.querySelector('.tb-day input'); if(day){ day.onclick=()=>{ try{ day.showPicker(); }catch{} }; day.onchange=()=>tbDo('day:'+day.value); }
+}
+function tbDo(a){
+  const cell=tbCell(); if(!cell) return;
+  const [k, v='']=[a.split(':')[0], a.slice(a.indexOf(':')+1)], tb=cell.closest('table'), m=tbRead(tb), x=cell.cellIndex, c=m.c[x], rows=tbRows(tb), data=m.head ? rows.slice(1) : rows;
+  const row=cell.parentNode.classList.contains('tot') ? rows[rows.length-1] : cell.parentNode; let go=null;
+  if(k==='keys') return closeStyles();
+  if(k==='scope'){ tbScope=v; return tbPanel(); }
+  if(document.activeElement!==noteEd()) noteFocus(false);
+  if(k==='undo'){ noteStep(true); const s=getSelection(); if(s.rangeCount && noteEd().contains(s.anchorNode)) noteRange=s.getRangeAt(0).cloneRange(); return stylesSync(); }
+  histFor();
+  const addCol=(at, col, name)=>{ m.c.splice(at, 0, {i:tbFreeId(m.c), ...col}); rows.forEach((r,y)=>{ const n=newCell(); if(m.head && !y && name) n.textContent=name; if(at) r.cells[at-1].after(n); else r.prepend(n); }); tb.querySelector('tr.tot')?.remove(); tbWrite(tb, m); return row.cells[at]; };
+  if(k==='bg' || k==='al'){ for(const q of tbPicked(cell).concat(k==='al' && tbScope==='col' && m.head ? rows[0].cells[x] : [])){ [...q.classList].filter(n=>n.startsWith(k+'-')).forEach(n=>q.classList.remove(n)); if(v) q.classList.add(k+'-'+v); } }
+  else if(/^c[bis]$/.test(k)){ const q=tbPicked(cell), on=!q.every(n=>n.classList.contains(k)); q.forEach(n=>n.classList.toggle(k, on)); }
+  else if(k==='wipe'){ for(const q of tbPicked(cell)){ q.className=''; delete q.dataset.d; if(!c.f || tbScope==='row') cellSet(q, ''); } go=cell; }
+  else if(k==='day'){ if(okDay(v)) cell.dataset.d=v; else { delete cell.dataset.d; cellSet(cell, ''); } go=cell; }
+  else if(k==='tag'){ const w=c.o[+v]?.[0]; cellSet(cell, cellText(cell)===w ? '' : w); go=cell; }
+  else if(k==='row'){
+    if(v==='del'){ const i=rows.indexOf(row), to=rows[i+1] || rows[i-1]; row.remove(); go=to.cells[x]; }
+    else { const n=v==='dup' ? row.cloneNode(true) : newRow(m.c.length, data.includes(row) ? row : null); if(v==='up') row.before(n); else (v==='end' ? rows[rows.length-1] : row).after(n); go=n.cells[v==='end' ? 0 : x]; }
+  }
+  else if(k==='col'){
+    if(v==='add' || v==='end') go=addCol(v==='end' ? m.c.length : x+1, {t:'text'});
+    else if(v==='del'){
+      const need=m.c.findIndex(q=>q.f?.slice(1).includes(c.i) && q!==c); if(need>=0) return toast(t('tbNeeded').replace('%', tbName(tb, m, x)).replace('%', tbName(tb, m, need)));
+      m.c.splice(x, 1); if(m.flt?.i===c.i) m.flt=null; [...tb.rows].forEach(r=>r.cells[x].remove()); tbWrite(tb, m); go=row.cells[Math.min(x, m.c.length-1)];
+    }
+    else { const to=x+(v==='L' ? -1 : 1); if(to<0 || to>=m.c.length) return; m.c.splice(to, 0, m.c.splice(x, 1)[0]); [...tb.rows].forEach(r=>{ const q=r.cells[x]; v==='L' ? r.cells[to].before(q) : r.cells[to].after(q); }); tbWrite(tb, m); go=cell; }
+  }
+  else if(k==='type' && v!==c.t){
+    const was=c.t, num=/^(num|money|pct)$/.test(v); if(!num){ const need=m.c.findIndex(q=>q.f?.slice(1).includes(c.i)); if(need>=0) return toast(t('tbNeeded').replace('%', tbName(tb, m, x)).replace('%', tbName(tb, m, need))); delete c.f; }
+    for(const r of data){ const q=r.cells[x], s=cellText(q); if(v==='check') cellSet(q, s && s!=='0' && s!==t('tbNo') ? '✓' : ''); else if(was==='check') cellSet(q, s ? (num ? '1' : t('tbYes')) : ''); delete q.dataset.d; }
+    c.t=v; delete c.u; delete c.o; if(v==='money') c.u=TB_CUR.includes(S.cur) ? S.cur : TB_CUR[0]; if(v==='tag') c.o=[]; if(!num && c.s!=='count') delete c.s; if(m.flt?.i===c.i) m.flt=null; tbWrite(tb, m);
+    if(v==='date') for(const r of data){ const d=parseDay(cellText(r.cells[x])); if(d) r.cells[x].dataset.d=d; }
+    go=cell;
+  }
+  else if(k==='cur'){ // results in the same money follow
+    const ids=[c.i]; for(let i=0;i<ids.length;i++) for(const q of m.c) if(q.t==='money' && q.f?.slice(1).includes(ids[i]) && !ids.includes(q.i)) ids.push(q.i);
+    for(const q of m.c) if(ids.includes(q.i)) q.u=v; S.cur=v; tbWrite(tb, m);
+  }
+  else if(k==='sum'){ if(v){ c.s=v; m.foot=true; } else delete c.s; tbWrite(tb, m); if(cell.parentNode.classList.contains('tot')) go=rows[rows.length-1].cells[x]; }
+  else if(k==='sort'){ const s=tbSorted(tb, m, x, v==='1'); (m.head ? rows[0].after(...s) : tb.tBodies[0].prepend(...s)); go=cell; }
+  else if(k==='fx'){ const p=tbPresets(tb, m, x)[+v]; if(!p) return; go=addCol(x+1, {t:p.like.t, ...(p.like.u ? {u:p.like.u} : {}), f:p.f, ...(p.like.t==='pct' ? {} : {s:'sum'})}, p.n); }
+  else if(k==='set'){
+    if(v==='head') m.c.forEach((q,i)=>{ const h=rows[0].cells[i]; if(m.head){ if(q.f || q.t==='check') q.n=cellText(h); } else if(q.n!=null){ cellSet(h, q.n); delete q.n; } });
+    m[v]=!m[v]; tbWrite(tb, m);
+  }
+  else if(k==='dens'){ m.dens=v; tbWrite(tb, m); }
+  else if(k==='flt'){ const w=tbPicks(tb, m, x)[+v]?.[0]; if(w==null) return; const now=m.flt?.i===c.i ? m.flt.v : [], n=now.includes(w) ? now.filter(q=>q!==w) : [...now, w]; m.flt=n.length ? {i:c.i, v:n} : null; tbWrite(tb, m); }
+  else if(k==='flt0'){ m.flt=null; tbWrite(tb, m); }
+  else if(k==='drop'){ dropTable(tb); saveNote(true); return closeStyles(); }
+  if(go) tbGo(go);
+  saveNote(true); if(go?.isConnected) tbReveal(go); tbPanel(); ntbSync(); keepCaret();
+}
 
 /* ---------- drawing ---------- */
 const DW_COLORS=['#1C2230','#7A808C','#A3392B','#F0563C','#EDA53B','#F5D33F','#3F7A4B','#7CC05A','#00B8F0','#2F6DB5','#7A559E','#E985B5'];
@@ -2127,13 +2448,13 @@ function noteFocus(keys){
   if(r){ const s=getSelection(); s.removeAllRanges(); s.addRange(r); noteRange=r; } else caretIn(ed.lastElementChild || ed);
 }
 const backPage = !window.Capacitor?.isNativePlatform?.() && !/iPhone|iPad|iPod/.test(navigator.userAgent); // Android and desktop browsers: "back" walks the history
-function openStyles(){
+function openStyles(mode='style'){
   if(stylesOn() || !noteEd()) return;
-  if(tsp.dataset.lang!==S.lang){ tsp.innerHTML=stylesHTML(); tsp.dataset.lang=S.lang; stylesWire(); }
-  noteFocus(false); ntb.dataset.pop=''; tsp.style.removeProperty('--y');
+  if(tsp.dataset.lang!==S.lang || tsp.dataset.mode!==mode){ tsp.innerHTML = mode==='table' ? tableHTML() : stylesHTML(); tsp.dataset.lang=S.lang; tsp.dataset.mode=mode; stylesWire(); if(mode==='table') tbFresh=true; }
+  tbAuto=false; noteFocus(false); tsp.style.removeProperty('--y');
   document.getElementById('phone').classList.add('styles'); tsp.setAttribute('aria-hidden','false');
   if(backPage && !history.state?.styles) history.pushState({styles:true}, '');
-  barSync(); stylesSync(); keepCaret();
+  stylesSync(); if(tbFresh){ tbFresh=false; tbPage(1); } barSync(); keepCaret(); // the table panel starts at the column
 }
 function closeStyles(keys=true){
   if(!stylesOn()) return;
@@ -2146,6 +2467,7 @@ if(history.state?.styles) history.replaceState(null, '');
 addEventListener('popstate', ()=>{ if(!history.state?.styles) closeStyles(); });
 function stylesSync(){
   if(!stylesOn()) return;
+  if(tsp.dataset.mode==='table'){ if(tbCell()) tbPanel(); else closeStyles(); return; }
   const x=textState(), el=x.line, cell=el?.tagName==='TD' || !!el?.closest('td'), list=el?.closest('ul, ol'), cls=f=>[...(el?.classList||[])].find(c=>c.startsWith(f)) || '';
   const on={b:x.b, i:x.i, u:x.u, s:x.s, f:x.f||'', k:x.k||'', m:x.m||'', kind:lineKind(el), al:cls('al-'), ld:cls('ld-'), list:!list ? '' : list.tagName==='OL' ? 'ol' : list.classList.contains('chk') ? 'chk' : 'ul'};
   tsp.querySelectorAll('[data-s]').forEach(b=>{ const k=b.dataset.s;
@@ -2167,6 +2489,7 @@ tsp.addEventListener('mousedown', e=>{ if(!e.target.closest('input')) e.preventD
 tsp.addEventListener('click', e=>{
   const tab=e.target.closest('[data-tab]'), b=e.target.closest('[data-s]');
   if(tab){ const p=tsp.querySelector('.ts-pages'); return p.scrollTo({left:tab.dataset.tab*p.clientWidth, behavior:'smooth'}); }
+  const tb=e.target.closest('[data-tb]'); if(tb) return tbDo(tb.dataset.tb);
   if(!b) return;
   const k=b.dataset.s, v=b.dataset.v;
   if(k==='keys') return closeStyles();
@@ -2183,6 +2506,8 @@ tsp.addEventListener('click', e=>{
 });
 function stylesWire(){
   const num=tsp.querySelector('.ts-num'), tr=tsp.querySelector('.ts-track'), pages=tsp.querySelector('.ts-pages');
+  pages.addEventListener('scroll', ()=>{ const p=Math.round(pages.scrollLeft/Math.max(1, pages.clientWidth)); tsp.querySelectorAll('[data-tab]').forEach((b,i)=>b.classList.toggle('on', i===p)); }, {passive:true});
+  if(!num) return; // the table panel has no text size
   // by hand: the text follows as soon as the number makes sense
   const typed = () => { const z=parseInt(num.value, 10); return z>=SIZE_MIN && z<=SIZE_MAX ? z : 0; };
   num.onfocus=()=>{ tsp.classList.add('typing'); pages.scrollLeft=0; num.select(); };
@@ -2194,7 +2519,6 @@ function stylesWire(){
   tr.onpointerdown=e=>{ if(!e.isPrimary) return; e.stopPropagation(); try{ tr.setPointerCapture(e.pointerId); }catch{} if(document.activeElement!==noteEd()) noteFocus(false); z=-1; at(e); };
   tr.onpointermove=e=>{ if(z) at(e); };
   tr.onpointerup=tr.onpointercancel=()=>{ if(z){ z=0; stylesDone(); } };
-  pages.addEventListener('scroll', ()=>{ const p=Math.round(pages.scrollLeft/Math.max(1, pages.clientWidth)); tsp.querySelectorAll('[data-tab]').forEach((b,i)=>b.classList.toggle('on', i===p)); }, {passive:true});
 }
 /* pulled down by any part of it; a mouse also turns the pages, which a finger does natively */
 (()=>{
@@ -2259,28 +2583,30 @@ function pickPhoto(shoot){
   };
   inp.click();
 }
+let tbLeft=null;
 /* lit buttons follow the caret */
 function ntbSync(){
   if(!ntb.firstChild) return;
   const ed=noteEd(), inEd=!!ed && document.activeElement===ed, blk=inEd ? noteBlock() : null, cell=inEd ? noteCell() : null;
   const on={ mark:inEd && !!textState().m, check:!!blk?.closest('ul.chk'), list:!!blk?.closest('ul:not(.chk)'), ol:!!blk?.closest('ol'),
     table:!!cell };
-  if(ntb.dataset.pop==='table' && inEd && !cell) ntb.dataset.pop='';
-  const full=cell?.parentNode.cells.length>=MAX_COLS;
   ntb.querySelectorAll('[data-n]').forEach(b=>{ const c=b.dataset.n;
-    b.classList.toggle('on', !!on[c]); b.classList.toggle('off', cell ? NOT_IN_CELL.includes(c) || (full && c==='col+') : false); });
+    b.classList.toggle('on', !!on[c]); b.classList.toggle('off', !!cell && NOT_IN_CELL.includes(c)); });
 }
 document.addEventListener('selectionchange', ()=>{
   const ed=noteEd(), s=getSelection();
   if(ed && s.rangeCount && ed.contains(s.anchorNode)) noteRange=s.getRangeAt(0).cloneRange();
   ntbSync(); stylesSync();
+  // a cell was left: days typed in it are read, its row may go out of the filter
+  const now=tbCell(), was=tbLeft; tbLeft=now;
+  if(was && was!==now && was.isConnected){ const tb=was.closest('table'), old=tb.outerHTML; tbSync(tb); if(tb.outerHTML!==old) saveNote(); }
 });
 /* the strip shows while the title or the note has focus */
 function ntbFocus(){
   const a=document.activeElement, on=!!a?.matches?.('.note-ed, .note-title') || (stylesOn() && tsp.contains(a));
   if(stylesOn() && (!on || a.matches('.note-title'))) closeStyles(false);
   document.getElementById('phone').classList.toggle('note-edit', on);
-  if(on){ ntbBuild(); histFor(); } else ntb.dataset.pop='';
+  if(on){ ntbBuild(); histFor(); }
   ntbSync();
 }
 document.addEventListener('focusin', ntbFocus);
