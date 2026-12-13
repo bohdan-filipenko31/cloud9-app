@@ -421,9 +421,8 @@ input,textarea,select{font:inherit;color:inherit}
 .note-ed hr{border:0;height:3px;width:32px;margin:20px 0;background:var(--sage);border-radius:0}
 .note-ed figure{margin:4px 0 12px}
 .note-ed figure img{display:block;max-width:100%;border-radius:var(--r-card)}
-/* a drawing has no paper of its own: ink on the note. It is kept in light-theme ink, and the dark theme turns it over */
-.note-ed figure.draw img{width:100%;border-radius:0;cursor:pointer}
-:root[data-theme="dark"] :is(.note-ed figure.draw img, .dr-canvas, .dr-ink i){filter:invert(1) hue-rotate(180deg)}
+/* a drawing lies in the note on its white sheet, in both themes */
+.note-ed figure.draw img{width:100%;border-radius:4px;background:#fff;cursor:pointer}
 .note-ed table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:4px 0 12px;border:1px solid var(--line);border-radius:var(--r-btn);overflow:hidden;font-size:16px;line-height:1.4}
 .note-ed td{height:40px;padding:8px 11px;vertical-align:top;border:0 solid var(--line);border-width:0 1px 1px 0}
 .note-ed td:last-child{border-right-width:0}
@@ -522,7 +521,7 @@ input,textarea,select{font:inherit;color:inherit}
 .tsp.typing :is(.ts-tabs, .ts-r:not(.ts-szr)){display:none}
 .tsp.typing .ts-pages{overflow:hidden}
 
-/* drawing: a full sheet over the note, with its own capsule of ink */
+/* drawing: a white sheet over the whole note, with colours, thickness and tools in a tray under it */
 .dr-pad{position:absolute;inset:0;z-index:75;background:var(--bg);display:flex;flex-direction:column;
   opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1), visibility 0s .3s}
 .dr-pad.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
@@ -532,16 +531,33 @@ input,textarea,select{font:inherit;color:inherit}
 .dr-top .sp{flex:1}
 .dr-top .ok{color:var(--accent);font-weight:700} .dr-top .del{color:var(--danger)}
 .dr-top button:disabled{opacity:.3}
-.dr-canvas{display:block;flex:1;min-height:0;width:100%;touch-action:none;cursor:crosshair}
-.dr-cap{display:flex;align-items:center;height:56px;margin:8px 12px calc(max(var(--sab), 8px) + 6px);padding:0 8px;border-radius:28px;background:var(--bar);box-shadow:inset 0 0 0 1px var(--bar-rim), 0 10px 26px rgba(0,0,0,.14)}
-.dr-cap button{flex:1;min-width:0;height:56px;display:grid;place-items:center;color:var(--text)}
-.dr-cap svg{width:25px;height:25px}
-.dr-cap button.on[data-d="erase"]{color:var(--accent)}
-.dr-cap > i{flex:none;width:1px;height:26px;margin:0 4px;background:var(--bar-rim)}
-.dr-ink{border-radius:50%} .dr-ink i{width:24px;height:24px;border-radius:50%;background:var(--c);transition:box-shadow .15s}
-.dr-ink.on i{box-shadow:0 0 0 2.5px #F2F0EB, 0 0 0 4.5px var(--c)}
-:root[data-theme="dark"] .dr-ink.on i{box-shadow:0 0 0 2.5px #D0D2D7, 0 0 0 4.5px var(--c)}
-.dr-w i{border-radius:50%;background:var(--text-3)} .dr-w.on i{background:var(--text)}
+.dr-canvas{display:block;flex:1;min-height:0;width:100%;background:#fff;border-radius:14px 14px 0 0;margin-bottom:-22px;touch-action:none;cursor:crosshair}
+.dw-tray{--tray:#F2F0EB;position:relative;flex:none;background:var(--tray);border-radius:22px 22px 0 0;padding:0 max(16px, calc(50% - 230px)) max(calc(var(--sab) - 8px), 12px);box-shadow:0 -8px 30px rgba(0,0,0,.14)}
+:root[data-theme="dark"] .dw-tray{--tray:#2A2723}
+.dw-cols{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+.dw-sw{width:32px;height:44px;display:grid;place-items:center}
+.dw-sw i{width:25px;height:25px;border-radius:50%;background:var(--c);box-shadow:0 0 0 .5px var(--text-3)}
+.dw-sw.on i{box-shadow:0 0 0 2.5px var(--tray), 0 0 0 4.5px var(--text)}
+.dw-size{display:flex;align-items:center;gap:12px;height:40px}
+.dw-size::before, .dw-size::after{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--text-2)} .dw-size::after{width:15px;height:15px}
+.dw-size input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:40px;margin:0;background:none;touch-action:none}
+.dw-size input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--text-3)}
+.dw-size input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.dw-tools{display:flex;justify-content:center;gap:4px;height:116px;clip-path:inset(-60px -20px 0)}
+.dw-tool{position:relative;flex:1 1 0;max-width:66px;min-width:0;height:100%}
+.dw-tool svg{position:absolute;left:50%;top:32px;width:54px;height:135px;margin-left:-27px;transition:transform .32s cubic-bezier(.22,1.12,.36,1);filter:drop-shadow(2px 3px 3px rgba(0,0,0,.28))}
+.dw-tool:active svg{transform:translateY(-8px)} .dw-tool[aria-pressed="true"] svg{transform:translateY(-22px)}
+.dw-ring{position:relative;flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;align-self:center}
+.dw-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:conic-gradient(from 20deg,#F0A13C,#E4573D,#C44BB0,#6A5AE0,#2F8DE0,#35C08A,#A8D84A,#F0A13C);-webkit-mask:radial-gradient(circle,#0000 16px,#000 16.6px);mask:radial-gradient(circle,#0000 16px,#000 16.6px)}
+.dw-ring i{width:27px;height:27px;border-radius:50%;background:var(--c);box-shadow:0 0 0 .5px var(--text-3)}
+/* all the colours, over the tray */
+.dw-pop{position:absolute;left:max(16px, calc(50% - 230px));right:max(16px, calc(50% - 230px));bottom:calc(100% + 12px);padding:14px;border-radius:20px;background:var(--tray);box-shadow:var(--float-shadow), inset 0 0 0 1px var(--bar-rim);
+  opacity:0;visibility:hidden;transform:translateY(10px) scale(.98);transform-origin:50% 100%;transition:opacity .16s, transform .25s cubic-bezier(.22,1.12,.36,1), visibility 0s .2s}
+.dw-pop.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.dw-grid{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:4px}
+.dw-grid .dw-sw{width:44px} .dw-grid .dw-sw i{width:32px;height:32px}
+.dw-own{position:relative;display:flex;align-items:center;justify-content:center;height:44px;margin-top:8px;border-radius:var(--r-btn);background:var(--pill);font-size:15px;font-weight:600}
+.dw-own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 
 .phone.note-mode .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .card{background:var(--surface);border-radius:var(--r-card);padding:4px 0;margin-bottom:14px;
@@ -983,6 +999,14 @@ button.srow:active{background:var(--pill)}
   <div class="ntb" id="ntb"></div>
   <div class="tsp" id="tsp" aria-hidden="true"></div>
   <div class="dr-pad" id="drawPad" aria-hidden="true"></div>
+  <!-- shading of the drawing tools -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="dwBody"><stop offset="0" stop-color="#3A3B3E"/><stop offset=".16" stop-color="#6E6F73"/><stop offset=".34" stop-color="#55565A"/><stop offset=".7" stop-color="#3B3C40"/><stop offset="1" stop-color="#27282B"/></linearGradient>
+    <linearGradient id="dwMetal"><stop offset="0" stop-color="#6B6D72"/><stop offset=".22" stop-color="#D9DBDF"/><stop offset=".48" stop-color="#97999E"/><stop offset=".52" stop-color="#B9BBC0"/><stop offset=".8" stop-color="#74767B"/><stop offset="1" stop-color="#4C4E52"/></linearGradient>
+    <linearGradient id="dwWood"><stop offset="0" stop-color="#A48A6E"/><stop offset=".35" stop-color="#DCC3A3"/><stop offset=".7" stop-color="#BFA282"/><stop offset="1" stop-color="#8E7459"/></linearGradient>
+    <linearGradient id="dwRub"><stop offset="0" stop-color="#B9B6B2"/><stop offset=".2" stop-color="#EFEDEA"/><stop offset=".75" stop-color="#D6D3CF"/><stop offset="1" stop-color="#A5A29E"/></linearGradient>
+    <linearGradient id="dwShade"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".28" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  </defs></svg>
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-hidden="true"></aside>
   <div class="toast glass" id="toast"><span></span><button></button></div>
@@ -1027,7 +1051,7 @@ const I18N = {
     tStyle:'Стиль', tList:'Список', tHeading:'Заголовок', tBold:'Жирный', tItalic:'Курсив',
     tStrike:'Зачёркнутый', tNum:'Нумерация', tQuote:'Цитата', tUnder:'Подчеркнуть', tMark:'Маркер',
     tRedo:'Вернуть',
-    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Рисунок', tTable:'Таблица', tRowAdd:'Добавить строку', tColAdd:'Добавить столбец', tRowDel:'Удалить строку', tColDel:'Удалить столбец', tTableDel:'Удалить таблицу', tShoot:'Снять фото', tGallery:'Загрузить с устройства', tErase:'Ластик', tInk:'Цвет', tWidth:'Толщина', noRoom:'Не хватает места на телефоне', tText:'Текст', tPara:'Абзац', tColour:'Цвет', tFSans:'Обычный', tFSerif:'Книжный', tFMono:'Печатный', tClear:'Убрать стиль', tSize:'Размер текста', tSub:'Подзаголовок', tCode:'Код', tOut:'Меньше отступ', tInd:'Больше отступ', tLeft:'По левому краю', tCenter:'По центру', tRight:'По правому краю', tTight:'Плотные строки', tLoose:'Свободные строки', tNoMark:'Без маркера', tKeys:'Вернуть клавиатуру',
+    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Рисунок', tTable:'Таблица', tRowAdd:'Добавить строку', tColAdd:'Добавить столбец', tRowDel:'Удалить строку', tColDel:'Удалить столбец', tTableDel:'Удалить таблицу', tShoot:'Снять фото', tGallery:'Загрузить с устройства', tErase:'Ластик', tPencil:'Карандаш', tPen:'Перо', tMarker:'Маркер', tOwn:'Свой цвет', tInk:'Цвет', tWidth:'Толщина', noRoom:'Не хватает места на телефоне', tText:'Текст', tPara:'Абзац', tColour:'Цвет', tFSans:'Обычный', tFSerif:'Книжный', tFMono:'Печатный', tClear:'Убрать стиль', tSize:'Размер текста', tSub:'Подзаголовок', tCode:'Код', tOut:'Меньше отступ', tInd:'Больше отступ', tLeft:'По левому краю', tCenter:'По центру', tRight:'По правому краю', tTight:'Плотные строки', tLoose:'Свободные строки', tNoMark:'Без маркера', tKeys:'Вернуть клавиатуру',
     photoFail:'Не удалось открыть фото',
   },
   en:{
@@ -1052,7 +1076,7 @@ const I18N = {
     tStyle:'Style', tList:'List', tHeading:'Heading', tBold:'Bold', tItalic:'Italic',
     tStrike:'Strikethrough', tNum:'Numbers', tQuote:'Quote', tUnder:'Underline', tMark:'Highlight',
     tRedo:'Redo',
-    tPhoto:'Camera', tCheck:'Checkbox', tDraw:'Drawing', tTable:'Table', tRowAdd:'Add row', tColAdd:'Add column', tRowDel:'Delete row', tColDel:'Delete column', tTableDel:'Delete table', tShoot:'Take photo', tGallery:'Upload from device', tErase:'Eraser', tInk:'Colour', tWidth:'Thickness', noRoom:'Not enough space on the phone', tText:'Text', tPara:'Paragraph', tColour:'Colour', tFSans:'Plain', tFSerif:'Book', tFMono:'Mono', tClear:'Clear style', tSize:'Text size', tSub:'Subheading', tCode:'Code', tOut:'Less indent', tInd:'More indent', tLeft:'Align left', tCenter:'Centre', tRight:'Align right', tTight:'Tight lines', tLoose:'Loose lines', tNoMark:'No highlight', tKeys:'Back to keyboard',
+    tPhoto:'Camera', tCheck:'Checkbox', tDraw:'Drawing', tTable:'Table', tRowAdd:'Add row', tColAdd:'Add column', tRowDel:'Delete row', tColDel:'Delete column', tTableDel:'Delete table', tShoot:'Take photo', tGallery:'Upload from device', tErase:'Eraser', tPencil:'Pencil', tPen:'Pen', tMarker:'Marker', tOwn:'Custom colour', tInk:'Colour', tWidth:'Thickness', noRoom:'Not enough space on the phone', tText:'Text', tPara:'Paragraph', tColour:'Colour', tFSans:'Plain', tFSerif:'Book', tFMono:'Mono', tClear:'Clear style', tSize:'Text size', tSub:'Subheading', tCode:'Code', tOut:'Less indent', tInd:'More indent', tLeft:'Align left', tCenter:'Centre', tRight:'Align right', tTight:'Tight lines', tLoose:'Loose lines', tNoMark:'No highlight', tKeys:'Back to keyboard',
     photoFail:'Couldn’t open the photo',
   },
   uk:{
@@ -1077,7 +1101,7 @@ const I18N = {
     tStyle:'Стиль', tList:'Список', tHeading:'Заголовок', tBold:'Жирний', tItalic:'Курсив',
     tStrike:'Закреслений', tNum:'Нумерація', tQuote:'Цитата', tUnder:'Підкреслити', tMark:'Маркер',
     tRedo:'Повернути',
-    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Малюнок', tTable:'Таблиця', tRowAdd:'Додати рядок', tColAdd:'Додати стовпець', tRowDel:'Видалити рядок', tColDel:'Видалити стовпець', tTableDel:'Видалити таблицю', tShoot:'Зняти фото', tGallery:'Завантажити з пристрою', tErase:'Гумка', tInk:'Колір', tWidth:'Товщина', noRoom:'Не вистачає місця на телефоні', tText:'Текст', tPara:'Абзац', tColour:'Колір', tFSans:'Звичайний', tFSerif:'Книжковий', tFMono:'Друкований', tClear:'Прибрати стиль', tSize:'Розмір тексту', tSub:'Підзаголовок', tCode:'Код', tOut:'Менший відступ', tInd:'Більший відступ', tLeft:'Ліворуч', tCenter:'По центру', tRight:'Праворуч', tTight:'Щільні рядки', tLoose:'Вільні рядки', tNoMark:'Без маркера', tKeys:'Повернути клавіатуру',
+    tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Малюнок', tTable:'Таблиця', tRowAdd:'Додати рядок', tColAdd:'Додати стовпець', tRowDel:'Видалити рядок', tColDel:'Видалити стовпець', tTableDel:'Видалити таблицю', tShoot:'Зняти фото', tGallery:'Завантажити з пристрою', tErase:'Гумка', tPencil:'Олівець', tPen:'Перо', tMarker:'Маркер', tOwn:'Свій колір', tInk:'Колір', tWidth:'Товщина', noRoom:'Не вистачає місця на телефоні', tText:'Текст', tPara:'Абзац', tColour:'Колір', tFSans:'Звичайний', tFSerif:'Книжковий', tFMono:'Друкований', tClear:'Прибрати стиль', tSize:'Розмір тексту', tSub:'Підзаголовок', tCode:'Код', tOut:'Менший відступ', tInd:'Більший відступ', tLeft:'Ліворуч', tCenter:'По центру', tRight:'Праворуч', tTight:'Щільні рядки', tLoose:'Вільні рядки', tNoMark:'Без маркера', tKeys:'Повернути клавіатуру',
     photoFail:'Не вдалося відкрити фото',
   }
 };
@@ -1176,7 +1200,6 @@ const IC = {
   nColAdd: sv('<rect x="4" y="3.5" width="7" height="17" rx="2.2"/><path d="M14.5 12h6M17.5 9v6"/>'),
   nRowDel: sv('<rect x="3.5" y="4" width="17" height="7" rx="2.2"/><path d="M9 17.5h6"/>'),
   nColDel: sv('<rect x="4" y="3.5" width="7" height="17" rx="2.2"/><path d="M14.5 12h6"/>'),
-  nErase: sv('<path d="m14.2 4.5 5.3 5.3a1.7 1.7 0 0 1 0 2.4L12.2 19.5H8.3l-3.8-3.8a1.7 1.7 0 0 1 0-2.4l7.3-8.8a1.7 1.7 0 0 1 2.4 0z"/><path d="m8.6 8.6 6.8 6.8M12 19.5h8"/>'),
   nOl: sv('<path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10"/><g fill="currentColor" stroke="none" font-family="Golos Text, sans-serif" font-size="6.5" font-weight="800"><text x="3" y="8.8">1</text><text x="3" y="14.3">2</text><text x="3" y="19.8">3</text></g>'),
   kbd: sv('<rect x="2.5" y="5" width="19" height="13" rx="3"/><path d="M6.5 9h.01M10.2 9h.01M13.8 9h.01M17.5 9h.01M6.5 12h.01M10.2 12h.01M13.8 12h.01M17.5 12h.01M8.5 15h7"/>'),
   tLeft: sv('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'),
@@ -1790,80 +1813,147 @@ document.addEventListener('beforeinput', e=>{
 });
 
 /* ---------- drawing ---------- */
-const INKS=['#1C2230','#A3392B','#2F6DB5','#3F7A4B','#96640F'], NIBS=[2.5, 5, 10];
-let dr=null; // the open sheet: {fig, at, base, strokes, undone, ink, nib, erase}
+const DW_COLORS=['#1C2230','#7A808C','#A3392B','#F0563C','#EDA53B','#F5D33F','#3F7A4B','#7CC05A','#00B8F0','#2F6DB5','#7A559E','#E985B5'];
+const DW_ROW=DW_COLORS.filter((_,i)=>![1,7,11].includes(i)); // the nine always in sight
+// every tool keeps its own colour and thickness while the app is open
+const DW={
+  pencil:{name:'tPencil', c:'#EDA53B', w:4, min:1.5, max:14},
+  pen:{name:'tPen', c:'#1C2230', w:4, min:1.5, max:12},
+  marker:{name:'tMarker', c:'#00B8F0', w:20, min:8, max:44},
+  eraser:{name:'tErase', w:26, min:8, max:70},
+};
+const DW_ART={
+  pencil:`<path d="M30 0c1.6 0 2 1 2.4 2.4L41 31H19L27.600 2.400C28 1 28.400 0 30 0Z" fill="var(--c)"/><path d="M19 31h22l14 48v12H5V79Z" fill="url(#dwWood)"/><path d="M27.600 2.400 19 31h22L32.400 2.400C31 0 29 0 27.600 2.400Z" fill="url(#dwShade)"/>
+    <path d="M5 82c4-7 10-7 13 1 4-8 20-8 24 0 3-8 9-8 13-1v70H5Z" fill="#3B3C40"/><path d="M18 83c4-8 20-8 24 0v69H18Z" fill="#54555A"/><path d="M42 83c3-8 9-8 13-1v70H42Z" fill="#28292C"/>`,
+  pen:`<path d="M30 0c2.500 18 16 40 17 58l-4 24H17l-4-24C14 40 27.500 18 30 0Z" fill="url(#dwMetal)"/><path d="M30 4v56" stroke="#2B2C2F" stroke-width="1.300"/><circle cx="30" cy="62" r="4" fill="#1C1D1F"/>
+    <rect x="11" y="80" width="38" height="8" rx="2" fill="var(--c)"/><rect x="11" y="80" width="38" height="8" rx="2" fill="url(#dwShade)"/><path d="M8 88h44l3 62H5Z" fill="url(#dwBody)"/><rect x="27" y="112" width="6" height="40" rx="3" fill="#17181A"/>`,
+  marker:`<path d="M20 6 40 0v22H20Z" fill="var(--c)"/><path d="M20 6 40 0v22H20Z" fill="url(#dwShade)"/><path d="M17 21h26l10 34v12H7V55Z" fill="url(#dwBody)"/><rect x="6" y="67" width="48" height="9" fill="var(--c)"/><rect x="6" y="67" width="48" height="9" fill="url(#dwShade)"/><path d="M3 76h54v76H3Z" fill="url(#dwBody)"/><path d="M3 76.600h54" stroke="#8b8c90" stroke-width="1"/>`,
+  eraser:`<path d="M4 18C4 6 10 0 20 0h20c10 0 16 6 16 18v50H4Z" fill="url(#dwRub)"/><path d="M9 18C9 9 14 4 22 4h16" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/><path d="M1 62h58v90H1Z" fill="url(#dwBody)"/><path d="M1 62.600h58" stroke="#8b8c90"/>`,
+};
+let dwTool='pen', dwInk='pen'; // the tool in hand, and the last one that has a colour
+let dr=null; // the open sheet: {fig, src, at, base, strokes, undone, live, layer}
 const drawPad=document.getElementById('drawPad');
 function openDraw(fig=null){
   const ed=noteEd(); if(!ed || dr) return;
-  dr={fig, src:fig?.querySelector('img')?.src, at:noteRange, base:null, strokes:[], undone:[], ink:INKS[0], nib:NIBS[0], erase:false};
+  dr={fig, src:fig?.querySelector('img')?.src, at:noteRange, base:null, strokes:[], undone:[], live:null, layer:document.createElement('canvas')};
   ed.blur(); document.querySelector('.note-title')?.blur(); // the keyboard leaves
+  const sw=c=>`<button class="dw-sw" data-ink="${c}" aria-label="${esc(t('tInk'))} ${DW_COLORS.indexOf(c)+1}" style="--c:${c}"><i></i></button>`;
   drawPad.innerHTML=`<div class="dr-top"><button data-d="cancel">${esc(t('cancel'))}</button>${fig?`<button class="del ib" data-d="delete" aria-label="${esc(t('delete'))}">${IC.trash}</button>`:''}<span class="sp"></span>
       <button class="ib" data-d="undo" aria-label="${esc(t('undo'))}">${IC.nUndo}</button><button class="ib" data-d="redo" aria-label="${esc(t('tRedo'))}">${IC.nRedo}</button><span class="sp"></span>
       <button class="ok" data-d="ok">${esc(t('done'))}</button></div>
     <canvas class="dr-canvas" aria-label="${esc(t('tDraw'))}"></canvas>
-    <div class="dr-cap"><button data-d="erase" aria-label="${esc(t('tErase'))}">${IC.nErase}</button><i></i>
-      ${INKS.map((c,i)=>`<button class="dr-ink" data-ink="${c}" aria-label="${esc(t('tInk'))} ${i+1}" style="--c:${c}"><i></i></button>`).join('')}<i></i>
-      ${NIBS.map((w,i)=>`<button class="dr-w" data-nib="${w}" aria-label="${esc(t('tWidth'))} ${i+1}"><i style="width:${6+i*5}px;height:${6+i*5}px"></i></button>`).join('')}</div>`;
+    <div class="dw-tray"><div class="dw-pop"><div class="dw-grid">${DW_COLORS.map(sw).join('')}</div><label class="dw-own">${esc(t('tOwn'))}<input type="color"></label></div>
+      <div class="dw-cols">${DW_ROW.map(sw).join('')}</div>
+      <div class="dw-size"><input type="range" step=".5" aria-label="${esc(t('tWidth'))}"></div>
+      <div class="dw-tools"><button class="dw-ring" data-d="colors" aria-label="${esc(t('tInk'))}"><i></i></button>${Object.keys(DW).map(k=>`<button class="dw-tool" data-tool="${k}" aria-label="${esc(t(DW[k].name))}"><svg viewBox="0 0 60 150" preserveAspectRatio="xMidYMin slice">${DW_ART[k]}</svg></button>`).join('')}</div></div>`;
   drawPad.classList.add('on'); drawPad.setAttribute('aria-hidden','false');
   const c=drawPad.querySelector('canvas');
-  if(dr.src){ const im=new Image(); im.onload=()=>{ if(dr){ dr.base=im; paintDraw(); } }; im.src=dr.src; }
-  new ResizeObserver(paintDraw).observe(c); // the window grows back once the keyboard has left
-  let s=null;
-  const at=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
-  c.onpointerdown=e=>{ if(!e.isPrimary || e.button>0) return; try{ c.setPointerCapture(e.pointerId); }catch{}
-    s={ink:dr.ink, w:dr.erase ? dr.nib*3+8 : dr.nib, erase:dr.erase, pts:[at(e)]}; dr.strokes.push(s); dr.undone=[]; paintDraw(); drawSync(); };
-  c.onpointermove=e=>{ if(!s || !e.isPrimary) return; const ev=e.getCoalescedEvents?.(); for(const v of ev?.length ? ev : [e]) s.pts.push(at(v)); paintSoon(); };
-  c.onpointerup=c.onpointercancel=e=>{ if(e.isPrimary) s=null; };
+  if(dr.src){ const im=new Image(), d=dr; im.onload=()=>{ if(dr===d){ dr.base=im; layDraw(); } }; im.src=dr.src; }
+  new ResizeObserver(layDraw).observe(c); // the window grows back once the keyboard has left
+  const at=e=>{ const r=c.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top, t:e.timeStamp}; };
+  c.onpointerdown=e=>{ if(!dr || !e.isPrimary || e.button>0) return; dwColors(false); try{ c.setPointerCapture(e.pointerId); }catch{}
+    const T=DW[dwTool]; dr.live={tool:dwTool, c:T.c, w:T.w, pts:[at(e)]}; paintSoon(); };
+  c.onpointermove=e=>{ if(!dr?.live || !e.isPrimary) return; const ev=e.getCoalescedEvents?.(); for(const v of ev?.length ? ev : [e]) dr.live.pts.push(at(v)); paintSoon(); };
+  c.onpointerup=c.onpointercancel=e=>{ if(e.isPrimary) endStroke(); };
   drawSync();
+}
+function endStroke(){
+  const s=dr?.live; if(!s) return;
+  dr.live=null; dr.strokes.push(s); dr.undone=[]; inkStroke(dr.layer.getContext('2d'), s); paintDraw(); drawSync();
+}
+/* paper tooth for the pencil: its colour with gaps. A small tile of three tones, so the picture packs small */
+const dwGrain={};
+function grainOf(g, color){
+  if(!dwGrain[color]){
+    const n=64, c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d');
+    x.fillStyle=color; x.fillRect(0,0,n,n); const d=x.getImageData(0,0,n,n);
+    for(let i=3;i<d.data.length;i+=4){ const r=Math.random(); d.data[i] = r<.22 ? 50 : r<.55 ? 190 : 245; }
+    x.putImageData(d,0,0); dwGrain[color]=c;
+  }
+  const p=g.createPattern(dwGrain[color],'repeat'); p.setTransform(new DOMMatrix().scale(1/drawK())); return p;
+}
+const drawK = () => Math.min(2, devicePixelRatio||1);
+function inkStroke(g, s){
+  const p=s.pts, line=()=>{
+    g.beginPath(); g.moveTo(p[0].x, p[0].y);
+    for(let i=1;i<p.length-1;i++) g.quadraticCurveTo(p[i].x, p[i].y, (p[i].x+p[i+1].x)/2, (p[i].y+p[i+1].y)/2);
+    const e=p[p.length-1]; g.lineTo(e.x, e.y); g.stroke();
+  };
+  g.save(); g.lineCap=g.lineJoin='round'; g.lineWidth=s.w; g.strokeStyle=s.c||'#000';
+  if(s.tool==='eraser'){ g.globalCompositeOperation='destination-out'; line(); }
+  else if(s.tool==='marker'){ g.globalCompositeOperation='multiply'; g.globalAlpha=.5; if(p.length>1) g.lineCap='butt'; line(); }
+  else if(s.tool==='pencil'){ g.strokeStyle=grainOf(g, s.c); line(); }
+  else if(p.length===1) line();
+  else { // the pen: the faster the hand, the thinner the line
+    let w=s.w*.6, m=p[0];
+    for(let i=1;i<p.length;i++){
+      const a=p[i-1], b=p[i], v=Math.hypot(b.x-a.x, b.y-a.y)/Math.max(1, b.t-a.t);
+      w+=(s.w*(1.15-.6*Math.min(1, v/1.6))-w)*.22;
+      const e = i===p.length-1 ? b : {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+      g.lineWidth=w; g.beginPath(); g.moveTo(m.x, m.y); g.quadraticCurveTo(a.x, a.y, e.x, e.y); g.stroke(); m=e;
+    }
+  }
+  g.restore();
+}
+/* finished strokes are kept on a layer of their own, so a long drawing doesn't slow the hand down */
+function layDraw(){
+  const c=drawPad.querySelector('canvas'); if(!c || !dr) return;
+  const k=drawK(), W=Math.round(c.clientWidth*k), H=Math.round(c.clientHeight*k), g=dr.layer.getContext('2d');
+  if(!W || !H) return;
+  c.width=dr.layer.width=W; c.height=dr.layer.height=H; g.setTransform(k,0,0,k,0,0);
+  // an older drawing may be taller than the sheet is now: then it is fitted whole
+  if(dr.base){ const b=dr.base, q=Math.min(c.clientWidth/b.naturalWidth, c.clientHeight/b.naturalHeight); g.drawImage(b, (c.clientWidth-b.naturalWidth*q)/2, 0, b.naturalWidth*q, b.naturalHeight*q); }
+  for(const s of dr.strokes) inkStroke(g, s);
+  paintDraw();
 }
 let paintT=0;
 const paintSoon = () => { paintT ||= requestAnimationFrame(()=>{ paintT=0; paintDraw(); }); };
 function paintDraw(){
-  const c=drawPad.querySelector('canvas'); if(!c || !dr) return;
-  const k=Math.min(2, devicePixelRatio||1), W=Math.round(c.clientWidth*k), H=Math.round(c.clientHeight*k), g=c.getContext('2d');
-  if(!W || !H) return;
-  if(c.width!==W || c.height!==H){ c.width=W; c.height=H; }
-  g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,W,H); g.lineCap=g.lineJoin='round';
-  // an older drawing may be taller than the sheet is now: then it is fitted whole
-  if(dr.base){ const b=dr.base, q=Math.min(c.clientWidth/b.naturalWidth, c.clientHeight/b.naturalHeight); g.drawImage(b, 0, 0, b.naturalWidth*q, b.naturalHeight*q); }
-  for(const s of dr.strokes){
-    const p=s.pts; g.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
-    g.strokeStyle=s.ink; g.lineWidth=s.w; g.beginPath(); g.moveTo(...p[0]);
-    for(let i=1;i<p.length-1;i++) g.quadraticCurveTo(...p[i], (p[i][0]+p[i+1][0])/2, (p[i][1]+p[i+1][1])/2);
-    g.lineTo(...p[p.length-1]); g.stroke();
-  }
-  g.globalCompositeOperation='source-over';
+  const c=drawPad.querySelector('canvas'); if(!c || !dr || !dr.layer.width || !dr.layer.height) return;
+  const g=c.getContext('2d'), k=drawK();
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); g.drawImage(dr.layer,0,0);
+  if(dr.live){ g.setTransform(k,0,0,k,0,0); inkStroke(g, dr.live); }
 }
+const dwColors = on => drawPad.querySelector('.dw-pop')?.classList.toggle('on', on);
 function drawSync(){
-  const q=x=>drawPad.querySelector(`[data-d="${x}"]`);
-  q('undo').disabled=!dr.strokes.length; q('redo').disabled=!dr.undone.length; q('erase').classList.toggle('on', dr.erase);
-  drawPad.querySelectorAll('[data-ink]').forEach(b=>b.classList.toggle('on', !dr.erase && b.dataset.ink===dr.ink));
-  drawPad.querySelectorAll('[data-nib]').forEach(b=>b.classList.toggle('on', +b.dataset.nib===dr.nib));
+  const q=x=>drawPad.querySelector(x), T=DW[dwTool], ink=DW[dwInk].c, r=q('.dw-size input');
+  q('[data-d="undo"]').disabled=!dr.strokes.length; q('[data-d="redo"]').disabled=!dr.undone.length;
+  drawPad.querySelectorAll('.dw-tool').forEach(b=>{ b.setAttribute('aria-pressed', b.dataset.tool===dwTool); b.style.setProperty('--c', DW[b.dataset.tool].c||''); });
+  drawPad.querySelectorAll('[data-ink]').forEach(b=>b.classList.toggle('on', b.dataset.ink===ink));
+  q('.dw-ring').style.setProperty('--c', ink); q('.dw-own input').value=ink;
+  r.min=T.min; r.max=T.max; r.value=T.w;
 }
+function dwColor(c){ dwTool=dwInk; DW[dwInk].c=c; drawSync(); } // a colour takes the eraser out of the hand
+drawPad.addEventListener('input', e=>{ if(!dr) return; if(e.target.type==='range') DW[dwTool].w=+e.target.value; else if(e.target.type==='color') dwColor(e.target.value); });
 drawPad.addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b || !dr) return;
   const d=b.dataset.d;
-  if(b.dataset.ink){ dr.ink=b.dataset.ink; dr.erase=false; }
-  else if(b.dataset.nib) dr.nib=+b.dataset.nib;
-  else if(d==='erase') dr.erase=!dr.erase;
-  else if(d==='undo'){ if(dr.strokes.length) dr.undone.push(dr.strokes.pop()); paintDraw(); }
-  else if(d==='redo'){ if(dr.undone.length) dr.strokes.push(dr.undone.pop()); paintDraw(); }
+  if(d==='colors') return dwColors(!drawPad.querySelector('.dw-pop').classList.contains('on'));
+  if(b.dataset.ink) return dwColor(b.dataset.ink);
+  dwColors(false);
+  if(b.dataset.tool){ dwTool=b.dataset.tool; if(dwTool!=='eraser') dwInk=dwTool; }
+  else if(d==='undo'){ if(dr.strokes.length) dr.undone.push(dr.strokes.pop()); layDraw(); }
+  else if(d==='redo'){ if(dr.undone.length) dr.strokes.push(dr.undone.pop()); layDraw(); }
   else return closeDraw(d);
   drawSync();
 });
-/* the ink alone goes into the note: empty paper above and below it is cut off */
+/* the sheet goes into the note cut to the ink: empty paper above and below it is left out */
 function inkOnly(c){
   const W=c.width, H=c.height, a=c.getContext('2d').getImageData(0,0,W,H).data;
-  let top=-1, bot=-1; for(let i=3, n=0; i<a.length; i+=4, n++) if(a[i]){ if(top<0) top=Math.floor(n/W); bot=Math.floor(n/W); }
+  let top=-1, bot=-1; for(let i=3, n=0; i<a.length; i+=4, n++) if(a[i] && Math.min(a[i-3],a[i-2],a[i-1])<236){ if(top<0) top=Math.floor(n/W); bot=Math.floor(n/W); }
   if(top<0) return null;
-  top=Math.max(0, top-16); bot=Math.min(H, bot+17);
+  top=Math.max(0, top-40); bot=Math.min(H, bot+41);
   const o=document.createElement('canvas'); o.width=W; o.height=bot-top; o.getContext('2d').drawImage(c, 0, -top);
-  return o.toDataURL('image/png');
+  const png=o.toDataURL('image/png'); if(png.length<3e5) return png;
+  // dense shading makes a heavy PNG, and the phone's store is small: such a sheet is kept as a photo of white paper
+  const g=o.getContext('2d'); g.globalCompositeOperation='destination-over'; g.fillStyle='#fff'; g.fillRect(0,0,o.width,o.height);
+  const jpg=o.toDataURL('image/jpeg', .85); return jpg.length<png.length ? jpg : png;
 }
 function closeDraw(how){
   if(!dr) return;
+  endStroke();
   const d=dr, changed=d.strokes.length>0;
-  let src=null; if(how==='ok' && changed){ paintDraw(); src=inkOnly(drawPad.querySelector('canvas')); }
+  let src=null; if(how==='ok' && changed) src=inkOnly(dr.layer);
   dr=null; drawPad.classList.remove('on'); drawPad.setAttribute('aria-hidden','true');
   const ed=noteEd(); if(!ed || how==='cancel' || (how==='ok' && !changed)) return;
   // the note may have been drawn anew meanwhile (a theme change): find the same drawing in it
@@ -3271,7 +3361,7 @@ document.getElementById('screen').addEventListener('scroll', e=>{
 const PZ=1;
 addEventListener('resize', ()=>placeLens(false));
 addEventListener('keydown', e=>{ if(e.key==='Escape'){
-  if(dr) return closeDraw('cancel');
+  if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('cancel');
   if(stylesOn()) return closeStyles();
   if(S.tab==='search' && !['menu','sheet','drawer'].some(id=>document.getElementById(id).classList.contains('on'))) return closeSearch();
   if(picking) pickNotes(null); closeMenu(); if(document.getElementById('sheet').classList.contains('on')) closeSheet(); } });
@@ -3297,7 +3387,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
-  if(dr) return closeDraw('ok'); // what was drawn is kept
+  if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('ok'); // what was drawn is kept
   if(stylesOn()) return closeStyles();
   if(document.getElementById('drawer').classList.contains('on')) return closeDrawer();
   if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
