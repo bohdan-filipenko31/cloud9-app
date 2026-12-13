@@ -1852,6 +1852,21 @@ function noteList(what){
   }
   if(line && at!=null) caretAt(line, at);
 }
+/* Backspace at the start of a list item: the number, dot or tick goes and the line stays where it is as plain text,
+   instead of the caret jumping up into the item before. What follows it stays a list. False: the caret is elsewhere */
+function leaveList(){
+  const ed=noteEd(), s=getSelection(), li=noteBlock()?.closest('li'), list=li?.parentNode;
+  if(!li || list.parentNode!==ed) return false;
+  const r=document.createRange(); r.setStart(li, 0); r.setEnd(s.anchorNode, s.anchorOffset);
+  if(r.toString() || r.cloneContents().querySelector('img, br')) return false;
+  histFor();
+  const p=document.createElement('p'); p.className=[...li.classList].filter(c=>LINE_CLASS.test(c)).join(' '); if(!p.className) p.removeAttribute('class');
+  p.append(...li.childNodes); if(!p.childNodes.length) p.append(document.createElement('br'));
+  if(li.nextElementSibling){ const rest=list.cloneNode(false); while(li.nextSibling) rest.append(li.nextSibling); list.after(rest); }
+  list.after(p); li.remove(); if(!list.children.length) list.remove();
+  caretIn(p, false); saveNote(true); ntbSync(); keepCaret();
+  return true;
+}
 /* the caret after so many characters of a line */
 function caretAt(el, n){
   const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let last=null;
@@ -2065,6 +2080,7 @@ document.addEventListener('beforeinput', e=>{
   // results, totals and ticks are not written by hand; a day goes away whole
   if(cell && (cell.matches('.calc, .ck:not(.th)') || cell.parentNode.classList.contains('tot'))) return e.preventDefault();
   if(cell?.dataset.d){ e.preventDefault(); if(/^delete/.test(e.inputType)){ histFor(); delete cell.dataset.d; cellSet(cell, ''); tbGo(cell); saveNote(true); } return; }
+  if(e.inputType==='deleteContentBackward' && s.isCollapsed && !cell && leaveList()){ e.preventDefault(); return; }
   // Backspace at the start of the line under a table steps into the table instead of pulling the line inside it
   if(e.inputType==='deleteContentBackward' && s.isCollapsed && !cell){
     let top=s.anchorNode; const ed=noteEd(); while(top && top.parentNode!==ed) top=top.parentNode;
