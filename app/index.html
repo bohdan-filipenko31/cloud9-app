@@ -328,7 +328,7 @@ input,textarea,select{font:inherit;color:inherit}
 .notes-list{columns:2;column-gap:10px;margin-bottom:14px;position:relative;z-index:1}
 .nrow{display:flex;flex-direction:column;gap:8px;width:100%;margin:0 0 10px;padding:15px 15px 13px;text-align:left;
   break-inside:avoid;background:var(--surface);border-radius:var(--r-card);box-shadow:var(--card-shadow);
-  transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+  transition:transform .36s cubic-bezier(.3,1.9,.5,1), background-color .18s}
 .nrow:active{transform:scale(.97)}
 .nrow .nt{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -342,27 +342,39 @@ input,textarea,select{font:inherit;color:inherit}
 .lift .nrow{margin:0;height:100%;transform:none;transition:box-shadow .3s}
 .lift.on .nrow{box-shadow:var(--float-shadow)}
 .nrow.lifted{visibility:hidden}
-/* picking several notes: a circle on every card, the bar gives way to Pin and Delete. The circle sits on the
-   date line (in List, in the date's place), so the cards keep their size */
+/* a finger held on a note or a to-do: the card gives, and springs back the moment it has been held long enough.
+   While picking, a ticked card nods and its square pops */
+:is(.nrow, .task).pressing{transform:scale(.95);transition:transform .33s cubic-bezier(.2,.8,.2,1)}
+.picking .nrow[data-id]:active{transform:none}
+.picking:not(.pick-one) :is(.nrow, .task).picked{animation:nod .26s ease-out}
+.picking:not(.pick-one) .task.picked .check{animation:pop .28s ease-out}
+@keyframes nod{40%{transform:scale(.965)}}
+@keyframes pop{0%{transform:scale(.3)} 60%{transform:scale(1.15)}}
+/* picking several notes, in the same look as on To-do: a square on every card, a picked one takes the accent's tint,
+   the bar gives way to Pin and Delete. The square sits on the date line (in List, in the date's place), so the cards keep their size */
 .picking .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
 .picking .nrow.new{opacity:.35;pointer-events:none}
 .picking .nrow[data-id]{position:relative}
-.picking .nrow[data-id]::after{content:"";position:absolute;right:11px;bottom:10px;width:22px;height:22px;border-radius:50%;
-  border:1.8px solid var(--check-border);box-sizing:border-box;transition:background .15s, border-color .15s}
-.picking .nv-list .nrow[data-id]::after{bottom:auto;top:11px}
+.picking .nrow[data-id]::after{content:"";position:absolute;right:11px;bottom:9px;width:24px;height:24px;border-radius:7px;
+  border:1.6px solid var(--check-border);box-sizing:border-box;animation:pop .3s ease-out;transition:background .14s, border-color .14s}
+.picking .nv-list .nrow[data-id]::after{bottom:auto;top:10px}
 .picking .nv-list .nd{visibility:hidden}
-.picking .nrow.picked{box-shadow:inset 0 0 0 2px var(--accent)}
+.picking .nrow.picked{background-color:color-mix(in srgb, var(--accent) 17%, var(--surface))}
+.picking .nrow.picked.tint{background-color:color-mix(in srgb, var(--accent) 24%, var(--paper))}
 .picking .nrow.picked::after{border-color:var(--accent);background:var(--accent)}
-.picking .nrow.picked::before{content:"";position:absolute;z-index:1;right:19px;bottom:17.5px;width:6px;height:10px;box-sizing:border-box;
+.picking .nrow.picked::before{content:"";position:absolute;z-index:1;right:20px;bottom:17.5px;width:6px;height:10px;box-sizing:border-box;
   border:solid var(--on-accent);border-width:0 2.2px 2.2px 0;transform:rotate(42deg)}
 .picking .nv-list .nrow.picked::before{bottom:auto;top:16px}
 .pick-n{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
-.pickbar{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(var(--sab), 8px) + 6px);z-index:51;
+/* the bar with the tabs and this one change places: .pick-out takes the usual wait (for the keyboard) off the way back */
+.pick-out :is(.dock, .topbar){transition:opacity .18s}
+.pickbar{display:flex;position:absolute;left:50%;transform:translate(-50%, 26px);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .16s, transform .2s ease-in, visibility 0s .2s;bottom:calc(max(var(--sab), 8px) + 6px);z-index:51;
   height:68px;padding:5px;gap:4px;border-radius:24px}
 /* denser than the bar: small words must stay readable over the cards */
-.picking .pickbar{display:flex;background:color-mix(in srgb, var(--sheet) 86%, transparent);animation:pickUp .28s cubic-bezier(.25,1.15,.4,1)}
-@keyframes pickUp{from{opacity:0;transform:translate(-50%, 24px)}}
-.pickbar button{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:92px;
+.phone .pickbar{background:color-mix(in srgb, var(--sheet) 86%, transparent)}
+.picking .pickbar{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%, 0);transition:opacity .16s, transform .3s cubic-bezier(.2,.8,.2,1)}
+.pickbar button{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:84px;
   border-radius:19px;font-size:12px;font-weight:600;white-space:nowrap;transition:background .2s, opacity .2s}
 .pickbar button:active{background:var(--lens-bg)}
 .pickbar button:disabled{opacity:.4}
@@ -674,10 +686,10 @@ input,textarea,select{font:inherit;color:inherit}
 /* task: a card of its own with a round check */
 .task{display:flex;align-items:flex-start;gap:13px;padding:14px 14px 14px 15px;margin-bottom:8px;position:relative;
   background:var(--surface);border-radius:16px;
-  transition:opacity .35s, transform .35s, max-height .4s .25s, padding .4s .25s, margin .4s .25s;max-height:200px}
+  transition:background-color .18s, opacity .35s, transform .35s, max-height .4s .25s, padding .4s .25s, margin .4s .25s;max-height:200px}
 .check{
   width:24px;height:24px;flex:none;border-radius:50%;border:1.6px solid var(--check-border);position:relative;
-  display:grid;place-items:center;transition:background .2s, border-color .2s, transform .25s cubic-bezier(.3,1.8,.5,1);
+  display:grid;place-items:center;transition:background .2s, border-color .2s, border-radius .22s, transform .25s cubic-bezier(.3,1.8,.5,1);
 }
 .check::before{content:"";position:absolute;inset:-12px} /* a finger-sized target around the circle */
 .check svg{width:14px;height:14px;color:var(--on-accent);opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.8,.5,1)}
@@ -695,6 +707,19 @@ input,textarea,select{font:inherit;color:inherit}
 .tdel svg{width:20px;height:20px}
 .task-edit #view :is(.task:not(.ed, .leaving), .newbtn, .fold-b, .list-title, .ph, .notes, .chips, .sh, .hub-sh, .sres .card, .nodate){opacity:.3;transition:opacity .2s}
 .phone.task-edit .screen{padding-bottom:calc(var(--kb, 0px) + 120px)}
+/* a held to-do: its card takes the accent's tint, the bar gives way to what can be done with it (.pick-one).
+   Picking several, after holding an empty spot: the round checks turn into squares that mean "picked", not "done" */
+.task .pinned{width:14px;height:14px;margin-right:5px;color:var(--accent)}
+.task-pick .task{transition:background-color .18s, opacity .18s, transform .36s cubic-bezier(.3,1.9,.5,1)}
+.task-pick .task.picked{background:color-mix(in srgb, var(--accent) 17%, var(--surface))}
+.task-pick .newbtn{opacity:.35;pointer-events:none}
+.pick-one .topbar{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
+.pick-one #view :is(.task:not(.picked), .newbtn, .fold-b, .list-title){opacity:.4;transition:opacity .2s}
+.task-pick:not(.pick-one) .task .check{border-radius:7px}
+.task-pick:not(.pick-one) .task:not(.picked) .check{background:transparent;border-color:var(--check-border)}
+.task-pick:not(.pick-one) .task:not(.picked) .check svg{opacity:0}
+.task-pick:not(.pick-one) .task.picked .check{background:var(--accent);border-color:var(--accent)}
+.task-pick:not(.pick-one) .task.picked .check svg{opacity:1;transform:none}
 /* To Be Completed and Completed: the arrow turns down when a fold opens */
 .fold + .fold{margin-top:10px}
 .newbtn:has(+ .fold){margin-bottom:8px}
@@ -705,7 +730,7 @@ input,textarea,select{font:inherit;color:inherit}
 .fold.open .fold-b svg{transform:rotate(90deg)}
 .fold-in{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1), visibility 0s .3s}
 .fold.open .fold-in{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1), visibility 0s}
-.fold-in > div{min-height:0;overflow:hidden}
+.fold-in > div{min-height:0;overflow:hidden;margin:0 -6px;padding:0 6px} /* room for a card that springs a little wider */
 .tmain{flex:1;min-width:0;text-align:left}
 .tline{display:block;font-size:17px;line-height:1.45}
 .tline > *{display:inline-block;vertical-align:-2px;margin-right:6px}
@@ -1213,9 +1238,9 @@ Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список',
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
 Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
 /* the menu of a held note */
-Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
-Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pinnedN:'Pinned', unpinnedN:'Unpinned' });
-Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
+Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', reopen:'Вернуть', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
+Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', reopen:'Not done', pinnedN:'Pinned', unpinnedN:'Unpinned' });
+Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', reopen:'Повернути', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
 /* the menu of an open note */
 Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён', fileReady:'Файл готов', filePrep:'Готовлю файл…',
   bg_:'Обычный', bg_red:'Красный', bg_yellow:'Жёлтый', bg_green:'Зелёный', bg_blue:'Синий', bg_violet:'Фиолетовый', bgOwn:'Свой цвет', p_:'Чистый', p_lines:'Линейка', p_grid:'Клетка', p_dots:'Точки' });
@@ -1275,6 +1300,7 @@ const IC = {
   close: sv('<path d="M6 6l12 12M18 6 6 18"/>', 'stroke-width="2.2"'),
   back: sv('<path d="m15 5-7 7 7 7"/>', 'stroke-width="2.2"'),
   // note editor tools
+  done: sv('<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.6 4.8-5.3"/>'),
   nCheck: sv('<rect x="3.5" y="3.5" width="17" height="17" rx="4.8"/><path d="m8 12.3 2.9 2.9 5.3-5.9"/>'),
   nList: sv('<path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17.5" r="1.6"/></g>'),
   nPhoto: sv('<path d="M8.2 6.2 9.4 4.4a1.6 1.6 0 0 1 1.3-.7h2.6a1.6 1.6 0 0 1 1.3.7l1.2 1.8h2.4A2.8 2.8 0 0 1 21 9v8.2a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 17.2V9a2.8 2.8 0 0 1 2.8-2.8z"/><circle cx="12" cy="12.9" r="3.7"/><path d="M17.7 9.5h.01" stroke-width="2.3"/>'),
@@ -1547,6 +1573,7 @@ function deadlineBadge(x){
 function taskRow(x, o={}){
   const inToday = x.when==='today' || (isDate(x.when) && x.when<=TODAY());
   const lead = [];
+  if(x.pinned && !x.done) lead.push(`<span class="pinned">${IC.pin}</span>`);
   if(!x.done && o.star!==false && inToday) lead.push(`<span class="star">${IC.starFill}</span>`);
   if(!x.done && x.when==='evening' && o.star!==false) lead.push(`<span class="moon">${IC.moon}</span>`);
   if(!x.done && o.date!==false && isDate(x.when) && x.when>TODAY()) lead.push(`<span class="pill">${fmtShort(x.when)}</span>`);
@@ -1601,9 +1628,8 @@ const allPinned = () => picking.size>0 && S.notes.every(n=>!picking.has(n.id) ||
 function notesBlock(){
   const list=notesShown().sort((a,b)=>!!b.pinned-!!a.pinned || b.updated-a.updated); // pinned ones first
   const card = n => { const snip=noteSnip(n);
-    const on=picking?.has(n.id);
     const pp=paperOf(n), tint=pp.bg?` tint${pp.ink}`:'', pat=pp.pat?' pt-'+pp.pat:'';
-    return `<button class="nrow${on?' picked':''}${tint}${pat}"${tint?` style="--paper:${pp.css}"`:''} data-a="open-note" data-id="${n.id}"${picking?` aria-pressed="${on}"`:''}>
+    return `<button class="nrow${tint}${pat}"${tint?` style="--paper:${pp.css}"`:''} data-a="open-note" data-id="${n.id}">
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
     <span class="nd">${n.pinned?IC.pin:''}${esc(noteWhen(n.updated))}</span></button>`; };
   return `<div class="notes-list nv-${noteView()}">
@@ -2705,7 +2731,7 @@ window.visualViewport?.addEventListener('scroll', kbSync);
 addEventListener('resize', kbSync);
 kbSync();
 
-/* To-do: the button, then two folds: To Be Completed (newest first, open until folded) and Completed (last done on top) */
+/* To-do: the button, then two folds: To Be Completed (pinned, then newest first; open until folded) and Completed (last done on top) */
 function viewTodo(){
   if(inTrash()) return viewTrash('task');
   const all = Tks().slice().reverse();
@@ -2714,7 +2740,7 @@ function viewTodo(){
       <div class="fold-in"><div>${list.map(x=>taskRow(x,{project:true})).join('')}</div></div></div>` : '';
   return `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
     <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>
-    ${fold('openShut', 'openList', all.filter(x=>!x.done), !S.openShut)}
+    ${fold('openShut', 'openList', all.filter(x=>!x.done).sort((a,b)=>!!b.pinned-!!a.pinned), !S.openShut)}
     ${fold('doneOpen', 'doneList', all.filter(x=>x.done).sort((a,b)=> (b.doneAt||0)-(a.doneAt||0)), !!S.doneOpen)}`;
 }
 
@@ -2799,8 +2825,9 @@ function topbar(){
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-opts" aria-label="${t('noteOpts')}">${IC.more}</button></div>`;
   if(inTrash() && (cur.v==='hub' || cur.v==='home')) return `<div class="grp">${moreB()}</div><div class="grp">${trashOf(cur.v==='hub'?'note':'task').length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
-  if(cur.v==='hub' && picking) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
-    <span class="pick-n" role="status">${t('picked')}: ${picking.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
+  const pk = cur.v==='hub' ? picking : cur.v==='home' && tpick && !tpick.one && tpick.ids;
+  if(pk) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
+    <span class="pick-n" role="status">${t('picked')}: ${pk.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
   return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
 }
@@ -2860,9 +2887,7 @@ function render(){
   document.getElementById('phone').classList.toggle('searching', r.v==='search');
   searchHistory();
   if(r.v!=='hub') picking=null;
-  document.getElementById('phone').classList.toggle('picking', !!picking);
-  document.getElementById('pickbar').innerHTML = picking ? `<button data-a="pick-pin" ${picking.size?'':'disabled'}>${IC.pin}<span>${t(allPinned()?'unpin':'pin')}</span></button>
-    <button class="danger" data-a="pick-delete" ${picking.size?'':'disabled'}>${IC.trash}<span>${t('delete')}</span></button>` : '';
+  if(r.v!=='home' || inTrash()) tpick=null;
   if(r.v==='hub') html=viewHub();
   else if(r.v==='note') html=viewNote(r.id);
   else if(r.v==='home') html=viewTodo();
@@ -2874,6 +2899,7 @@ function render(){
   if(navDir){ void view.offsetWidth; view.style.animation=''; } // replay the enter animation only on navigation
   view.innerHTML=html;
   if(r.v!=='search') document.getElementById('topbar').innerHTML=topbar(); // Search has none: the old buttons fade out
+  pickSync();
   renderDock();
   navDir=null;
   save();
@@ -3123,7 +3149,7 @@ function openTask(id){
     if(row.contains(e.target) && !check.contains(e.target) && !del.contains(e.target)) return;
     e.stopPropagation(); e.preventDefault(); end();
     if(check.contains(e.target)){ const el=document.querySelector(`#view .task[data-id="${id}"] .check`); if(el) toggleTask(id, el); }
-    else if(del.contains(e.target)) deleteTask(x);
+    else if(del.contains(e.target)) deleteTasks([x]);
   };
   const me=taskEd={end, seat};
   document.addEventListener('click', tap, true);
@@ -3133,10 +3159,73 @@ function openTask(id){
   for(const b of [del, check]) b.addEventListener('pointerdown', e=>e.preventDefault()); // the field keeps the focus until the tap is over
   fit(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length, ta.value.length); seat(); // at once: iOS opens the keyboard only from within the tap
 }
-function deleteTask(x){
-  const i=S.tasks.indexOf(x); S.tasks.splice(i,1); toTrash('task',[x]); render();
-  toast(t('deleted'), t('undo'), ()=>{ outOfTrash([x]); S.tasks.splice(i,0,x); render(); });
+function deleteTasks(list){
+  const gone=S.tasks.map((x,i)=>[i,x]).filter(([,x])=>list.includes(x)); if(!gone.length) return;
+  S.tasks=S.tasks.filter(x=>!list.includes(x)); toTrash('task', list); render();
+  const many=gone.length>1; // several at once: more time to change your mind
+  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ outOfTrash(list); gone.forEach(([i,x])=>S.tasks.splice(i,0,x)); render(); }, many?6000:3200);
 }
+
+/* the To-do list: one to-do held (one:true), or several being picked. The rows are marked in place, never redrawn:
+   the finger is still on one of them when this starts */
+let tpick=null; // {ids:Set, one}
+function pickTasks(ids, one=false){
+  tpick = ids && {ids:new Set(ids), one}; // null: done
+  document.getElementById('topbar').innerHTML=topbar(); pickSync();
+}
+const tpicked = () => S.tasks.filter(x=>tpick.ids.has(x.id));
+const pickBar = html => { document.getElementById('pickbar').innerHTML=html; };
+/* marks what is picked on either tab and swaps the bars. The last words stay in the bar while it slides away */
+function pickSync(){
+  const ph=document.getElementById('phone'), was=ph.classList.contains('picking');
+  if(tpick) tpickPrune();
+  const on=!!(picking || tpick);
+  ph.classList.toggle('picking', on);
+  if(was && !on){ ph.classList.add('pick-out'); setTimeout(()=>ph.classList.remove('pick-out'), 300); }
+  tpickSync();
+  document.querySelectorAll('#view .nrow[data-id]').forEach(c=>{
+    const own=!!picking?.has(c.dataset.id); c.classList.toggle('picked', own);
+    picking ? c.setAttribute('aria-pressed', own) : c.removeAttribute('aria-pressed'); });
+  if(!picking) return;
+  const n=ph.querySelector('.pick-n'); if(n) n.textContent=`${t('picked')}: ${picking.size}`;
+  const off=picking.size?'':'disabled';
+  pickBar(`<button data-a="pick-pin" ${off}>${IC.pin}<span>${t(allPinned()?'unpin':'pin')}</span></button>
+    <button class="danger" data-a="pick-delete" ${off}>${IC.trash}<span>${t('delete')}</span></button>`);
+}
+const tpickRows = () => [...document.querySelectorAll('#view .fold.open .task')]; // what is folded away is not picked
+function tpickPrune(){ const seen=new Set(tpickRows().map(r=>r.dataset.id)); tpick.ids.forEach(id=>{ if(!seen.has(id)) tpick.ids.delete(id); }); if(tpick.one && !tpick.ids.size) tpick=null; }
+function tpickSync(){
+  const ph=document.getElementById('phone');
+  ph.classList.toggle('task-pick', !!tpick); ph.classList.toggle('pick-one', !!tpick?.one);
+  document.querySelectorAll('#view .task').forEach(r=>r.classList.toggle('picked', !!tpick?.ids.has(r.dataset.id)));
+  if(!tpick) return;
+  const n=ph.querySelector('.pick-n'); if(n) n.textContent=`${t('picked')}: ${tpick.ids.size}`;
+  const list=tpicked(), open=list.filter(x=>!x.done), off=on=>on?'':'disabled'; // only open to-dos can be pinned
+  pickBar(`<button data-p="pin" ${off(open.length)}>${IC.pin}<span>${t(open.length && open.every(x=>x.pinned) ? 'unpin' : 'pin')}</span></button>
+    <button data-p="done" ${off(list.length)}>${IC.done}<span>${t(list.length && !open.length ? 'reopen' : 'done')}</span></button>
+    <button data-p="delete" class="danger" ${off(list.length)}>${IC.trash}<span>${t('delete')}</span></button>`);
+}
+function tpickDo(what){
+  const list=tpicked(), open=list.filter(x=>!x.done), many=list.length>1; tpick=null;
+  if(what==='delete') return deleteTasks(list);
+  if(what==='pin'){
+    const on=!open.every(x=>x.pinned); open.forEach(x=>{ x.pinned=on; }); render();
+    if(many) toast(`${t(on?'pinnedN':'unpinnedN')}: ${open.length}`);
+  } else if(open.length){
+    open.forEach(x=>{ x.done=true; x.doneAt=Date.now(); }); render();
+    toast(open.length>1 ? `${t('done')}: ${open.length}` : t('completed'), t('undo'), ()=>{ open.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }, many?6000:3200);
+  } else { list.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }
+}
+// ahead of the rows' own taps: while picking, a tap on a to-do ticks it; with one held, a tap elsewhere lets it go
+document.addEventListener('click', e=>{
+  if(!tpick || e.target.closest('#toast')) return;
+  const b=e.target.closest('[data-p]'), row=e.target.closest('#view .task');
+  if(!b && !row && !tpick.one) return;
+  e.stopPropagation(); e.preventDefault();
+  if(b) return b.disabled || tpickDo(b.dataset.p);
+  if(tpick.one) return pickTasks(null);
+  const id=row.dataset.id; tpick.ids.has(id) ? tpick.ids.delete(id) : tpick.ids.add(id); pickSync();
+}, true);
 
 function newHeadingSheet(pid){
   openSheet(`<div class="sheet-head"><button class="sbtn ico" data-x="cancel" aria-label="${t('cancel')}">${IC.close}</button><h2>${t('newHeading')}</h2><button class="sbtn ico primary" data-x="ok" aria-label="${t('create')}" disabled>${IC.check}</button></div>
@@ -3670,7 +3759,10 @@ async function shareNote(n, how){
     }
   }catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } } // AbortError: closed without sending
 }
-function pickNotes(ids){ picking = ids && new Set(ids); render(); } // null: done picking
+function pickNotes(ids){ // null: done picking. The cards are marked in place, so that they can move
+  picking = ids && new Set(ids);
+  document.getElementById('topbar').innerHTML=topbar(); pickSync();
+}
 function noteMenu(card){
   const n=S.notes.find(v=>v.id===card.dataset.id); if(!n) return;
   const redraw=()=>{ dropNote(true); render(); };
@@ -3693,26 +3785,36 @@ function noteMenu(card){
     {label:t('delete'), icon:IC.trash, danger:true, run:()=>{ dropNote(true); deleteNotes([n.id]); }},
   ], {held:true, strip:true});
 }
-/* on the Notes screen: hold a note card to get its menu, hold an empty spot to pick several notes
+/* on the Notes screen: hold a note card to get its menu, hold an empty spot to pick several notes; on To-do the same,
+   but a held to-do is tinted and the bar shows what can be done with it
    (a right click does the same on a computer) */
 (()=>{
   const sc=document.getElementById('screen'), HOLD=420;
   let p=null, eatClick=false; // p: the finger on a card or an empty spot; p.open: it has been held long enough
   const isOpen = () => document.getElementById('menu').classList.contains('on');
   // what is held: a card, 'empty', or null for anything else (New note, other screens, nothing to pick)
-  const held = el => picking || inTrash() || route().v!=='hub' ? null : el.closest('.nrow[data-id]') || (!el.closest('button, a, input') && notesShown().length ? 'empty' : null);
-  const open = what => { if(p) p.open=true; what==='empty' ? pickNotes([]) : noteMenu(what); };
+  const held = el => { const v=route().v;
+    if(picking || tpick || taskEd || inTrash() || !['hub','home'].includes(v)) return null;
+    return el.closest('.nrow[data-id], .task[data-id]') || (!el.closest('button, a, input') && (v==='hub' ? notesShown() : tpickRows()).length ? 'empty' : null); };
+  // the card gives under the finger; not at once, so that a plain tap does not flicker
+  let press=null, pressT=0;
+  const letGo = () => { clearTimeout(pressT); press?.classList.remove('pressing'); press=null; };
+  const open = what => { letGo(); if(p) p.open=true;
+    if(route().v==='home') what==='empty' ? pickTasks([]) : pickTasks([what.dataset.id], true);
+    else what==='empty' ? pickNotes([]) : noteMenu(what); };
   addEventListener('pointerdown', ()=>{ eatClick=false; }, true); // a new tap counts, however quick
   sc.addEventListener('pointerdown', e=>{
     const what=e.isPrimary && e.button<1 && !e.ctrlKey && held(e.target);
-    clearTimeout(p?.timer); p=null;
-    if(what) p={id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ if(what==='empty' ? route().v==='hub' : what.isConnected) open(what); }, HOLD)};
+    clearTimeout(p?.timer); p=null; letGo();
+    if(what && what!=='empty') pressT=setTimeout(()=>{ press=what; what.classList.add('pressing'); }, 90);
+    const v=route().v;
+    if(what) p={id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ if(what==='empty' ? route().v===v : what.isConnected) open(what); }, HOLD)};
   });
   // moving off means a scroll or a swipe between the tabs
-  addEventListener('pointermove', e=>{ if(p && !p.open && e.pointerId===p.id && Math.hypot(e.clientX-p.x, e.clientY-p.y)>8){ clearTimeout(p.timer); p=null; } });
+  addEventListener('pointermove', e=>{ if(p && !p.open && e.pointerId===p.id && Math.hypot(e.clientX-p.x, e.clientY-p.y)>8){ clearTimeout(p.timer); p=null; letGo(); } });
   const up=e=>{
     if(!p || e.pointerId!==p.id) return;
-    clearTimeout(p.timer);
+    clearTimeout(p.timer); letGo();
     if(p.open){ eatClick=true; setTimeout(()=>eatClick=false, 400); } // lifting the finger is not a tap
     p=null;
   };
@@ -3721,7 +3823,7 @@ function noteMenu(card){
   // the finger is still down after the menu opened: the list must not scroll under it
   sc.addEventListener('touchmove', e=>{ if(p?.open && e.cancelable) e.preventDefault(); }, {passive:false});
   sc.addEventListener('contextmenu', e=>{
-    if(route().v!=='hub') return;
+    if(!['hub','home'].includes(route().v) || taskEd) return;
     const what=held(e.target); e.preventDefault(); clearTimeout(p?.timer); if(what && !isOpen()) open(what);
   });
 })();
@@ -3740,10 +3842,11 @@ document.addEventListener('click', e=>{
     case 'find-project': if(inTrash()) S.space='all'; S.tab='projects'; S.stack=[{v:'home'},{v:'project',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
     case 'open-note': { const id=el.dataset.id; if(!picking){ openNote(id); break; }
       picking.has(id) ? picking.delete(id) : picking.add(id); pickNotes(picking); break; }
-    case 'pick-all': { const ids=notesShown().map(n=>n.id); pickNotes(ids.every(id=>picking.has(id)) ? [] : ids); break; }
-    case 'pick-end': pickNotes(null); break;
+    case 'pick-all': { if(tpick){ const ids=tpickRows().map(r=>r.dataset.id); pickTasks(ids.every(id=>tpick.ids.has(id)) ? [] : ids); break; }
+       const ids=notesShown().map(n=>n.id); pickNotes(ids.every(id=>picking.has(id)) ? [] : ids); break; }
+    case 'pick-end': tpick ? pickTasks(null) : pickNotes(null); break;
     case 'pick-pin': { const on=!allPinned(); S.notes.forEach(n=>{ if(picking.has(n.id)) n.pinned=on; });
-      const count=picking.size; pickNotes(null); toast(`${t(on?'pinnedN':'unpinnedN')}: ${count}`); break; }
+      const count=picking.size; picking=null; render(); toast(`${t(on?'pinnedN':'unpinnedN')}: ${count}`); break; }
     case 'pick-delete': { const ids=[...picking]; picking=null; deleteNotes(ids); break; }
     case 'trash-item': { const e=S.trash.find(v=>v.item.id===el.dataset.id); if(!e) break;
       openMenu(el, [
@@ -3761,7 +3864,7 @@ document.addEventListener('click', e=>{
     case 'filter': S.filters[el.dataset.p]=el.dataset.f; render(); break;
     case 'fold': { const k=el.dataset.k, fold=el.closest('.fold'), sc=document.getElementById('screen');
       S[k]=!S[k]; save();
-      const open=fold.classList.toggle('open'); el.setAttribute('aria-expanded', open);
+      const open=fold.classList.toggle('open'); if(tpick) pickSync(); el.setAttribute('aria-expanded', open);
       // opened at the bottom of the screen: bring its first to-dos up from behind the bar
       if(open) setTimeout(()=>{ const up=fold.getBoundingClientRect().top - sc.clientHeight*.4; if(fold.classList.contains('open') && up>0) sc.scrollBy({top:up, behavior:'smooth'}); }, 310);
       break; }
@@ -3837,7 +3940,7 @@ const ORDER_TABS=['home','projects'];
   sc.style.touchAction='pan-y';
   const W = () => sc.clientWidth;
   const nextOf = x => ORDER_TABS[ORDER_TABS.indexOf(S.tab) + (x<0 ? 1 : -1)];
-  const canStart = target => !busy && !picking && !taskEd && ORDER_TABS.includes(S.tab) && stk().length===1
+  const canStart = target => !busy && !picking && !tpick && !taskEd && ORDER_TABS.includes(S.tab) && stk().length===1
     && !document.getElementById('phone').classList.contains('sheet-open')
     && !target.closest('input, textarea, select, [contenteditable], .chips');
 
@@ -3887,7 +3990,7 @@ const ORDER_TABS=['home','projects'];
   });
   sc.addEventListener('pointermove', e=>{
     if(!g || e.pointerId!==g.id) return;
-    if(lift || picking){ g=null; return; } // a note or an empty spot is being held, not swiped
+    if(lift || picking || tpick){ g=null; return; } // a note or an empty spot is being held, not swiped
     const dx=e.clientX-g.x0, dy=e.clientY-g.y0;
     if(!g.on){
       if(Math.hypot(dx, dy) < 8) return;
@@ -3968,6 +4071,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
   if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('cancel');
   if(stylesOn()) return closeStyles();
   if(S.tab==='search' && !['menu','sheet','drawer'].some(id=>document.getElementById(id).classList.contains('on'))) return closeSearch();
+  if(tpick) return pickTasks(null);
   if(picking) pickNotes(null); closeMenu(); if(document.getElementById('sheet').classList.contains('on')) closeSheet(); } });
 
 /* refraction map (Chromium supports SVG filters inside backdrop-filter) */
@@ -3996,6 +4100,7 @@ window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(stylesOn()) return closeStyles();
   if(document.getElementById('drawer').classList.contains('on')) return closeDrawer();
   if(document.getElementById('sheet').classList.contains('on')) return sheetBack?.() || closeSheet();
+  if(tpick) return pickTasks(null);
   if(picking) return pickNotes(null);
   if(S.tab==='search') return closeSearch();
   if(STACKED(S.tab) && stk().length>1) return back();
