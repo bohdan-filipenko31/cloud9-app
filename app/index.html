@@ -389,7 +389,6 @@ input,textarea,select{font:inherit;color:inherit}
 .nv-list .nt{font-size:16px;-webkit-line-clamp:1;grid-column:1}
 .nv-list .nb{-webkit-line-clamp:1;font-size:14px;grid-column:1/-1;grid-row:2}
 .nv-list .nd{grid-column:2;grid-row:1;align-self:center;margin:0}
-.nv-list .nrow.new{display:flex;padding:13px 15px}
 /* Cards: full-width cards, one under another, with more of the text showing */
 .nv-cards{columns:auto}
 .nv-cards .nrow{padding:17px 18px 15px}
@@ -401,8 +400,53 @@ input,textarea,select{font:inherit;color:inherit}
 .nv-grid .nt{-webkit-line-clamp:2;flex:none}
 .nv-grid .nb{-webkit-line-clamp:4;flex:none}
 .nv-grid .nd{margin-top:auto}
-.nv-grid .nrow.new{flex-direction:column;justify-content:center;text-align:center}
+/* New note is a card like the others, and the button that scans a paper page into a note sits inside it, behind a thin line:
+   on the right in Wall, Cards and List, along the bottom of the square tile in Grid */
+.new-row{display:flex;min-height:49px;margin:0 0 10px;break-inside:avoid;border-radius:var(--r-card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--accent)}
+.new-row .nrow.new{flex:1;width:auto;min-width:0;margin:0;padding:8px 6px 8px 14px;box-shadow:none;line-height:1.2}
+.nscan{position:relative;display:grid;place-items:center;width:50px;flex:none;border-radius:var(--r-card)}
+.nscan::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:1.5px;background:var(--line)}
+.nscan svg{width:23px;height:23px}
+:is(.nscan, .new-row .nrow.new):active{background:var(--pill)}
+.nv-list .new-row{margin:0} .nv-list .new-row .nrow.new{display:flex}
+.nv-grid .new-row{flex-direction:column;margin:0;aspect-ratio:1;overflow:hidden}
+.nv-grid .new-row .nrow.new{flex-direction:column;justify-content:center;aspect-ratio:auto;padding:8px;text-align:center}
 .nv-grid .nrow.new svg{width:26px;height:26px}
+.nv-grid .nscan{width:100%;height:52px}
+.nv-grid .nscan::before{left:15px;right:15px;top:0;bottom:auto;width:auto;height:1.5px}
+.picking .nscan{opacity:.35;pointer-events:none}
+/* the camera that scans a page: dark in both themes */
+.scan{position:absolute;inset:0;z-index:78;overflow:hidden;background:#14110E;color:#fff;opacity:0;visibility:hidden;transform:translateY(24px);
+  transition:opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1), visibility 0s .3s}
+.scan.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.scan :is(video, .still){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.scan .still{transition:opacity .4s, filter .4s} .scan.shot .still{filter:brightness(.4)}
+.scan .edge{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scan .edge path{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:3;stroke-linejoin:round;transition:opacity .2s}
+.scan .sheet-out{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scan .sheet-out canvas{display:block;width:100%;height:100%}
+.scan .sheet-out i{position:absolute;border-radius:3px;background:rgba(64,112,170,.28);transform:scaleX(0);transform-origin:0 0;animation:scLine .22s ease-out forwards}
+.scan .sheet-out i.pic{background:none;box-shadow:0 0 0 1.5px rgba(64,112,170,.75)} /* goes into the note as a picture */
+@keyframes scLine{to{transform:none}}
+.sc-top{position:absolute;left:12px;right:12px;top:calc(max(var(--sat), 8px) + 6px);height:44px;display:flex;align-items:center;justify-content:center}
+.sc-b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(20,17,14,.55)}
+.sc-b:active{background:rgba(20,17,14,.8)} .sc-b svg{width:21px;height:21px}
+.sc-top .sc-b{position:absolute;left:0;top:0}
+.sc-hint{padding:8px 14px;border-radius:18px;background:rgba(20,17,14,.55);font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap}
+.sc-bot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 18px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;transition:opacity .2s}
+.sc-shoot{position:relative;width:72px;height:72px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff}
+.sc-shoot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff;opacity:.75;transform:scale(.8);transition:transform .25s cubic-bezier(.3,1.7,.5,1), opacity .2s}
+.scan.found .sc-shoot::after{opacity:1;transform:none} .sc-shoot:active::after{transform:scale(.86)}
+.scan.shot .sc-bot, .scan.nocam .sc-shoot{opacity:0;pointer-events:none}
+.sc-no{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 36px;text-align:center;font-size:16px;line-height:1.45}
+.scan.nocam .sc-no{display:flex} .scan.nocam .sc-hint{display:none}
+.sc-no button{height:48px;padding:0 20px;border-radius:var(--r-card);background:#F2F0EB;color:#1C2230;font-weight:600}
+/* the scanned text comes in word by word, as if it were being typed. All of it is in the note from the first moment, only not yet seen */
+.note-ed .wd, .note-ed .wb{opacity:0;animation:wdIn .12s linear forwards;animation-delay:calc(var(--n) * var(--wd, 30ms) + .34s)}
+.note-title.typing{animation:tiIn .34s steps(16) both}
+@keyframes wdIn{to{opacity:1}}
+@keyframes tiIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.note-ed :is(.wd, .wb), .note-title.typing{animation:none;opacity:1}}
 /* note paper: a colour and a pattern, n.bg and n.pat. A colour of one's own picks the ink it can be read in */
 .ink-dark, .ink-light{color:var(--text)}
 .ink-dark{--text-2:rgba(28,34,48,.78);--text-3:rgba(28,34,48,.58)} .ink-light{--text-2:rgba(236,231,221,.82);--text-3:rgba(236,231,221,.62)}
@@ -1098,6 +1142,7 @@ button.srow:active{background:var(--pill)}
   <div class="ntb" id="ntb"></div>
   <div class="tsp" id="tsp" aria-hidden="true"></div>
   <div class="dr-pad" id="drawPad" aria-hidden="true"></div>
+  <div class="scan" id="scanPad" aria-hidden="true"></div>
   <!-- shading of the drawing tools -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="dwBody"><stop offset="0" stop-color="#3A3B3E"/><stop offset=".16" stop-color="#6E6F73"/><stop offset=".34" stop-color="#55565A"/><stop offset=".7" stop-color="#3B3C40"/><stop offset="1" stop-color="#27282B"/></linearGradient>
@@ -1152,6 +1197,8 @@ const I18N = {
     tRedo:'Вернуть',
     tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Рисунок', tTable:'Таблица', tColAdd:'Добавить столбец', tRowDel:'Удалить строку', tColDel:'Удалить столбец', tTableDel:'Удалить таблицу', tShoot:'Снять фото', tGallery:'Загрузить с устройства', tErase:'Ластик', tPencil:'Карандаш', tPen:'Перо', tMarker:'Маркер', tOwn:'Свой цвет', tInk:'Цвет', tWidth:'Толщина', noRoom:'Не хватает места на телефоне', tText:'Текст', tPara:'Абзац', tColour:'Цвет', tFSans:'Обычный', tFSerif:'Книжный', tFMono:'Печатный', tClear:'Убрать стиль', tSize:'Размер текста', tSub:'Подзаголовок', tCode:'Код', tOut:'Меньше отступ', tInd:'Больше отступ', tLeft:'По левому краю', tCenter:'По центру', tRight:'По правому краю', tTight:'Плотные строки', tLoose:'Свободные строки', tNoMark:'Без маркера', tKeys:'Вернуть клавиатуру',
     photoFail:'Не удалось открыть фото',
+    scan:'Снять документ', scCam:'Снять камерой', scPic:'Из фото', scAim:'Наведите на документ', scFound:'Документ найден', scLoad:'Готовлю чтение', scRead:'Читаю текст',
+    scNoCam:'Камера недоступна. Разрешите её в настройках телефона или снимите документ обычной камерой.', scSys:'Открыть обычную камеру', scNone:'Текст не найден, снимите ближе', scPicOnly:'Текст не распознан, добавлен снимок', scNoLoad:'Чтению нужен интернет, добавлен снимок',
   },
   en:{
     home:'Home', inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
@@ -1177,6 +1224,8 @@ const I18N = {
     tRedo:'Redo',
     tPhoto:'Camera', tCheck:'Checkbox', tDraw:'Drawing', tTable:'Table', tColAdd:'Add column', tRowDel:'Delete row', tColDel:'Delete column', tTableDel:'Delete table', tShoot:'Take photo', tGallery:'Upload from device', tErase:'Eraser', tPencil:'Pencil', tPen:'Pen', tMarker:'Marker', tOwn:'Custom colour', tInk:'Colour', tWidth:'Thickness', noRoom:'Not enough space on the phone', tText:'Text', tPara:'Paragraph', tColour:'Colour', tFSans:'Plain', tFSerif:'Book', tFMono:'Mono', tClear:'Clear style', tSize:'Text size', tSub:'Subheading', tCode:'Code', tOut:'Less indent', tInd:'More indent', tLeft:'Align left', tCenter:'Centre', tRight:'Align right', tTight:'Tight lines', tLoose:'Loose lines', tNoMark:'No highlight', tKeys:'Back to keyboard',
     photoFail:'Couldn’t open the photo',
+    scan:'Scan a document', scCam:'Use camera', scPic:'From photo', scAim:'Point at a document', scFound:'Document found', scLoad:'Getting ready to read', scRead:'Reading the text',
+    scNoCam:'The camera is not available. Allow it in the phone’s settings or take the picture with the usual camera.', scSys:'Open the usual camera', scNone:'No text found, try closer', scPicOnly:'Couldn’t read it, photo added', scNoLoad:'Reading needs the internet, photo added',
   },
   uk:{
     home:'Додому', inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
@@ -1202,6 +1251,8 @@ const I18N = {
     tRedo:'Повернути',
     tPhoto:'Камера', tCheck:'Чекбокс', tDraw:'Малюнок', tTable:'Таблиця', tColAdd:'Додати стовпець', tRowDel:'Видалити рядок', tColDel:'Видалити стовпець', tTableDel:'Видалити таблицю', tShoot:'Зняти фото', tGallery:'Завантажити з пристрою', tErase:'Гумка', tPencil:'Олівець', tPen:'Перо', tMarker:'Маркер', tOwn:'Свій колір', tInk:'Колір', tWidth:'Товщина', noRoom:'Не вистачає місця на телефоні', tText:'Текст', tPara:'Абзац', tColour:'Колір', tFSans:'Звичайний', tFSerif:'Книжковий', tFMono:'Друкований', tClear:'Прибрати стиль', tSize:'Розмір тексту', tSub:'Підзаголовок', tCode:'Код', tOut:'Менший відступ', tInd:'Більший відступ', tLeft:'Ліворуч', tCenter:'По центру', tRight:'Праворуч', tTight:'Щільні рядки', tLoose:'Вільні рядки', tNoMark:'Без маркера', tKeys:'Повернути клавіатуру',
     photoFail:'Не вдалося відкрити фото',
+    scan:'Зняти документ', scCam:'Зняти камерою', scPic:'Із фото', scAim:'Наведіть на документ', scFound:'Документ знайдено', scLoad:'Готую читання', scRead:'Читаю текст',
+    scNoCam:'Камера недоступна. Дозвольте її в налаштуваннях телефону або зніміть документ звичайною камерою.', scSys:'Відкрити звичайну камеру', scNone:'Текст не знайдено, зніміть ближче', scPicOnly:'Текст не розпізнано, додано знімок', scNoLoad:'Читанню потрібен інтернет, додано знімок',
   }
 };
 /* settings screen strings */
@@ -1292,6 +1343,7 @@ const IC = {
   orbit: sv('<circle cx="12" cy="12" r="7.5"/><circle cx="17.3" cy="6.7" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2"/>'),
   forecast:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/><g fill="currentColor" stroke="none"><rect x="7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="7" y="15.9" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="15.9" width="2.6" height="2.6" rx=".5"/></g>'),
   plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  scan: sv('<path d="M4 8.2V6.4A2.4 2.4 0 0 1 6.4 4h1.8M15.8 4h1.8A2.4 2.4 0 0 1 20 6.4v1.8M20 15.8v1.8a2.4 2.4 0 0 1-2.4 2.4h-1.8M8.2 20H6.4A2.4 2.4 0 0 1 4 17.6v-1.8"/><path d="M8.3 9.2h7.4M8.3 12h7.4M8.3 14.8h4.4"/>'),
   up: sv('<path d="M12 19V5.5M6 11l6-6 6 6"/>', 'style="stroke-width:2.3"'),
   search: sv('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>'),
   // the two tabs: a pencil for Notes, a ticked square for To-do
@@ -1639,7 +1691,8 @@ function notesBlock(){
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
     <span class="nd">${n.pinned?IC.pin:''}${esc(noteWhen(n.updated))}</span></button>`; };
   return `<div class="notes-list nv-${noteView()}">
-    <button class="nrow new" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
+    <div class="new-row"><button class="nrow new" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
+      <button class="nscan" data-a="scan" aria-label="${esc(t('scan'))}">${IC.scan}</button></div>
     ${list.map(card).join('')}</div>`;
 }
 /* n.text stays plain text (title on the first line), for the Home list and search; the body itself,
@@ -2397,6 +2450,131 @@ function closeDraw(how){
   f.className='draw'; f.setAttribute('contenteditable','false'); im.src=src; f.append(im);
   insertBlock(f, d.at); keepBlock();
 }
+
+/* ---------- scanning a paper page into a note ----------
+   The camera (or a photo) gives a picture, ocr/read.js finds the sheet in it, straightens it and reads it. What it cannot be
+   sure of (formulas with several storeys, handwriting) comes into the note as a piece of the photo. Nothing leaves the phone. */
+const scanPad=document.getElementById('scanPad');
+let scan=null; // the open camera: {stream, quad, busy}
+const loadReader = () => window.Reader ? Promise.resolve() : new Promise((ok, no)=>{ const s=document.createElement('script'); s.src='ocr/read.js'; s.onload=ok; s.onerror=()=>{ s.remove(); no(new Error('reader')); }; document.head.append(s); });
+function scanMenu(btn){
+  openMenu(btn, [{label:t('scCam'), icon:IC.nPhoto, run:()=>openScan()}, {label:t('scPic'), icon:IC.nPic, run:()=>scanFile()}]);
+}
+function scanFile(shoot){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; if(shoot) inp.capture='environment';
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const url=URL.createObjectURL(f), img=new Image();
+    img.onerror=()=>{ URL.revokeObjectURL(url); toast(t('photoFail')); };
+    img.onload=()=>{
+      const k=Math.min(1, 2800/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement('canvas');
+      c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); if(!scan) openScan(c); else if(!scan.busy) scanShot(c);
+    };
+    img.src=url;
+  };
+  inp.click();
+}
+const scanHint = s => { const h=scanPad.querySelector('.sc-hint'); if(h) h.textContent=s; };
+async function openScan(photo){
+  if(scan) return;
+  const me=scan={};
+  scanPad.className='scan'; scanPad.innerHTML=`<video playsinline muted autoplay></video><svg class="edge"><path d=""/></svg>
+    <div class="sc-no"><span>${esc(t('scNoCam'))}</span><button data-sc="sys">${esc(t('scSys'))}</button></div>
+    <div class="sc-top"><button class="sc-b" data-sc="close" aria-label="${esc(t('cancel'))}">${IC.close}</button><span class="sc-hint" role="status">${esc(t(photo?'scRead':'scAim'))}</span></div>
+    <div class="sc-bot"><button class="sc-b" data-sc="pic" aria-label="${esc(t('scPic'))}">${IC.nPic}</button><button class="sc-shoot" data-sc="shoot" aria-label="${esc(t('scCam'))}"></button><span></span></div>`;
+  void scanPad.offsetWidth; scanPad.classList.add('on'); scanPad.setAttribute('aria-hidden','false'); barColour('#14110E', true);
+  loadReader().then(()=>Reader.ready()).catch(()=>{}); // the engine warms up while the camera is being aimed
+  if(photo) return scanShot(photo);
+  scanCam(me);
+}
+async function scanCam(me){
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:3840}, height:{ideal:2160}}});
+    if(scan!==me || me.busy) return st.getTracks().forEach(x=>x.stop()); // closed, or a photo was picked, while the phone was asking
+    me.stream=st; const v=scanPad.querySelector('video'); v.srcObject=st; await v.play().catch(()=>{});
+  }catch(e){ if(scan===me && !me.busy) scanPad.classList.add('nocam'); return; }
+  let miss=0;
+  const look=()=>{
+    if(scan!==me || me.busy) return;
+    const v=scanPad.querySelector('video');
+    if(window.Reader && v.videoWidth && !v.paused){
+      const q=Reader.find(v, v.videoWidth, v.videoHeight);
+      if(q){ miss=0; me.quad = me.quad ? q.map((p,i)=>Math.hypot(p[0]-me.quad[i][0], p[1]-me.quad[i][1])>v.videoWidth*.12 ? p : [p[0]*.6+me.quad[i][0]*.4, p[1]*.6+me.quad[i][1]*.4]) : q; } // steadied
+      else if(++miss>3) me.quad=null;
+      const on=!!me.quad; if(on!==scanPad.classList.contains('found')){ scanPad.classList.toggle('found', on); scanHint(t(on?'scFound':'scAim')); }
+      scanPad.querySelector('.edge path').setAttribute('d', on ? 'M'+me.quad.map(p=>scanSpot(p, v.videoWidth, v.videoHeight).join(' ')).join('L')+'Z' : '');
+    }
+    setTimeout(look, 140);
+  };
+  look();
+}
+/* a point of the picture → where it is on the screen, the whole picture fitted in like object-fit:contain */
+const scanFit = (w, h) => { const W=scanPad.clientWidth, H=scanPad.clientHeight, k=Math.min(W/w, H/h); return {k, x:(W-w*k)/2, y:(H-h*k)/2}; };
+const scanSpot = ([x,y], w, h) => { const f=scanFit(w, h); return [x*f.k+f.x, y*f.k+f.y]; };
+const scanStop = () => { scan?.stream?.getTracks().forEach(x=>x.stop()); if(scan) scan.stream=null; };
+function closeScan(){
+  if(!scan) return;
+  scanStop(); scan=null; scanPad.classList.remove('on'); scanPad.setAttribute('aria-hidden','true'); applyTheme(); paintPaper();
+  setTimeout(()=>{ if(!scan){ scanPad.innerHTML=''; window.Reader?.close(); } }, 350); // the engine takes a lot of memory
+}
+async function scanShot(photo){
+  const me=scan; if(!me || me.busy) return;
+  const v=scanPad.querySelector('video'); let c=photo;
+  if(!c){ if(!v.videoWidth) return; c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); }
+  me.busy=true; scanStop(); v.remove(); scanPad.querySelector('.edge path').setAttribute('d','');
+  c.className='still'; scanPad.prepend(c); scanPad.classList.remove('nocam','found'); scanPad.classList.add('shot'); scanHint(t('scRead'));
+  const pause=ms=>new Promise(r=>setTimeout(r, ms)), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let page=null, res=null, loaded=true;
+  try{
+    await loadReader(); await pause(60); if(scan!==me) return;
+    const q=Reader.find(c, c.width, c.height)||(photo?null:me.quad), from=q||[[0,0],[c.width,0],[c.width,c.height],[0,c.height]]; // no sheet to be seen: the whole picture is read
+    page=Reader.flatten(c, c.width, c.height, q);
+    /* the sheet comes off the desk and lies flat */
+    const W=scanPad.clientWidth, H=scanPad.clientHeight, top=parseFloat(getComputedStyle(scanPad.querySelector('.sc-top')).top)+58, k=Math.min((W-40)/page.width, (H-top-70)/page.height);
+    const w=page.width*k, h=page.height*k, out=document.createElement('div'); out.className='sheet-out'; out.append(page);
+    Object.assign(out.style, {width:w+'px', height:h+'px', left:(W-w)/2+'px', top:top+(H-top-70-h)/2+'px'}); scanPad.querySelector('.sc-top').before(out);
+    const ox=(W-w)/2, oy=top+(H-top-70-h)/2, m=Reader.project(w, h, from.map(p=>{ const s=scanSpot(p, c.width, c.height); return [s[0]-ox, s[1]-oy]; }));
+    const start=`matrix3d(${[m[0],m[3],0,m[6], m[1],m[4],0,m[7], 0,0,1,0, m[2],m[5],0,1].join(',')})`;
+    if(!calm) out.animate([{transform:start, opacity:.5}, {transform:'matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)', opacity:1}], {duration:480, easing:'cubic-bezier(.3,1,.4,1)'});
+    const slow=setTimeout(()=>{ if(scan===me) scanHint(t('scLoad')); }, 1800); // the first time the engine is being downloaded
+    try{ await Reader.ready(); }catch(e){ loaded=false; } clearTimeout(slow);
+    if(scan!==me) return; scanHint(t('scRead'));
+    if(loaded) [res]=await Promise.all([Reader.read(page), pause(calm?0:480)]);
+    if(scan!==me) return;
+    if(res && !calm){ const n=res.marks.length, gap=Math.min(90, 900/Math.max(1,n));
+      res.marks.forEach((b,i)=>{ const e=document.createElement('i'); if(b.pic) e.className='pic'; Object.assign(e.style, {left:b.x*100+'%', top:b.y*100+'%', width:b.w*100+'%', height:b.h*100+'%', animationDelay:i*gap+'ms'}); out.append(e); });
+      await pause(n*gap+320); if(scan!==me) return; }
+  }catch(e){ console.warn(e); loaded=false; }
+  if(scan!==me) return;
+  if(!res){ // the photo is not lost even if reading failed
+    const src=page||c, f=Math.min(1, 1280/Math.max(src.width, src.height)), z=document.createElement('canvas'); z.width=src.width*f; z.height=src.height*f; z.getContext('2d').drawImage(src,0,0,z.width,z.height);
+    res={title:'', blocks:[{k:'pic', src:z.toDataURL('image/jpeg', .8)}]}; toast(t('scNoLoad'), '', null, 5000);
+  } else if(!res.blocks.length && !res.title){ closeScan(); return toast(t('scNone'), '', null, 5000); }
+  else if(res.lost) toast(t('scPicOnly'), '', null, 5000);
+  scanNote(res);
+}
+function scanNote({title, blocks}){
+  let n=0; const word=s=>esc(s).split(' ').map(x=>`<span class="wd" style="--n:${n++}">${x}</span>`).join(' ');
+  const body=w=>blocks.map((b,i)=>b.k==='pic' ? `<figure contenteditable="false"${w?` class="wb" style="--n:${n++}"`:''}><img src="${b.src}"></figure>`
+    : b.k==='li' ? (blocks[i-1]?.k==='li' ? '' : '<ul>')+`<li>${w?word(b.s):esc(b.s)}</li>`+(blocks[i+1]?.k==='li' ? '' : '</ul>') : `<${b.k}>${w?word(b.s):esc(b.s)}</${b.k}>`).join('')+(blocks[blocks.length-1]?.k==='pic' ? '<p><br></p>' : '');
+  const id='n'+uid(), note={id, text:[title, ...blocks.filter(b=>b.s).map(b=>b.s)].join('\n'), html:body(false), updated:Date.now(), spaceId:curSp()};
+  S.notes.push(note);
+  if(!save()){ S.notes=S.notes.filter(x=>x!==note); save(); closeScan(); return toast(t('noRoom')); }
+  openNote(id, {focus:false});
+  const ed=noteEd(), ti=document.querySelector('.note-title'); closeScan(); if(!ed) return;
+  const clean=ed.innerHTML; ed.innerHTML=body(true); ed.style.setProperty('--wd', Math.min(34, 1900/Math.max(1,n))+'ms'); ti.classList.add('typing');
+  // the first touch, or the last word, and the note is an ordinary one
+  const end=()=>{ clearTimeout(tm); document.removeEventListener('pointerdown', end, true); document.removeEventListener('keydown', end, true); ed.removeEventListener('focus', end); ti.classList.remove('typing'); if(ed.querySelector('.wd, .wb')){ ed.innerHTML=clean; markEmpty(); } };
+  const tm=setTimeout(end, 2600);
+  document.addEventListener('pointerdown', end, true); document.addEventListener('keydown', end, true); ed.addEventListener('focus', end);
+}
+scanPad.addEventListener('click', e=>{
+  const a=e.target.closest('[data-sc]')?.dataset.sc; if(!a || !scan) return;
+  if(a==='close') closeScan(); else if(a==='shoot') scanShot(); else if(a==='pic') scanFile(); else if(a==='sys') scanFile(true);
+});
+/* the phone takes the camera away from an app in the background: it is asked for again on the way back */
+document.addEventListener('visibilitychange', ()=>{ if(!scan || scan.busy) return; if(document.hidden) scanStop(); else if(!scan.stream && !scanPad.classList.contains('nocam')){ const me={}; scan=me; scanCam(me); } });
 
 /* ---------- text styles ----------
    Every run of text in a line has its properties: b i u s, f font, z size, k colour, m highlighter. To change one,
@@ -3899,6 +4077,7 @@ document.addEventListener('click', e=>{
     case 'trash-empty': { const kind=S.tab==='home'?'note':'task'; // only what this tab shows
       if(confirm(t(kind==='note'?'emptyNotes':'emptyTasks'))){ S.trash=S.trash.filter(e=>e.kind!==kind); render(); toast(t('erased')); } break; }
     case 'new-note': newNote(); break;
+    case 'scan': scanMenu(el); break;
     case 'note-opts': document.activeElement?.blur?.(); noteOpts(el); break;
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
@@ -4111,6 +4290,7 @@ document.getElementById('screen').addEventListener('scroll', e=>{
 const PZ=1;
 addEventListener('resize', ()=>placeLens(false));
 addEventListener('keydown', e=>{ if(e.key==='Escape'){
+  if(scan) return closeScan();
   if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('cancel');
   if(stylesOn()) return closeStyles();
   if(S.tab==='search' && !['menu','sheet','drawer'].some(id=>document.getElementById(id).classList.contains('on'))) return closeSearch();
@@ -4139,6 +4319,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
   if(taskEd) return taskEd.end();
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
+  if(scan) return closeScan();
   if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('ok'); // what was drawn is kept
   if(stylesOn()) return closeStyles();
   if(document.getElementById('drawer').classList.contains('on')) return closeDrawer();

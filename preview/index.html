@@ -155,7 +155,7 @@ function tick(){
   for (const u of units) {
     u.el.querySelector('.time').textContent = time;
     const doc = u.ifr.contentDocument, ink = doc?.getElementById('phone')?.classList; // a note's own paper colour sets its ink
-    u.el.querySelector('.status').classList.toggle('dark', !!ink && (ink.contains('ink-light') || (doc.documentElement.dataset.theme === 'dark' && !ink.contains('ink-dark'))));
+    u.el.querySelector('.status').classList.toggle('dark', !!doc?.querySelector('.scan.on') || !!ink && (ink.contains('ink-light') || (doc.documentElement.dataset.theme === 'dark' && !ink.contains('ink-dark'))));
   }
 }
 

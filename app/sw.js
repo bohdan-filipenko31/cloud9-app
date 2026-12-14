@@ -1,10 +1,15 @@
 // Cloud 9 service worker: keeps the app working offline.
 // Bump VERSION on every release so phones pick up the new files.
 const VERSION = 'cloud9-1.2.0';
+// The text reader for scanned pages (ocr/, 12 MB) is not fetched with the app but on the first scan, and it stays
+// through updates. Bump this only when the engine or its languages change; read.js itself goes with the app.
+const READER = 'cloud9-reader-1';
+const isReader = (url) => /\/ocr\/(?!read\.js)/.test(url);
 const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './ocr/read.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -36,7 +41,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== READER).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -57,7 +62,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok && (new URL(req.url).origin === location.origin || req.url.includes('fonts.g'))) {
-        const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy));
+        const copy = res.clone(); caches.open(isReader(req.url) ? READER : VERSION).then((c) => c.put(req, copy));
       }
       return res;
     }))

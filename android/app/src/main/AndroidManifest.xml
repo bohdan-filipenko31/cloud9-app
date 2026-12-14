@@ -113,6 +113,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Scanning a paper page into a note: the camera is shown inside the app (asked for on the first scan) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- A photo taken from a note: without this Android 11+ hides the camera app from us and the file picker opens instead -->
     <queries>
