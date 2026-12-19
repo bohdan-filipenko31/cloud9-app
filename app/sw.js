@@ -1,6 +1,6 @@
 // Cloud 9 service worker: keeps the app working offline.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'cloud9-1.2.0';
+const VERSION = 'cloud9-1.3.0';
 // The text reader for scanned pages (ocr/, 12 MB) is not fetched with the app but on the first scan, and it stays
 // through updates. Bump this only when the engine or its languages change; read.js itself goes with the app.
 const READER = 'cloud9-reader-1';
