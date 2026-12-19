@@ -742,9 +742,32 @@ input,textarea,select{font:inherit;color:inherit}
 .task.checking .check{transform:scale(1.15)}
 .task.leaving{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-bottom:0}
 .task.done .tt{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--text-3)}
-/* a to-do being edited: the text is a field, a bin beside it, everything else on the page steps back */
+/* a to-do being edited: the text is a field, the description another one under it, a bin beside them, everything else on the page steps back */
 .task.ed{box-shadow:inset 0 0 0 1.5px var(--accent);max-height:none}
 .tline > .te{display:block;width:100%;margin:0;padding:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;font-weight:500;caret-color:var(--accent)}
+/* the description: one field per line, so that a line can be a checkbox. It may run on under the bin */
+.dsc-l{display:flex;align-items:flex-start;gap:10px}
+.dsc-l.ck{padding:5px 0}
+.dsc-l textarea{display:block;flex:1;min-width:0;margin:0;padding:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;font-size:16px;line-height:23px;color:var(--text-2);caret-color:var(--accent)}
+.dsc-l.ck textarea{color:var(--text)}
+.dsc-l.on textarea{color:var(--text-3);text-decoration:line-through}
+.dsc-l textarea::placeholder{color:var(--text-3)}
+.dsc-c{position:relative;flex:none;width:20px;height:20px;margin-top:1.5px;border-radius:6px;border:1.6px solid var(--check-border);display:grid;place-items:center;transition:background .2s, border-color .2s}
+.dsc-c::before{content:"";position:absolute;inset:-7px -10px}
+.dsc-c svg{width:12px;height:12px;color:var(--on-accent);opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.8,.5,1)}
+.on > .dsc-c{background:var(--accent);border-color:var(--accent)}
+.on > .dsc-c svg{opacity:1;transform:none}
+.task.ed{outline:0}
+.task.ed .dsc{margin:3px -38px 0 0}
+.task.ed:has(.pc) .dsc{margin-right:-84px}
+.dsc-add{display:flex;align-items:center;gap:8px;min-height:40px;margin:2px 0 -8px;font-size:15px;font-weight:500;color:var(--accent)}
+.dsc-add svg{width:19px;height:19px}
+/* how much of it is ticked: the to-do's circle fills up as a ring, the figure stands on the right */
+.pc{flex:none;font-size:14px;font-weight:600;line-height:25px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.task.done .pc{color:var(--text-3)}
+.ring{position:absolute;left:13px;top:12px;width:28px;height:28px;transform:rotate(-90deg);pointer-events:none;fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round}
+.ring circle{stroke-dasharray:var(--p) 200;transition:stroke-dasharray .45s cubic-bezier(.25,1,.4,1)}
+.ring.zero, .task:is(.done, .checking) .ring, .task-pick:not(.pick-one) .ring{display:none}
 .tdel{position:relative;flex:none;width:38px;height:38px;margin:-7px -6px -7px -4px;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
 .tdel::before{content:"";position:absolute;inset:-4px}
 .tdel:active{background:var(--pill)}
@@ -781,6 +804,8 @@ input,textarea,select{font:inherit;color:inherit}
 .tline > .tt{display:inline;vertical-align:baseline}
 .tline > .pill,.tline > .tag{vertical-align:1px}
 .tt{font-weight:500}
+.tnote{margin-top:3px;font-size:15px;line-height:1.4;color:var(--text-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.task.done .tnote{color:var(--text-3)}
 .tsub{font-size:14px;color:var(--text-2);margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .star{width:17px;height:17px;color:var(--c-today);flex:none}
 .moon{width:16px;height:16px;color:var(--c-evening);flex:none}
@@ -864,18 +889,25 @@ input,textarea,select{font:inherit;color:inherit}
 .sheet::-webkit-scrollbar{display:none}
 .sheet.on{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.25,1.15,.4,1)}
 .sheet:not(.on){pointer-events:none}
-/* New To-Do: one floating line right above the keyboard, not a sheet. It fades in where it stands, so it can take
+/* New To-Do: the text and a quiet line for the description, floating right above the keyboard, not a sheet. It fades in where it stands, so it can take
    the focus (and bring the keyboard up) within the tap itself. */
 .sheet.line{
-  bottom:calc(var(--sab) + 8px);height:58px;padding:0 10px 0 18px;border-radius:20px;display:flex;align-items:center;gap:13px;overflow:hidden;
+  bottom:calc(var(--sab) + 8px);padding:10px 10px 10px 18px;border-radius:20px;display:flex;align-items:flex-end;gap:13px;overflow:hidden;
   opacity:0;transform:translateY(14px);transition:opacity .18s, transform .25s, visibility 0s .25s;
 }
 .sheet.line.on{opacity:1;transform:none;transition:opacity .18s, transform .35s cubic-bezier(.25,1.15,.4,1), bottom .25s cubic-bezier(.2,.9,.3,1)}
 .kb-open .sheet.line{bottom:calc(var(--kb, 0px) + 8px)}
 .sheet.line .grabber{display:none}
 .scrim.on:has(~ .sheet.line.on){opacity:.5}
-.nl-ring{flex:none;width:22px;height:22px;border-radius:50%;border:1.6px solid var(--check-border)}
-.nl-in{flex:1;min-width:0;height:100%;border:0;outline:0;padding:0;background:transparent;font-size:18px;font-weight:500;letter-spacing:-.01em;caret-color:var(--accent)}
+.nl-ring{align-self:flex-start;margin-top:8px;flex:none;width:22px;height:22px;border-radius:50%;border:1.6px solid var(--check-border)}
+.nl-f{flex:1;min-width:0}
+.nl-in{display:block;width:100%;height:38px;border:0;outline:0;padding:0;background:transparent;font-size:18px;font-weight:500;letter-spacing:-.01em;caret-color:var(--accent)}
+.nl-d{max-height:168px;margin:0 0 6px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.nl-d::-webkit-scrollbar{display:none}
+.nl-box{position:relative;flex:none;width:38px;height:38px;margin-right:-7px;display:grid;place-items:center;border-radius:50%;color:var(--text-2)}
+.nl-box::before{content:"";position:absolute;inset:-4px 0}
+.nl-box:active{background:var(--pill)}
+.nl-box svg{width:21px;height:21px}
 .nl-in::placeholder{color:var(--text-3)}
 /* the arrow sleeps until there is a title */
 .nl-go{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);
@@ -1286,9 +1318,9 @@ Object.assign(I18N.ru, { todo:'Задачи', openList:'Нужно выполн�
 Object.assign(I18N.en, { todo:'To-do', openList:'To Be Completed', doneList:'Completed', find:'Search' });
 Object.assign(I18N.uk, { todo:'Завдання', openList:'Потрібно виконати', doneList:'Виконані', find:'Пошук' });
 /* how the Notes screen lays out its notes */
-Object.assign(I18N.ru, { taskSort:'Сортировка', srNew:'Сначала новые', srOld:'Сначала старые', srAz:'От А до Я', srZa:'От Я до А' });
-Object.assign(I18N.en, { taskSort:'Sort', srNew:'Newest first', srOld:'Oldest first', srAz:'A to Z', srZa:'Z to A' });
-Object.assign(I18N.uk, { taskSort:'Сортування', srNew:'Спочатку нові', srOld:'Спочатку старі', srAz:'Від А до Я', srZa:'Від Я до А' });
+Object.assign(I18N.ru, { boxNote:'Что сделать', donePct:p=>`Выполнено на ${p}%`, taskNote:'Описание', taskSort:'Сортировка', srNew:'Сначала новые', srOld:'Сначала старые', srAz:'От А до Я', srZa:'От Я до А' });
+Object.assign(I18N.en, { boxNote:'What to do', donePct:p=>`${p}% done`, taskNote:'Description', taskSort:'Sort', srNew:'Newest first', srOld:'Oldest first', srAz:'A to Z', srZa:'Z to A' });
+Object.assign(I18N.uk, { boxNote:'Що зробити', donePct:p=>`Виконано на ${p}%`, taskNote:'Опис', taskSort:'Сортування', srNew:'Спочатку нові', srOld:'Спочатку старі', srAz:'Від А до Я', srZa:'Від Я до А' });
 Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список', vCards:'Карточки', vWall:'Стена', vGrid:'Сетка' });
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
 Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
@@ -1665,6 +1697,15 @@ function deadlineBadge(x){
   const txt = d<0 ? t('overdue') : d===0 ? t('dueToday') : t('daysLeft')(d);
   return `<span class="dl ${d<=0?'red':''}">${IC.flag}${txt}</span>`;
 }
+/* a to-do's description (x.notes) is plain text; a line that begins with ☐ or ☑ is a checkbox */
+const descLine = s => { const m=/^([☐☑]) ?/.exec(s); return m ? {c:m[1]==='☑', s:s.slice(m[0].length)} : {c:null, s}; };
+const descLines = x => String(tr(x.notes)||'').split('\n').map(descLine);
+function boxes(x){ // null without checkboxes; p: per cent ticked, 100 only when all of them are
+  const a=descLines(x).filter(l=>l.c!==null), d=a.filter(l=>l.c).length;
+  return a.length ? {n:a.length, d, p:d===a.length ? 100 : Math.min(99, Math.round(d/a.length*100))} : null;
+}
+const ring = p => `<svg class="ring ${p?'':'zero'}" style="--p:${p}" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.4" pathLength="100"/></svg>`;
+const doneMsg = x => { const b=boxes(x); return b ? t('donePct')(b.p) : t('completed'); };
 function taskRow(x, o={}){
   const inToday = x.when==='today' || (isDate(x.when) && x.when<=TODAY());
   const lead = [];
@@ -1672,8 +1713,7 @@ function taskRow(x, o={}){
   if(!x.done && o.star!==false && inToday) lead.push(`<span class="star">${IC.starFill}</span>`);
   if(!x.done && x.when==='evening' && o.star!==false) lead.push(`<span class="moon">${IC.moon}</span>`);
   if(!x.done && o.date!==false && isDate(x.when) && x.when>TODAY()) lead.push(`<span class="pill">${fmtShort(x.when)}</span>`);
-  const trail=[];
-  if(x.notes && tr(x.notes)) trail.push(`<span class="mini-ic">${IC.note}</span>`);
+  const trail=[], got=boxes(x), note=descLines(x).filter(l=>l.c===null).map(l=>l.s).join(' ').replace(/\s+/g,' ').trim(); // the list shows where the description begins
   if(x.checklist?.length) trail.push(`<span class="mini-ic">${IC.list}</span>`);
   x.tags.forEach(g=>{ const tg=TG(g); if(tg) trail.push(`<span class="tag ${tg.hot?'hot':''}">${esc(tr(tg.name))}</span>`); });
   const sub=[];
@@ -1684,8 +1724,9 @@ function taskRow(x, o={}){
     <button class="check" data-a="toggle" data-id="${x.id}" aria-label="done">${IC.check}</button>
     <button class="tmain" data-a="open-task" data-id="${x.id}">
       <div class="tline">${lead.join('')}<span class="tt">${esc(tr(x.title))}</span>${trail.join('')}</div>
+      ${note?`<div class="tnote">${esc(note)}</div>`:''}
       ${sub.length?`<div class="tsub">${sub.join('')}</div>`:''}
-    </button>
+    </button>${got ? `<span class="pc">${got.p}%</span>${ring(got.p)}` : ''}
   </div>`;
 }
 const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(msg)}</div>`;
@@ -3353,68 +3394,156 @@ document.getElementById('scrim').addEventListener('click', ()=>{
   sh.addEventListener('pointerup', end); sh.addEventListener('pointercancel', end);
 })();
 
-/* New To-Do: just the title. The line stays for the next one; an empty Enter, a tap outside or Back puts it away. */
+/* New To-Do: the title and, if wanted, the description under it. Enter in the title or the arrow adds it; in the description
+   Enter is a new line. The form stays for the next one; an empty Enter, a tap outside or Back puts it away. */
 function quickAdd(preset={}){
   const r=route();
-  openSheet(`<span class="nl-ring"></span><input class="nl-in" placeholder="${esc(t('taskTitle'))}" aria-label="${esc(t('newTask'))}" enterkeyhint="done" autocomplete="off">
+  openSheet(`<span class="nl-ring"></span><div class="nl-f"><input class="nl-in" placeholder="${esc(t('taskTitle'))}" aria-label="${esc(t('newTask'))}" enterkeyhint="done" autocomplete="off">
+    <div class="nl-d"></div></div>
+    <button class="nl-box" aria-label="${esc(t('tCheck'))}">${IC.nCheck}</button>
     <button class="nl-go" aria-label="${esc(t('save'))}" disabled>${IC.up}</button>`, sh=>{
-    const inp=sh.querySelector('.nl-in'), go=sh.querySelector('.nl-go');
+    const inp=sh.querySelector('.nl-in'), nd=sh.querySelector('.nl-d'), box=sh.querySelector('.nl-box'), go=sh.querySelector('.nl-go');
+    let desc; const blank=()=>{ desc=descEditor('', {moved:f=>{ // a long description scrolls inside the form
+      const a=f.getBoundingClientRect(), b=nd.getBoundingClientRect(); nd.scrollTop+=a.bottom>b.bottom ? a.bottom-b.bottom : Math.min(0, a.top-b.top); }}); nd.replaceChildren(desc.el); desc.fit(); };
     const add=()=>{
       const title=inp.value.trim(); if(!title) return;
-      S.tasks.push({id:'t'+uid(), title, notes:'', projectId:r.v==='project'?r.id:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp(), ...preset});
+      S.tasks.push({id:'t'+uid(), title, notes:desc.text(), projectId:r.v==='project'?r.id:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp(), ...preset});
       S.openShut=false; // a new to-do is always seen
-      inp.value=''; go.disabled=true; render();
+      inp.value=''; blank(); go.disabled=true; render();
       if(taskSort()!=='new') document.querySelector(`#view .task[data-id="${S.tasks.at(-1).id}"]`)?.scrollIntoView({block:'center', behavior:'smooth'}); // it may have landed far down
     };
     inp.oninput=()=>{ go.disabled=!inp.value.trim(); };
-    inp.onkeydown=e=>{ if(e.key!=='Enter' || e.isComposing) return; e.preventDefault(); inp.value.trim() ? add() : closeSheet(); };
+    inp.onkeydown=e=>{ if(e.key!=='Enter' || e.isComposing) return; e.preventDefault(); inp.value.trim() ? add() : desc.text() || closeSheet(); }; // a description without a title is not thrown away
+    blank(); box.onpointerdown=e=>e.preventDefault(); box.onclick=()=>desc.addBox();
     go.onpointerdown=e=>e.preventDefault(); // the keyboard stays up
     go.onclick=()=>{ add(); inp.focus({preventScroll:true}); };
     inp.focus({preventScroll:true}); // at once, not focusSoon: iOS opens the keyboard only from within the tap
   }, null, true);
 }
-/* a tap on a to-do edits its text where it stands: no window, the other rows just fade. Enter, a tap elsewhere, Back
-   or putting the keyboard away ends it; an emptied field leaves the old text. While it lasts render() only saves,
-   so nothing (a finished to-do leaving the list, say) takes the field from under the keyboard. */
-function openTask(id){
+/* the fields of a description, a line each. change(text) after every edit, moved(field) when the line being written may have
+   gone out of sight. Rows are changed in place, never redrawn: the keyboard would close with the field under it.
+   Enter comes as a line break in the text, not as a key: Android's keyboards do not always report the key */
+function descEditor(text, {change, moved}={}){
+  const el=document.createElement('div'), rows=el.appendChild(document.createElement('div')); el.className='dsc';
+  const lines=[]; let at=null; // at: the line last written in
+  const text_=()=>lines.filter(l=>l.c===null || l.s.trim()).map(l=>l.c===null ? l.s : (l.c?'☑ ':'☐ ')+l.s).join('\n').trimEnd();
+  const fit=l=>{ const sc=document.getElementById('screen'), top=sc.scrollTop; l.f.style.height='auto'; l.f.style.height=l.f.scrollHeight+'px'; sc.scrollTop=top; };
+  const hints=()=>lines.forEach(l=>{ l.f.placeholder = l.c!==null ? t('boxNote') : lines.length===1 ? t('taskNote') : ''; l.f.setAttribute('aria-label', t(l.c!==null ? 'boxNote' : 'taskNote')); });
+  const edited=()=>{ hints(); change?.(text_()); };
+  const write=(l, pos=l.s.length)=>{ l.f.focus({preventScroll:true}); l.f.setSelectionRange(pos, pos); moved?.(l.f); };
+  const setBox=(l, c)=>{ // true, false, or null for a line of text
+    l.c=c; l.row.className='dsc-l'+(c===null ? '' : c ? ' ck on' : ' ck');
+    let b=l.row.querySelector('.dsc-c');
+    if(c===null) return b?.remove();
+    if(!b){ b=document.createElement('button'); b.className='dsc-c'; b.innerHTML=IC.check; b.setAttribute('role','checkbox'); b.setAttribute('aria-label', t('tCheck'));
+      b.onpointerdown=e=>e.preventDefault(); // the keyboard stays as it is
+      b.onclick=()=>{ setBox(l, !l.c); edited(); }; l.row.prepend(b); }
+    b.setAttribute('aria-checked', c);
+  };
+  const put=(i, {c, s})=>{
+    const l={c:null, s, row:document.createElement('div'), f:document.createElement('textarea')}, f=l.f;
+    f.rows=1; f.autocomplete='off'; f.value=s; l.row.append(f); setBox(l, c);
+    rows.insertBefore(l.row, lines[i]?.row||null); lines.splice(i,0,l);
+    f.onfocus=()=>{ at=l; };
+    f.oninput=()=>{
+      if(!f.value.includes('\n')){ l.s=f.value; fit(l); edited(); return moved?.(f); }
+      if(l.c!==null && !f.value.trim()){ l.s=f.value=''; setBox(l, null); fit(l); edited(); return write(l); } // Enter in an empty checkbox ends the list
+      const parts=f.value.split('\n'), before=f.value.slice(0, f.selectionStart).split('\n'), i=lines.indexOf(l);
+      l.s=f.value=parts[0]; fit(l);
+      const more=parts.slice(1).map((p,k)=>{ const q=descLine(p); if(q.c===null && l.c!==null) q.c=false; const n=put(i+1+k, q); fit(n); return n; });
+      edited(); const k=before.length-1, n=k ? more[k-1] : l; write(n, Math.min(before[k].length, n.s.length));
+    };
+    f.onkeydown=e=>{
+      if(e.key!=='Backspace' || e.isComposing || f.selectionStart || f.selectionEnd) return;
+      const i=lines.indexOf(l), up=lines[i-1];
+      if(l.c!==null) setBox(l, null);
+      else if(up){ const pos=up.s.length; up.s+=l.s; up.f.value=up.s; fit(up); lines.splice(i,1); write(up, pos); l.row.remove(); }
+      else return;
+      e.preventDefault(); edited();
+    };
+    return l;
+  };
+  text.split('\n').forEach((s,i)=>put(i, descLine(s))); hints();
+  return {el, text:text_, fit:()=>lines.forEach(fit), start:()=>write(lines[0], 0), end:()=>write(lines.at(-1)),
+    addBox(){ // after the line being written; an empty line becomes the checkbox
+      let l=lines.includes(at) ? at : lines.at(-1);
+      if(l.s.trim()){ l=put(lines.indexOf(l)+1, {c:false, s:''}); fit(l); } else if(l.c===null){ l.s=l.f.value=''; setBox(l, false); }
+      edited(); write(l); }};
+}
+/* a tap on a to-do edits it where it stands: its text, and under it the description (x.notes). No window, the other rows
+   just fade. Enter in the text goes on to the description, where Enter is a new line. A tap elsewhere, Escape, Back or
+   putting the keyboard away ends it; an emptied text leaves the old one, an emptied description is gone. With checkboxes
+   in it the to-do opens without the keyboard: it is there to be ticked. While it lasts render() only saves, so nothing (a finished to-do leaving the list, say) takes the field from under the keyboard. */
+function openTask(id, inNote=false){ // inNote: the tap was on the description
   taskEd?.end();
-  const x=TK(id), row=x && document.querySelector(`#view .task[data-id="${id}"]`); if(!row) return;
-  const ph=document.getElementById('phone'), sc=document.getElementById('screen'), old=tr(x.title);
+  const find=()=>document.querySelector(`#view .task[data-id="${id}"]`), x=TK(id), row=x && find(); if(!row) return;
+  const ph=document.getElementById('phone'), sc=document.getElementById('screen'), old=tr(x.title), from=row.offsetHeight;
   const box=document.createElement('div'); box.className='tmain'; // a field can't live inside a button
-  box.innerHTML=`<div class="tline"><textarea class="te" rows="1" enterkeyhint="done" autocomplete="off" aria-label="${esc(t('taskTitle'))}">${esc(old)}</textarea></div>`;
-  const main=row.querySelector('.tmain'), sub=main.querySelector('.tsub'); if(sub) box.append(sub);
+  box.innerHTML=`<div class="tline"><textarea class="te" rows="1" enterkeyhint="next" autocomplete="off" aria-label="${esc(t('taskTitle'))}">${esc(old)}</textarea></div>`;
+  const desc=descEditor(String(tr(x.notes)||''), {change:s=>{ x.notes=s; saveSoon(); mark(); }, moved:()=>seat()});
+  const add=document.createElement('button'); add.className='dsc-add'; add.innerHTML=IC.plus+esc(t('tCheck')); desc.el.append(add); box.append(desc.el);
+  const main=row.querySelector('.tmain'), sub=main.querySelector('.tsub'), cut=main.querySelector('.tnote'); if(sub) box.append(sub);
+  const long=!!cut && cut.scrollHeight>cut.clientHeight+1;
   main.replaceWith(box);
   row.insertAdjacentHTML('beforeend', `<button class="tdel" aria-label="${esc(t('delete'))}">${IC.trash}</button>`);
   row.classList.add('ed'); ph.classList.add('task-edit');
   const ta=box.querySelector('.te'), del=row.querySelector('.tdel'), check=row.querySelector('.check');
+  const mark=()=>{ // the ring and the figure follow every tick
+    const b=boxes(x), pc=row.querySelector('.pc'), rg=row.querySelector('.ring');
+    if(!b){ pc?.remove(); rg?.remove(); return; }
+    if(!pc) return box.insertAdjacentHTML('afterend', `<span class="pc">${b.p}%</span>${ring(b.p)}`);
+    pc.textContent=b.p+'%'; rg.style.setProperty('--p', b.p); rg.classList.toggle('zero', !b.p);
+  };
   let kbWas=false;
-  const fit=()=>{ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; };
-  const seat=()=>{ // the row stays above the keyboard
+  const fit=f=>{ const top=sc.scrollTop; f.style.height='auto'; f.style.height=f.scrollHeight+'px'; sc.scrollTop=top; };
+  const caretLow=()=>{ // the bottom of the line being written: a copy of the text up to the caret is measured
+    const on=document.activeElement, f=box.contains(on) && on.matches('textarea') ? on : ta, c=document.createElement('div'), st=getComputedStyle(f);
+    c.style.cssText='position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word';
+    for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','width']) c.style[k]=st[k];
+    c.textContent=f.value.slice(0, f.selectionEnd)+'\u200b'; row.append(c);
+    const h=c.offsetHeight; c.remove(); return f.getBoundingClientRect().top+h;
+  };
+  const seat=()=>{ // the row stays above the keyboard; of a row too tall for that, the line being written
     const kb=ph.classList.contains('kb-open');
     if(kbWas && !kb) return end();
     kbWas=kb;
-    const low=row.getBoundingClientRect().bottom + 16 - (innerHeight - (parseFloat(ph.style.getPropertyValue('--kb'))||0));
-    if(low>0) sc.scrollTop+=low;
+    const floor=innerHeight - (parseFloat(ph.style.getPropertyValue('--kb'))||0) - 16, r=row.getBoundingClientRect();
+    const room=Math.max(0, r.top - document.getElementById('topbar').offsetTop);
+    const by=Math.max(Math.min(r.bottom-floor, room), document.activeElement===row ? 0 : caretLow()-floor);
+    if(by>0) sc.scrollTop+=by;
+  };
+  const grow=(el, h)=>{ // the card opens and closes instead of jumping
+    const to=el?.offsetHeight; if(!to || Math.abs(to-h)<2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{height:h+'px', overflow:'hidden'}, {height:to+'px', overflow:'hidden'}], {duration:260, easing:'cubic-bezier(.25,1,.4,1)'});
   };
   const end=()=>{
     if(taskEd!==me) return;
+    const h=row.offsetHeight;
     taskEd=null; document.removeEventListener('click', tap, true);
-    ph.classList.remove('task-edit'); ta.blur(); render();
+    ph.classList.remove('task-edit'); if(row.contains(document.activeElement)) document.activeElement.blur(); render(); grow(find(), h);
   };
   const tap=e=>{
     if(e.target.closest('#toast')) return end(); // Undo still works
     if(row.contains(e.target) && !check.contains(e.target) && !del.contains(e.target)) return;
     e.stopPropagation(); e.preventDefault(); end();
-    if(check.contains(e.target)){ const el=document.querySelector(`#view .task[data-id="${id}"] .check`); if(el) toggleTask(id, el); }
+    if(check.contains(e.target)){ const el=find()?.querySelector('.check'); if(el) toggleTask(id, el); }
     else if(del.contains(e.target)) deleteTasks([x]);
   };
   const me=taskEd={end, seat};
   document.addEventListener('click', tap, true);
-  ta.addEventListener('input', ()=>{ fit(); seat(); x.title=ta.value.replace(/\s*\n\s*/g,' ').trim() || old; saveSoon(); });
-  ta.addEventListener('keydown', e=>{ if(e.isComposing || (e.key!=='Enter' && e.key!=='Escape')) return; e.preventDefault(); e.stopPropagation(); end(); });
-  ta.addEventListener('blur', ()=>setTimeout(()=>{ if(document.activeElement!==ta) end(); }, 150)); // later than the tap that caused it
-  for(const b of [del, check]) b.addEventListener('pointerdown', e=>e.preventDefault()); // the field keeps the focus until the tap is over
-  fit(); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length, ta.value.length); seat(); // at once: iOS opens the keyboard only from within the tap
+  ta.addEventListener('input', ()=>{ x.title=ta.value.replace(/\s*\n\s*/g,' ').trim() || old; saveSoon(); fit(ta); seat(); });
+  row.addEventListener('keydown', e=>{
+    if(e.isComposing || !(e.key==='Escape' || (e.key==='Enter' && e.target===ta))) return;
+    e.preventDefault(); e.stopPropagation(); e.key==='Escape' ? end() : desc.end(); });
+  row.addEventListener('focusout', ()=>setTimeout(()=>{ if(!row.contains(document.activeElement)) end(); }, 150)); // later than the tap that caused it
+  add.onclick=()=>desc.addBox(); row.tabIndex=-1; // the card itself can hold the focus
+  for(const b of [del, check, add]) b.addEventListener('pointerdown', e=>e.preventDefault()); // the field keeps the focus until the tap is over
+  // at once: iOS opens the keyboard only from within the tap. A long description opens at its beginning, to be read
+  fit(ta); desc.fit();
+  if(boxes(x)){ row.focus({preventScroll:true}); seat(); }
+  else if(inNote) long ? desc.start() : desc.end();
+  else { ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length, ta.value.length); seat(); }
+  grow(row, from);
 }
 function deleteTasks(list){
   const gone=S.tasks.map((x,i)=>[i,x]).filter(([,x])=>list.includes(x)); if(!gone.length) return;
@@ -3470,7 +3599,7 @@ function tpickDo(what){
     if(many) toast(`${t(on?'pinnedN':'unpinnedN')}: ${open.length}`);
   } else if(open.length){
     open.forEach(x=>{ x.done=true; x.doneAt=Date.now(); }); render();
-    toast(open.length>1 ? `${t('done')}: ${open.length}` : t('completed'), t('undo'), ()=>{ open.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }, many?6000:3200);
+    toast(open.length>1 ? `${t('done')}: ${open.length}` : doneMsg(open[0]), t('undo'), ()=>{ open.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }, many?6000:3200);
   } else { list.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }
 }
 // ahead of the rows' own taps: while picking, a tap on a to-do ticks it; with one held, a tap elsewhere lets it go
@@ -3814,7 +3943,7 @@ function toggleTask(id, el){
   x.done=true; x.doneAt=Date.now(); save();
   const row=el.closest('.task');
   row.classList.add('checking');
-  toast(t('completed'), t('undo'), ()=>{ x.done=false; x.doneAt=null; render(); });
+  toast(doneMsg(x), t('undo'), ()=>{ x.done=false; x.doneAt=null; render(); });
   if(S.showDone && route().v==='project'){ setTimeout(render, 450); return; }
   setTimeout(()=>row.classList.add('leaving'), 420);
   setTimeout(render, 900);
@@ -4177,7 +4306,7 @@ document.addEventListener('click', e=>{
     case 'note-opts': document.activeElement?.blur?.(); noteOpts(el); break;
     case 'back': back(); break;
     case 'toggle': toggleTask(el.dataset.id, el); break;
-    case 'open-task': openTask(el.dataset.id); break;
+    case 'open-task': openTask(el.dataset.id, !!e.target.closest('.tnote')); break;
     case 'filter': S.filters[el.dataset.p]=el.dataset.f; render(); break;
     case 'fold': { const k=el.dataset.k, fold=el.closest('.fold'), sc=document.getElementById('screen');
       S[k]=!S[k]; save();
