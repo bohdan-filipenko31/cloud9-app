@@ -958,6 +958,7 @@ button.srow:active{background:var(--pill)}
 .credits small{font-family:var(--mono);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--text-3)}
 .credits b{font-size:16px;font-weight:700}
 .credits span{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--text-3);margin-top:6px}
+.set-warn{font-size:14px;line-height:1.45;margin:4px 0 0;padding:12px 14px;border-radius:var(--r-btn);color:var(--danger);border:1px solid currentColor}
 .set-label{font-family:var(--mono);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;color:var(--text-2);margin:20px 4px 8px}
 .seg{display:flex;background:var(--pill);border-radius:14px;padding:3px;gap:3px}
 .seg button{flex:1;height:36px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--text-2);transition:all .25s}
@@ -1188,7 +1189,7 @@ const I18N = {
     daysLeft:n=>`осталось ${n} дн.`, dueToday:'дедлайн сегодня', overdue:'просрочено',
     projectName:'Название проекта', area:'Область', headingName:'Название заголовка', noTasksDay:'Нет задач',
     version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Добавьте первую задачу или загрузите пример с проектами и задачами.',
-    loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все задачи и проекты? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', overdueN:'просрочено', deleted:'Удалено',
+    loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все заметки, задачи и проекты, вместе с недавно удалёнными? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', overdueN:'просрочено', deleted:'Удалено',
     edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
     projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
     newNote:'Новая заметка', notePh:'Заметка', titlePh:'Заголовок', yesterday:'Вчера',
@@ -1215,7 +1216,7 @@ const I18N = {
     daysLeft:n=>`${n} days left`, dueToday:'due today', overdue:'overdue',
     projectName:'Project name', area:'Area', headingName:'Heading name', noTasksDay:'No to-dos',
     version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Add your first to-do or load a sample with projects and to-dos.',
-    loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all to-dos and projects? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', overdueN:'overdue', deleted:'Deleted',
+    loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all notes, to-dos and projects, recently deleted ones included? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', overdueN:'overdue', deleted:'Deleted',
     edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
     projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
     newNote:'New note', notePh:'Note', titlePh:'Title', yesterday:'Yesterday',
@@ -1242,7 +1243,7 @@ const I18N = {
     daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
     projectName:'Назва проєкту', area:'Область', headingName:'Назва заголовка', noTasksDay:'Немає завдань',
     version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання або завантажте приклад із проєктами й завданнями.',
-    loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі завдання й проєкти? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
+    loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі нотатки, завдання й проєкти, разом із нещодавно видаленими? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
     edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
     projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
     newNote:'Нова нотатка', notePh:'Нотатка', titlePh:'Заголовок', yesterday:'Учора',
@@ -1260,7 +1261,7 @@ Object.assign(I18N.ru, {
   appearance:'Оформление', appearanceSub:'Тема и иконка приложения', data:'Данные', profile:'Профиль', back:'Назад',
   tapToEdit:'Нажмите, чтобы изменить', name:'Имя', avatarColor:'Цвет аватара',
   themeAutoHint:'Как на телефоне', tasksN:'Задачи', projectsN:'Проекты', dataSub:(a,b)=>`Задач: ${a} · Проектов: ${b}`,
-  sampleHint:'Проекты и задачи, чтобы осмотреться', eraseHint:'Задачи и проекты удалятся навсегда', actions:'Действия', stats:'Статистика',
+  sampleHint:'Добавит проекты и задачи, ваши останутся', eraseHint:'Заметки, задачи и проекты удалятся навсегда', actions:'Действия', stats:'Статистика',
   iconHintApp:'Иконка на рабочем столе сменится, когда вы выйдете из приложения',
   iconHintWeb:'На iPhone иконку на экране «Домой» сменить нельзя: iOS не даёт этого веб-приложениям',
 });
@@ -1268,7 +1269,7 @@ Object.assign(I18N.en, {
   appearance:'Appearance', appearanceSub:'Theme and app icon', data:'Data', profile:'Profile', back:'Back',
   tapToEdit:'Tap to edit', name:'Name', avatarColor:'Avatar color',
   themeAutoHint:'Like your phone', tasksN:'To-dos', projectsN:'Projects', dataSub:(a,b)=>`To-dos: ${a} · Projects: ${b}`,
-  sampleHint:'Projects and to-dos to look around', eraseHint:'To-dos and projects are deleted for good', actions:'Actions', stats:'Overview',
+  sampleHint:'Adds projects and to-dos, yours stay', eraseHint:'Notes, to-dos and projects are deleted for good', actions:'Actions', stats:'Overview',
   iconHintApp:'The home screen icon changes once you leave the app',
   iconHintWeb:'iPhone doesn’t let web apps change their Home Screen icon',
 });
@@ -1276,7 +1277,7 @@ Object.assign(I18N.uk, {
   appearance:'Оформлення', appearanceSub:'Тема й іконка застосунку', data:'Дані', profile:'Профіль', back:'Назад',
   tapToEdit:'Натисніть, щоб змінити', name:'Ім’я', avatarColor:'Колір аватара',
   themeAutoHint:'Як на телефоні', tasksN:'Завдання', projectsN:'Проєкти', dataSub:(a,b)=>`Завдань: ${a} · Проєктів: ${b}`,
-  sampleHint:'Проєкти й завдання, щоб роздивитися', eraseHint:'Завдання й проєкти буде видалено назавжди', actions:'Дії', stats:'Статистика',
+  sampleHint:'Додасть проєкти й завдання, ваші залишаться', eraseHint:'Нотатки, завдання й проєкти буде видалено назавжди', actions:'Дії', stats:'Статистика',
   iconHintApp:'Іконка на робочому столі зміниться, коли ви вийдете із застосунку',
   iconHintWeb:'На iPhone іконку на екрані «Додому» змінити не можна: iOS не дозволяє цього вебзастосункам',
 });
@@ -1317,6 +1318,16 @@ Object.assign(I18N.uk, { tbCell:'Клітинка', tbRow:'Рядок', tbCol:'�
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
+/* no room left, and the backup copy */
+Object.assign(I18N.ru, { fullToast:'Новое не сохраняется', fullMore:'Подробнее', fullText:'Память приложения заполнена. Последние изменения не сохранены и пропадут, когда приложение закроется. Сначала сохраните копию, потом удалите лишние заметки с фото и очистите «Недавно удалённые».',
+  backup:'Резервная копия', buSave:'Сохранить копию', buSaveHint:'Все заметки, задачи и проекты одним файлом', buLoad:'Восстановить из копии', buLoadHint:'Заменит то, что сейчас в приложении',
+  buAsk:(d,n,k)=>`Восстановить копию (${d})?\nЗаметок: ${n}, задач: ${k}.\n\nОна заменит всё, что сейчас в приложении.`, buDone:'Копия восстановлена', buBad:'Это не копия Cloud 9', buFull:'Копия не помещается', });
+Object.assign(I18N.en, { fullToast:'Changes aren’t being saved', fullMore:'Details', fullText:'The app’s storage is full. Your latest changes are not saved and will be lost when the app closes. Save a backup first, then delete notes with photos you don’t need and empty Recently Deleted.',
+  backup:'Backup', buSave:'Save a backup', buSaveHint:'All notes, to-dos and projects in one file', buLoad:'Restore from a backup', buLoadHint:'Replaces what is in the app now',
+  buAsk:(d,n,k)=>`Restore the backup (${d})?\nNotes: ${n}, to-dos: ${k}.\n\nIt replaces everything in the app now.`, buDone:'Backup restored', buBad:'Not a Cloud 9 backup', buFull:'The backup doesn’t fit', });
+Object.assign(I18N.uk, { fullToast:'Нове не зберігається', fullMore:'Докладніше', fullText:'Пам’ять застосунку заповнена. Останні зміни не збережено, і вони зникнуть, коли застосунок закриється. Спершу збережіть копію, потім видаліть зайві нотатки з фото й очистьте «Нещодавно видалені».',
+  backup:'Резервна копія', buSave:'Зберегти копію', buSaveHint:'Усі нотатки, завдання й проєкти одним файлом', buLoad:'Відновити з копії', buLoadHint:'Замінить те, що зараз у застосунку',
+  buAsk:(d,n,k)=>`Відновити копію (${d})?\nНотаток: ${n}, завдань: ${k}.\n\nВона замінить усе, що зараз у застосунку.`, buDone:'Копію відновлено', buBad:'Це не копія Cloud 9', buFull:'Копія не вміщується', });
 const tr = v => (v && typeof v === 'object') ? (v[S.lang] ?? v.en) : (v ?? '');
 
 /* =========================================================
@@ -1572,6 +1583,20 @@ function seed(prev, demo=true){
     spaces:prev?.spaces||[], space:'all',
   };
 }
+/* the sample joins what is already there. Sample things the user still has stay as they are; deleted ones come back from Recently Deleted */
+function addSample(){
+  const s=seed(S, true), added=new Set(), has=(list, x)=>list.some(o=>o.id===x.id);
+  const back=S.trash.filter(e=>e.kind==='task' && has(s.tasks, e.item) && !has(S.tasks, e.item));
+  S.trash=S.trash.filter(e=>!back.includes(e));
+  for(const k of ['areas','projects','headings','tags','tasks']){
+    const list=s[k].filter(x=>!has(S[k], x)).map(x=>k==='tasks' && back.find(e=>e.item.id===x.id)?.item || x);
+    list.forEach(x=>added.add(x)); S[k]=[...list, ...S[k]]; // before the user's own, so in the list those stay on top
+  }
+  S.space='all'; S.tab='home'; S.stack=[{v:'home'}]; S.hstack=[{v:'hub'}]; render();
+  toast(t('demoLoaded'), t('undo'), ()=>{
+    for(const k of ['areas','projects','headings','tags','tasks']) S[k]=S[k].filter(x=>!added.has(x));
+    S.trash=[...back, ...S.trash.filter(e=>!added.has(e.item))]; render(); }, 6000);
+}
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
   if(s.iconV!==2){ s.icon='auto'; s.theme='system'; s.iconV=2; } // older saves: switch to "follow the phone"
   if(!s.profile) s.profile={name:'', color:0};
@@ -1592,7 +1617,19 @@ function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.
   if(s.stack.some(r=>r.v!=='home' && r.v!=='project')) s.stack=[{v:'home'}];
   if(!I18N[s.lang]) s.lang='en';
   return s; }catch(e){ return null; } }
-function save(){ clearTimeout(saveT); try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
+/* false: there is no room left. Unless the caller deals with that itself (quiet), the user is told, and told again until it fits */
+function save(quiet=false){
+  clearTimeout(saveT);
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); unsaved=false; clearTimeout(fullT); return true; }
+  catch(e){ if(!quiet && !unsaved){ unsaved=true; clearTimeout(fullT); fullT=setTimeout(warnFull, 60); } return false; }
+}
+let unsaved=false, fullT; // unsaved: the last changes are only in memory and go when the app is closed
+function warnFull(){
+  if(!unsaved) return;
+  const busy=document.getElementById('toast').classList.contains('on') || document.querySelector('.set-warn'); // Undo is not taken away
+  if(!busy) toast(t('fullToast'), t('fullMore'), ()=>{ document.activeElement?.blur(); settingsSheet('data'); }, 8000);
+  fullT=setTimeout(warnFull, busy ? 1500 : 40000);
+}
 /* typing in a note saves a moment later: notes may hold photos, and the whole state is written each time */
 let saveT; const saveSoon = () => { clearTimeout(saveT); saveT=setTimeout(save, 400); };
 addEventListener('pagehide', ()=>save());
@@ -1948,7 +1985,7 @@ function insertBlock(el, at=noteRange){
 /* no room on the phone for it: the note goes back to what it was */
 function keepBlock(){
   saveNote(true);
-  if(!save()){ noteStep(true); hist.next=[]; save(); toast(t('noRoom')); }
+  if(!save(true)){ noteStep(true); hist.next=[]; save(); toast(t('noRoom')); }
   ntbSync(); keepCaret();
 }
 
@@ -2560,7 +2597,7 @@ function scanNote({title, blocks}){
     : b.k==='li' ? (blocks[i-1]?.k==='li' ? '' : '<ul>')+`<li>${w?word(b.s):esc(b.s)}</li>`+(blocks[i+1]?.k==='li' ? '' : '</ul>') : `<${b.k}>${w?word(b.s):esc(b.s)}</${b.k}>`).join('')+(blocks[blocks.length-1]?.k==='pic' ? '<p><br></p>' : '');
   const id='n'+uid(), note={id, text:[title, ...blocks.filter(b=>b.s).map(b=>b.s)].join('\n'), html:body(false), updated:Date.now(), spaceId:curSp()};
   S.notes.push(note);
-  if(!save()){ S.notes=S.notes.filter(x=>x!==note); save(); closeScan(); return toast(t('noRoom')); }
+  if(!save(true)){ S.notes=S.notes.filter(x=>x!==note); save(); closeScan(); return toast(t('noRoom')); }
   openNote(id, {focus:false});
   const ed=noteEd(), ti=document.querySelector('.note-title'); closeScan(); if(!ed) return;
   const clean=ed.innerHTML; ed.innerHTML=body(true); ed.style.setProperty('--wd', Math.min(34, 1900/Math.max(1,n))+'ms'); ti.classList.add('typing');
@@ -3460,7 +3497,7 @@ function newHeadingSheet(pid){
 
 /* Settings: a glass sheet with a list of sections (Telegram-like); each section slides in as its own page */
 const AVATARS=[['#43607F','#2F4A6B'],['#808EA1','#6F7E92'],['#AC8D4F','#9A7B3E'],['#343B4A','#1C2230'],['#6F8A86','#5A7471'],['#B04E40','#A3392B']];
-const SQ={ appearance:['#AC8D4F','#9A7B3E'], language:['#43607F','#2F4A6B'], data:['#686E78','#555B66'], sample:['#6F8A86','#5A7471'], erase:['#B04E40','#A3392B'] };
+const SQ={ appearance:['#AC8D4F','#9A7B3E'], language:['#43607F','#2F4A6B'], data:['#686E78','#555B66'], sample:['#6F8A86','#5A7471'], backup:['#43607F','#2F4A6B'], restore:['#AC8D4F','#9A7B3E'], erase:['#B04E40','#A3392B'] };
 const sqIcon=(c, icon)=>`<span class="sq" style="--a:${SQ[c][0]};--b:${SQ[c][1]}">${icon}</span>`;
 const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 function avatarHTML(cls=''){
@@ -3543,6 +3580,12 @@ function settingsSheet(start='main'){
         <span class="tick">${S.lang===v?IC.check:''}</span></button>`).join('')}</div>`,
 
     data:()=>head(t('data'))+`
+      ${unsaved?`<div class="set-warn" role="alert">${t('fullText')}</div>`:''}
+      <div class="set-label">${t('backup')}</div>
+      <div class="sgroup">
+        <button class="srow" data-x="backup">${sqIcon('backup', IC.share)}<span class="txt"><b>${t('buSave')}</b><small>${t('buSaveHint')}</small></span></button>
+        <button class="srow" data-x="restore">${sqIcon('restore', IC.nUndo)}<span class="txt"><b>${t('buLoad')}</b><small>${t('buLoadHint')}</small></span></button>
+      </div>
       <div class="set-label">${t('stats')}</div>
       <div class="sgroup">
         <div class="srow plain"><span class="txt"><b>${t('tasksN')}</b></span><span class="val">${S.tasks.length}</span></div>
@@ -3568,7 +3611,9 @@ function settingsSheet(start='main'){
     const nm=$('[data-x="name"]');
     if(nm){ nm.oninput=()=>{ S.profile.name=nm.value; $('.avatar').outerHTML=avatarHTML('big'); save(); };
       nm.onkeydown=e=>{ if(e.key==='Enter') nm.blur(); }; }
-    const demo=$('[data-x="demo"]'); if(demo) demo.onclick=()=>{ S=seed(S, true); closeSheet(); toast(t('demoLoaded')); };
+    const demo=$('[data-x="demo"]'); if(demo) demo.onclick=()=>{ closeSheet(); addSample(); };
+    const bu=$('[data-x="backup"]'); if(bu) bu.onclick=saveBackup;
+    const rb=$('[data-x="restore"]'); if(rb) rb.onclick=pickBackup;
     const rs=$('[data-x="reset"]'); if(rs) rs.onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; S=seed(S, false); closeSheet(); toast(t('erased')); };
   };
   const redraw=()=>{ const sh=document.getElementById('sheet'); render(); sh.innerHTML=`<div class="grabber"></div>`+draw(); bind(sh); };
@@ -3953,6 +3998,66 @@ async function notePdf({canvas, scale, cuts, bg}){
   const x=len; put(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${at.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')}trailer<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
   return new Blob(out, {type:'application/pdf'});
 }
+async function sendFile(blob, name, title){
+  if(window.Capacitor?.isNativePlatform?.()) return await window.Capacitor.Plugins.ShareNote.share({title, name, mime:blob.type, data:(await blobUrl(blob)).split(',')[1]});
+  const file=new File([blob], name, {type:blob.type});
+  const keep=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000); toast(t('fileSaved')); };
+  if(!navigator.canShare?.({files:[file]})) return keep();
+  try{ await navigator.share({files:[file]}); }
+  catch(e){
+    if(e?.name!=='NotAllowedError') throw e;
+    // the tap was too long ago: ask for another one. Refused even then, the file is saved instead
+    toast(t('fileReady'), t('share'), ()=>navigator.share({files:[file]}).catch(e=>{ if(e?.name!=='AbortError') keep(); }), 10000);
+  }
+}
+/* ---------- backup: everything the user has made, as one JSON file. Language, theme and icon belong to the phone and stay out ---------- */
+const BACKUP=['notes','tasks','spaces','projects','headings','tags','areas','trash','profile'];
+async function saveBackup(){
+  const data=Object.fromEntries(BACKUP.map(k=>[k, S[k]]));
+  const blob=new Blob([JSON.stringify({app:'cloud9', backup:1, at:Date.now(), data})], {type:'application/json'});
+  try{ await sendFile(blob, `Cloud 9 ${iso(new Date())}.json`, 'Cloud 9'); }
+  catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } }
+}
+/* the file comes from outside: every field is checked, as ids and dates go straight into the page. A note's html is cleaned when it is opened.
+   Returns null if it is not a backup */
+function readBackup(text){
+  let f; try{ f=JSON.parse(text); }catch{ return null; }
+  const d=f?.data, arr=v=>Array.isArray(v) ? v.filter(x=>x && typeof x==='object') : [];
+  if(f?.app!=='cloud9' || f.backup!==1 || !Array.isArray(d?.notes) || !Array.isArray(d.tasks)) return null;
+  const okId=v=>typeof v==='string' && /^[\w-]{1,40}$/.test(v), ref=v=>okId(v) ? v : null, num=v=>Number.isFinite(v) && Math.abs(v)<=864e13 ? v : 0; // 864e13: the last day a Date can hold
+  const str=v=>typeof v==='string' ? v : v && typeof v==='object' ? Object.fromEntries(['ru','en','uk'].map(l=>[l, typeof v[l]==='string' ? v[l] : ''])) : '';
+  const ids=(list, p)=>{ const seen=new Set(); return list.map(x=>{ const id=okId(x.id) && !seen.has(x.id) ? x.id : p+uid(); seen.add(id); return [id, x]; }); }; // nothing is dropped for a bad id, it gets a new one
+  const note=([id, x])=>({id, text:str(x.text), ...(typeof x.html==='string' && {html:x.html}), updated:num(x.updated), spaceId:ref(x.spaceId), pinned:!!x.pinned,
+    bg:typeof x.bg==='string' ? x.bg : '', pat:typeof x.pat==='string' ? x.pat : ''}); // paperOf checks these two
+  const task=([id, x])=>({id, title:str(x.title), notes:str(x.notes), projectId:ref(x.projectId), headingId:ref(x.headingId), spaceId:ref(x.spaceId), pinned:!!x.pinned,
+    when:['today','evening'].includes(x.when) ? x.when : okDay(x.when)||null, deadline:okDay(x.deadline)||null, tags:Array.isArray(x.tags) ? x.tags.filter(okId) : [],
+    checklist:arr(x.checklist).map(c=>({id:okId(c.id) ? c.id : uid(), text:str(c.text), done:!!c.done})), done:!!x.done, doneAt:num(x.doneAt)||null});
+  const notes=ids(arr(d.notes), 'n').map(note), tasks=ids(arr(d.tasks), 't').map(task), used=new Set([...notes, ...tasks].map(x=>x.id));
+  return {at:num(f.at), data:{ notes, tasks,
+    spaces:ids(arr(d.spaces), 's').map(([id, x])=>({id, name:String(tr(str(x.name))), pinned:!!x.pinned})),
+    projects:ids(arr(d.projects), 'p').map(([id, x])=>({id, areaId:ref(x.areaId), title:str(x.title), notes:str(x.notes), spaceId:ref(x.spaceId)})),
+    headings:ids(arr(d.headings), 'h').map(([id, x])=>({id, projectId:ref(x.projectId), title:str(x.title)})),
+    tags:ids(arr(d.tags), 'g').map(([id, x])=>({id, name:str(x.name), hot:!!x.hot})),
+    areas:ids(arr(d.areas), 'a').map(([id, x])=>({id, name:str(x.name)})),
+    trash:arr(d.trash).filter(e=>/^(note|task)$/.test(e.kind) && e.item && typeof e.item==='object').map(e=>{
+      const id=okId(e.item.id) && !used.has(e.item.id) ? e.item.id : e.kind[0]+uid(); used.add(id); return {kind:e.kind, at:num(e.at)||Date.now(), item:(e.kind==='note' ? note : task)([id, e.item])}; }),
+    profile:{name:typeof d.profile?.name==='string' ? d.profile.name.slice(0,40) : '', color:AVATARS[d.profile?.color] ? +d.profile.color : 0} }};
+}
+function pickBackup(){
+  const inp=document.createElement('input'); inp.type='file'; // any file: Android often doesn't know what a .json is and would grey it out
+  inp.onchange=async()=>{
+    const f=inp.files[0]; if(!f) return;
+    let b=null; try{ b=readBackup(await f.text()); }catch(e){ console.warn(e); }
+    if(!b) return toast(t('buBad'), '', null, 5000);
+    const day=new Intl.DateTimeFormat(locale(), {day:'numeric', month:'long', year:'numeric'}).format(new Date(b.at));
+    if(!confirm(t('buAsk')(day, b.data.notes.length, b.data.tasks.length))) return;
+    const was=S; closeSheet();
+    S={...S, ...b.data, links:[], collapsed:{}, filters:{}, space:'all', tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}]};
+    if(!save(true)){ S=was; save(); render(); return toast(t('buFull'), '', null, 5000); } // what was there stays
+    render(); toast(t('buDone'), t('undo'), ()=>{ S=was; render(); }, 10000);
+  };
+  inp.click();
+}
 /* hands a copy of the note to the phone's own "Share" window: ShareNotePlugin.java in the Android app, navigator.share on the web.
    A browser without one gets the text copied or the file saved */
 async function shareNote(n, how){
@@ -3967,16 +4072,7 @@ async function shareNote(n, how){
     const slow=setTimeout(()=>{ told=true; toast(t('filePrep'), '', null, 30000); }, 500);
     const blob=await noteFile(n, how).finally(()=>{ clearTimeout(slow); if(told) note.classList.remove('on'); });
     const name=(title.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/^[. ]+/,'').trim().slice(0,60) || 'Cloud 9')+(pdf?'.pdf':'.png');
-    if(window.Capacitor?.isNativePlatform?.()) return await native.share({title, name, mime:blob.type, data:(await blobUrl(blob)).split(',')[1]});
-    const file=new File([blob], name, {type:blob.type});
-    const keep=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000); toast(t('fileSaved')); };
-    if(!navigator.canShare?.({files:[file]})) return keep();
-    try{ await navigator.share({files:[file]}); }
-    catch(e){
-      if(e?.name!=='NotAllowedError') throw e;
-      // the tap was too long ago: ask for another one. Refused even then, the file is saved instead
-      toast(t('fileReady'), t('share'), ()=>navigator.share({files:[file]}).catch(e=>{ if(e?.name!=='AbortError') keep(); }), 10000);
-    }
+    await sendFile(blob, name, title);
   }catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } } // AbortError: closed without sending
 }
 function pickNotes(ids){ // null: done picking. The cards are marked in place, so that they can move
@@ -4055,7 +4151,7 @@ document.addEventListener('click', e=>{
     case 'tab': switchTab(el.dataset.tab); break;
     case 'search-close': closeSearch(); break;
     case 'quick-add': quickAdd(); break;
-    case 'load-demo': S=seed(S, true); render(); toast(t('demoLoaded')); break;
+    case 'load-demo': addSample(); break;
     case 'open-project': go({v:'project', id:el.dataset.id}); break;
     // from Search: a note opens on Notes, a project on To-do
     case 'find-note': if(inTrash()) S.space='all'; S.tab='home'; S.hstack=[{v:'hub'},{v:'note',id:el.dataset.id}]; navDir='fwd'; render(); placeLens(true); break;
