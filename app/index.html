@@ -336,18 +336,18 @@ input,textarea,select{font:inherit;color:inherit}
   display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .nrow .nd{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin-top:2px}
 .nrow .nd svg{width:12px;height:12px;color:var(--accent);margin-right:5px;vertical-align:-2px}
-/* a held note: a copy of the card rises above the dimmed screen, with its menu next to it */
-.notes-list.lift{position:absolute;z-index:85;display:block;columns:auto;margin:0;pointer-events:none;
+/* a held note or to-do: a copy of the card rises above the dimmed screen, with its menu next to it */
+:is(.lift, .notes-list.lift){position:absolute;z-index:85;display:block;columns:auto;margin:0;pointer-events:none;
   transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
-.lift .nrow{margin:0;height:100%;transform:none;transition:box-shadow .3s}
-.lift.on .nrow{box-shadow:var(--float-shadow)}
-.nrow.lifted{visibility:hidden}
+.lift :is(.nrow, .task){margin:0;height:100%;max-height:none;transform:none;transition:box-shadow .3s}
+.lift.on :is(.nrow, .task){box-shadow:var(--float-shadow)}
+:is(.nrow, .task).lifted{visibility:hidden}
 /* a finger held on a note or a to-do: the card gives, and springs back the moment it has been held long enough.
    While picking, a ticked card nods and its square pops */
 :is(.nrow, .task).pressing{transform:scale(.95);transition:transform .33s cubic-bezier(.2,.8,.2,1)}
 .picking .nrow[data-id]:active{transform:none}
-.picking:not(.pick-one) :is(.nrow, .task).picked{animation:nod .26s ease-out}
-.picking:not(.pick-one) .task.picked .check{animation:pop .28s ease-out}
+.picking :is(.nrow, .task).picked{animation:nod .26s ease-out}
+.picking .task.picked .check{animation:pop .28s ease-out}
 @keyframes nod{40%{transform:scale(.965)}}
 @keyframes pop{0%{transform:scale(.3)} 60%{transform:scale(1.15)}}
 /* picking several notes, in the same look as on To-do: a square on every card, a picked one takes the accent's tint,
@@ -767,26 +767,24 @@ input,textarea,select{font:inherit;color:inherit}
 .task.done .pc{color:var(--text-3)}
 .ring{position:absolute;left:13px;top:12px;width:28px;height:28px;transform:rotate(-90deg);pointer-events:none;fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round}
 .ring circle{stroke-dasharray:var(--p) 200;transition:stroke-dasharray .45s cubic-bezier(.25,1,.4,1)}
-.ring.zero, .task:is(.done, .checking) .ring, .task-pick:not(.pick-one) .ring{display:none}
+.ring.zero, .task:is(.done, .checking) .ring, .task-pick .ring{display:none}
 .tdel{position:relative;flex:none;width:38px;height:38px;margin:-7px -6px -7px -4px;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
 .tdel::before{content:"";position:absolute;inset:-4px}
 .tdel:active{background:var(--pill)}
 .tdel svg{width:20px;height:20px}
 .task-edit #view :is(.task:not(.ed, .leaving), .newbtn, .fold-b, .list-title, .ph, .notes, .chips, .sh, .hub-sh, .sres .card, .nodate){opacity:.3;transition:opacity .2s}
 .phone.task-edit .screen{padding-bottom:calc(var(--kb, 0px) + 120px)}
-/* a held to-do: its card takes the accent's tint, the bar gives way to what can be done with it (.pick-one).
-   Picking several, after holding an empty spot: the round checks turn into squares that mean "picked", not "done" */
+/* picking several, after holding an empty spot: a picked card takes the accent's tint,
+   the round checks turn into squares that mean "picked", not "done" */
 .task .pinned{width:14px;height:14px;margin-right:5px;color:var(--accent)}
 .task-pick .task{transition:background-color .18s, opacity .18s, transform .36s cubic-bezier(.3,1.9,.5,1)}
 .task-pick .task.picked{background:color-mix(in srgb, var(--accent) 17%, var(--surface))}
 .task-pick .newbtn{opacity:.35;pointer-events:none}
-.pick-one .topbar{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
-.pick-one #view :is(.task:not(.picked), .newbtn, .fold-b, .list-title){opacity:.4;transition:opacity .2s}
-.task-pick:not(.pick-one) .task .check{border-radius:7px}
-.task-pick:not(.pick-one) .task:not(.picked) .check{background:transparent;border-color:var(--check-border)}
-.task-pick:not(.pick-one) .task:not(.picked) .check svg{opacity:0}
-.task-pick:not(.pick-one) .task.picked .check{background:var(--accent);border-color:var(--accent)}
-.task-pick:not(.pick-one) .task.picked .check svg{opacity:1;transform:none}
+.task-pick .task .check{border-radius:7px}
+.task-pick .task:not(.picked) .check{background:transparent;border-color:var(--check-border)}
+.task-pick .task:not(.picked) .check svg{opacity:0}
+.task-pick .task.picked .check{background:var(--accent);border-color:var(--accent)}
+.task-pick .task.picked .check svg{opacity:1;transform:none}
 /* To Be Completed and Completed: the arrow turns down when a fold opens */
 .fold + .fold{margin-top:10px}
 .newbtn:has(+ .fold){margin-bottom:8px}
@@ -1031,7 +1029,7 @@ button.srow:active{background:var(--pill)}
 .menu button .tick svg{width:18px;height:18px}
 /* the menu of a held note: one row, an icon with a short word under it */
 .menu.strip{display:flex;gap:2px;min-width:0;padding:5px;overflow:visible}
-.menu.strip button{flex-direction:column;justify-content:center;gap:4px;width:76px;height:58px;padding:0 2px;font-size:12px;font-weight:600}
+.menu.strip button{flex-direction:column;justify-content:center;gap:4px;width:auto;min-width:56px;height:58px;padding:0 6px;font-size:12px;font-weight:600}
 .menu.strip button > span{flex:none;white-space:nowrap}
 .menu.strip button svg{width:22px;height:22px}
 
@@ -1063,16 +1061,26 @@ button.srow:active{background:var(--pill)}
 .nopt .np-f input:focus{border-color:var(--accent)}
 .nopt .np-f button{flex:none;width:auto;height:42px;padding:0 16px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:600}
 
+/* a light sheet above the bar; a hairline stands before the word to press. It comes out from behind the bar as a drop of ink: see toast() */
 .toast{
-  position:absolute;left:50%;bottom:calc(max(var(--sab), 8px) + 86px);z-index:65;height:46px;border-radius:var(--r-btn);padding:0 6px 0 18px;
-  display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600;white-space:nowrap;
-  transform:translate(-50%, 30px) scale(.9);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.3,1.4,.5,1);
+  position:absolute;left:0;right:0;margin:0 auto;bottom:calc(max(var(--sab), 8px) + 86px);z-index:45;width:max-content;max-width:calc(100% - 32px);min-height:50px;border-radius:16px;padding:0 6px 0 18px;
+  display:flex;align-items:center;gap:14px;font-size:15px;font-weight:500;line-height:1.3;font-variant-numeric:tabular-nums;
+  background:var(--sheet);color:var(--text);box-shadow:var(--float-shadow), inset 0 0 0 1px var(--line);
+  visibility:hidden;pointer-events:none;
 }
+.note-edit .toast{z-index:65}
 .drawer.on ~ .toast{z-index:80} /* Undo stays within reach while the side panel is open */
-.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-.toast.glass{background:var(--text);color:var(--bg)}
-.toast button{height:34px;padding:0 12px;border-radius:9px;color:var(--bg);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+.toast.on{visibility:visible;pointer-events:auto}
+.toast span{min-width:0;padding:8px 0}
+.toast:has(button:empty){padding-right:18px}
+.toast button{position:relative;flex:none;height:44px;padding:0 12px;border-radius:12px;font-weight:600;color:var(--accent)}
+.toast button::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:1px;background:var(--line)}
+.toast button:active{background:var(--pill)}
 .toast button:empty{display:none}
+/* a deleted card on its way out; meanwhile the ones that slide to their new places are not cut by the fold */
+:is(.ghost, .notes-list.ghost){position:absolute;z-index:10;display:block;columns:auto;margin:0;pointer-events:none}
+.ghost :is(.task, .nrow){margin:0;height:100%;max-height:none}
+.settling .fold.open .fold-in > div{overflow:visible}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -1186,7 +1194,7 @@ button.srow:active{background:var(--pill)}
   </defs></svg>
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-hidden="true"></aside>
-  <div class="toast glass" id="toast"><span></span><button></button></div>
+  <div class="toast" id="toast" role="status"><span></span><button></button></div>
   <div class="sheet glass" id="sheet"></div>
   <div class="menu glass" id="menu"></div>
 </div>
@@ -1329,11 +1337,11 @@ Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', t
 Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', reopen:'Not done', pinnedN:'Pinned', unpinnedN:'Unpinned' });
 Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', reopen:'Повернути', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
 /* the menu of an open note */
-Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён', fileReady:'Файл готов', filePrep:'Готовлю файл…',
+Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupShort:'Копия', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён', fileReady:'Файл готов', filePrep:'Готовлю файл…',
   bg_:'Обычный', bg_red:'Красный', bg_yellow:'Жёлтый', bg_green:'Зелёный', bg_blue:'Синий', bg_violet:'Фиолетовый', bgOwn:'Свой цвет', p_:'Чистый', p_lines:'Линейка', p_grid:'Клетка', p_dots:'Точки' });
-Object.assign(I18N.en, { noteOpts:'Note menu', share:'Share', shText:'As text', shPic:'As a picture', shPdf:'PDF', copyText:'Copy text', copied:'Text copied', dup:'Duplicate', dupDone:'Duplicated', shareFail:'Couldn’t share', fileSaved:'File saved', fileReady:'File ready', filePrep:'Preparing file…',
+Object.assign(I18N.en, { noteOpts:'Note menu', share:'Share', shText:'As text', shPic:'As a picture', shPdf:'PDF', copyText:'Copy text', copied:'Text copied', dup:'Duplicate', dupShort:'Duplicate', dupDone:'Duplicated', shareFail:'Couldn’t share', fileSaved:'File saved', fileReady:'File ready', filePrep:'Preparing file…',
   bg_:'Default', bg_red:'Red', bg_yellow:'Yellow', bg_green:'Green', bg_blue:'Blue', bg_violet:'Violet', bgOwn:'Your colour', p_:'Plain', p_lines:'Lines', p_grid:'Grid', p_dots:'Dots' });
-Object.assign(I18N.uk, { noteOpts:'Меню нотатки', share:'Поділитися', shText:'Текстом', shPic:'Картинкою', shPdf:'PDF', copyText:'Скопіювати текст', copied:'Текст скопійовано', dup:'Зробити копію', dupDone:'Копію створено', shareFail:'Не вдалося надіслати', fileSaved:'Файл збережено', fileReady:'Файл готовий', filePrep:'Готую файл…',
+Object.assign(I18N.uk, { noteOpts:'Меню нотатки', share:'Поділитися', shText:'Текстом', shPic:'Картинкою', shPdf:'PDF', copyText:'Скопіювати текст', copied:'Текст скопійовано', dup:'Зробити копію', dupShort:'Копія', dupDone:'Копію створено', shareFail:'Не вдалося надіслати', fileSaved:'Файл збережено', fileReady:'Файл готовий', filePrep:'Готую файл…',
   bg_:'Звичайний', bg_red:'Червоний', bg_yellow:'Жовтий', bg_green:'Зелений', bg_blue:'Синій', bg_violet:'Фіолетовий', bgOwn:'Свій колір', p_:'Чистий', p_lines:'Лінійка', p_grid:'Клітинка', p_dots:'Крапки' });
 /* the menu of a held project in the side panel */
 Object.assign(I18N.ru, { rename:'Название', renameTitle:'Название проекта', projectDeleted:'Проект удалён' });
@@ -3121,7 +3129,7 @@ function topbar(){
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-opts" aria-label="${t('noteOpts')}">${IC.more}</button></div>`;
   if(inTrash() && (cur.v==='hub' || cur.v==='home')) return `<div class="grp">${moreB()}</div><div class="grp">${trashOf(cur.v==='hub'?'note':'task').length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
-  const pk = cur.v==='hub' ? picking : cur.v==='home' && tpick && !tpick.one && tpick.ids;
+  const pk = cur.v==='hub' ? picking : cur.v==='home' && tpick && tpick.ids;
   if(pk) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
     <span class="pick-n" role="status">${t('picked')}: ${pk.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
@@ -3281,14 +3289,73 @@ function syncLauncherIcon(){
 /* =========================================================
    Toast, menu, sheets
    ========================================================= */
-let toastTimer;
+/* motion laid over a change that has already been drawn: it never holds the app up, and nothing depends on its end */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPRING = window.CSS?.supports?.('transition-timing-function', 'linear(0, 1)') // Safari before 17.2 has no linear()
+  ? 'linear(0, .13 6%, .46 14%, .81 23%, 1.03 32%, 1.1 40%, 1.09 48%, 1.03 58%, .99 70%, .995 84%, 1)' : 'cubic-bezier(.3,1.4,.5,1)';
+function play(el, frames, ms, easing='cubic-bezier(.22,1,.36,1)', delay=0){ // cleans up after itself
+  const a=el.animate(frames, {duration:ms, easing, delay, fill:'both'}); a.onfinish=()=>a.cancel(); return a;
+}
+let toastTimer, toastNo=0;
+/* a message: a drop of ink rises from behind the bottom bar and spreads into a light sheet; it leaves the same way */
 function toast(msg, actionLabel='', onAction=null, ms=3200){
-  const el=document.getElementById('toast');
-  el.querySelector('span').textContent=msg;
-  const b=el.querySelector('button'); b.textContent=actionLabel;
-  b.onclick=()=>{ onAction&&onAction(); el.classList.remove('on'); };
-  el.classList.add('on'); clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('on'), ms);
+  const el=document.getElementById('toast'), no=++toastNo, sp=el.querySelector('span'), b=el.querySelector('button');
+  el.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  sp.textContent=msg; b.textContent=actionLabel;
+  b.onclick=()=>{ onAction&&onAction(); if(no===toastNo) toastOff(); };
+  if(actionLabel) ms=Math.max(ms, 5000); // time to read it and to press
+  el.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(toastOff, ms);
+  if(calm()) return play(el, [{opacity:0},{opacity:1}], 200);
+  const d=dropOf(el);
+  play(el, [{transform:d.low, opacity:0, easing:'cubic-bezier(.3,.6,.4,1)'},{opacity:1, offset:.16},{transform:'translateY(-13px) scale(.86,1.2)', offset:.42, easing:'ease-in-out'},{transform:'translateY(3px) scale(1.03,.95)', offset:.7, easing:'ease-out'},{transform:'none', opacity:1}], 640, 'linear', 100);
+  play(el, [{clipPath:d.drop},{clipPath:d.drop, offset:.34},{clipPath:d.sheet}], 760, SPRING, 160);
+  play(el, [{backgroundColor:d.ink},{backgroundColor:d.ink, offset:.45},{backgroundColor:d.paper}], 720, 'ease', 100);
+  play(el, [{boxShadow:'none'},{boxShadow:getComputedStyle(el).boxShadow}], 300, 'ease', 800);
+  [sp, b].forEach((e,i)=>play(e, [{opacity:0, transform:`translateX(${i?-16:16}px)`, filter:'blur(3px)'},{opacity:1, transform:'none', filter:'none'}], 320, undefined, 530));
+}
+// the round drop in the middle of the message, its colour, and the place behind the bar it comes from
+function dropOf(el){
+  const w=el.offsetWidth, h=el.offsetHeight, st=getComputedStyle(el);
+  return {drop:`inset(0 ${w/2-h/2}px round ${h/2}px)`, sheet:'inset(0 0px round 16px)', low:`translateY(${h+34}px) scale(.55)`, ink:st.getPropertyValue('--accent').trim(), paper:st.backgroundColor};
+}
+function toastOff(){
+  const el=document.getElementById('toast'), no=++toastNo; clearTimeout(toastTimer); if(!el.classList.contains('on')) return;
+  el.querySelector('button').onclick=null; // leaving: a second tap must not undo twice
+  const gone=()=>{ if(no!==toastNo) return; el.classList.remove('on'); el.getAnimations({subtree:true}).forEach(a=>a.cancel()); };
+  el.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const go=(e, frames, ms, easing, delay=0)=>e.animate(frames, {duration:ms, easing, delay, fill:'both'}); // holds the last frame until gone()
+  if(calm()) go(el, [{opacity:1},{opacity:0}], 150, 'linear');
+  else { const d=dropOf(el);
+    for(const e of el.children) go(e, [{opacity:1},{opacity:0}], 130, 'linear');
+    go(el, [{clipPath:d.sheet},{clipPath:d.drop}], 280, 'cubic-bezier(.6,0,.2,1)'); go(el, [{backgroundColor:d.paper},{backgroundColor:d.ink}], 300, 'ease-in');
+    go(el, [{transform:'none', opacity:1},{transform:'translateY(-9px) scale(.94,1.08)', offset:.45},{opacity:1, offset:.85},{transform:d.low, opacity:0}], 520, 'ease-in', 120); }
+  setTimeout(gone, calm() ? 150 : 640);
+}
+/* change() takes cards out of the list or brings them back (ids) and redraws it. The ones taken out shrink away,
+   the ones brought back grow in their places, and the rest slide instead of jumping */
+let settleT;
+function moveCards(ids, change){
+  if(calm()) return change();
+  const ph=document.getElementById('phone'), pr=ph.getBoundingClientRect(), SEL='#view :is(.task, .nrow)[data-id]', has=e=>ids.includes(e.dataset.id);
+  const was=new Map([...document.querySelectorAll(SEL+', #view .fold-b')].map(e=>[e.dataset.id||e.dataset.k, {e, r:e.getBoundingClientRect()}]));
+  change();
+  const now=[...document.querySelectorAll(SEL+', #view .fold-b')], here=new Set(now.map(e=>e.dataset.id||e.dataset.k));
+  ph.classList.add('settling'); clearTimeout(settleT); settleT=setTimeout(()=>ph.classList.remove('settling'), 800);
+  let i=0;
+  for(const [k,{e,r}] of was) if(has(e) && !here.has(k) && r.height && r.bottom>pr.top && r.top<pr.bottom){
+    const g=document.createElement('div'); g.className='ghost'; g.setAttribute('aria-hidden','true');
+    if(e.matches('.nrow')) g.classList.add('notes-list');
+    Object.assign(g.style, {left:r.left-pr.left+'px', top:r.top-pr.top+'px', width:r.width+'px', height:r.height+'px'});
+    e.classList.remove('picked','lifted','pressing'); g.append(e); ph.append(g);
+    const out=play(g, [{opacity:1, transform:'none'},{opacity:0, transform:'scale(.86)'}], 240, 'cubic-bezier(.5,0,.8,.4)', i++*45); out.onfinish=out.oncancel=()=>g.remove();
+  }
+  i=0;
+  for(const e of now){
+    const a=was.get(e.dataset.id||e.dataset.k);
+    if(!a){ if(has(e)) play(e, [{opacity:0, transform:'scale(.8)'},{opacity:1, offset:.3},{opacity:1, transform:'none'}], 620, SPRING, 90+i++*60); continue; }
+    const b=e.getBoundingClientRect(), dx=a.r.left-b.left, dy=a.r.top-b.top;
+    if(a.r.height && b.height && Math.abs(dx)+Math.abs(dy)>1) play(e, [{transform:`translate(${dx}px, ${dy}px)`},{transform:'none'}], 480, undefined, 60);
+  }
 }
 
 /* held: the anchor is a note card being held, so it rises above the dimmed screen and the menu sits next to it
@@ -3547,16 +3614,16 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
 }
 function deleteTasks(list){
   const gone=S.tasks.map((x,i)=>[i,x]).filter(([,x])=>list.includes(x)); if(!gone.length) return;
-  S.tasks=S.tasks.filter(x=>!list.includes(x)); toTrash('task', list); render();
+  const ids=list.map(x=>x.id); moveCards(ids, ()=>{ S.tasks=S.tasks.filter(x=>!list.includes(x)); toTrash('task', list); render(); });
   const many=gone.length>1; // several at once: more time to change your mind
-  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ outOfTrash(list); gone.forEach(([i,x])=>S.tasks.splice(i,0,x)); render(); }, many?6000:3200);
+  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>moveCards(ids, ()=>{ outOfTrash(list); gone.forEach(([i,x])=>S.tasks.splice(i,0,x)); render(); }), many?6000:3200);
 }
 
-/* the To-do list: one to-do held (one:true), or several being picked. The rows are marked in place, never redrawn:
+/* the To-do list: several being picked. The rows are marked in place, never redrawn:
    the finger is still on one of them when this starts */
-let tpick=null; // {ids:Set, one}
-function pickTasks(ids, one=false){
-  tpick = ids && {ids:new Set(ids), one}; // null: done
+let tpick=null; // {ids:Set}
+function pickTasks(ids){
+  tpick = ids && {ids:new Set(ids)}; // null: done
   document.getElementById('topbar').innerHTML=topbar(); pickSync();
 }
 const tpicked = () => S.tasks.filter(x=>tpick.ids.has(x.id));
@@ -3579,10 +3646,10 @@ function pickSync(){
     <button class="danger" data-a="pick-delete" ${off}>${IC.trash}<span>${t('delete')}</span></button>`);
 }
 const tpickRows = () => [...document.querySelectorAll('#view .fold.open .task')]; // what is folded away is not picked
-function tpickPrune(){ const seen=new Set(tpickRows().map(r=>r.dataset.id)); tpick.ids.forEach(id=>{ if(!seen.has(id)) tpick.ids.delete(id); }); if(tpick.one && !tpick.ids.size) tpick=null; }
+function tpickPrune(){ const seen=new Set(tpickRows().map(r=>r.dataset.id)); tpick.ids.forEach(id=>{ if(!seen.has(id)) tpick.ids.delete(id); }); }
 function tpickSync(){
   const ph=document.getElementById('phone');
-  ph.classList.toggle('task-pick', !!tpick); ph.classList.toggle('pick-one', !!tpick?.one);
+  ph.classList.toggle('task-pick', !!tpick);
   document.querySelectorAll('#view .task').forEach(r=>r.classList.toggle('picked', !!tpick?.ids.has(r.dataset.id)));
   if(!tpick) return;
   const n=ph.querySelector('.pick-n'); if(n) n.textContent=`${t('picked')}: ${tpick.ids.size}`;
@@ -3602,14 +3669,13 @@ function tpickDo(what){
     toast(open.length>1 ? `${t('done')}: ${open.length}` : doneMsg(open[0]), t('undo'), ()=>{ open.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }, many?6000:3200);
   } else { list.forEach(x=>{ x.done=false; x.doneAt=null; }); render(); }
 }
-// ahead of the rows' own taps: while picking, a tap on a to-do ticks it; with one held, a tap elsewhere lets it go
+// ahead of the rows' own taps: while picking, a tap on a to-do ticks it
 document.addEventListener('click', e=>{
   if(!tpick || e.target.closest('#toast')) return;
   const b=e.target.closest('[data-p]'), row=e.target.closest('#view .task');
-  if(!b && !row && !tpick.one) return;
+  if(!b && !row) return;
   e.stopPropagation(); e.preventDefault();
   if(b) return b.disabled || tpickDo(b.dataset.p);
-  if(tpick.one) return pickTasks(null);
   const id=row.dataset.id; tpick.ids.has(id) ? tpick.ids.delete(id) : tpick.ids.add(id); pickSync();
 }, true);
 
@@ -3952,9 +4018,9 @@ function toggleTask(id, el){
 /* delete notes, with a way back; shared by the open note, the menu of a held one and picking several */
 function deleteNotes(ids){
   const gone=S.notes.map((n,i)=>[i,n]).filter(([,n])=>ids.includes(n.id) && noteHas(n)); if(!gone.length) return;
-  S.notes=S.notes.filter(n=>!ids.includes(n.id)); toTrash('note', gone.map(([,n])=>n)); render();
+  moveCards(ids, ()=>{ S.notes=S.notes.filter(n=>!ids.includes(n.id)); toTrash('note', gone.map(([,n])=>n)); render(); });
   const many=gone.length>1; // several at once: more time to change your mind
-  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>{ outOfTrash(gone.map(([,n])=>n)); gone.forEach(([i,n])=>S.notes.splice(i,0,n)); render(); }, many?6000:3200);
+  toast(t('deleted')+(many?': '+gone.length:''), t('undo'), ()=>moveCards(ids, ()=>{ outOfTrash(gone.map(([,n])=>n)); gone.forEach(([i,n])=>S.notes.splice(i,0,n)); render(); }), many?6000:3200);
 }
 /* =========================================================
    Open note: paper, menu, sharing
@@ -4032,8 +4098,7 @@ function noteOpts(anchor){
     else if(d==='move'){ const was=n.spaceId; if((was||'')===v) return; n.spaceId=v||null; save();
       const to=S.spaces.find(q=>q.id===v)?.name || t('all');
       toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; save(); }); }
-    else if(d==='dup'){ const c={...n, id:'n'+uid(), pinned:false, updated:Date.now()}; S.notes.push(c); save();
-      toast(t('dupDone'), t('undo'), ()=>{ S.notes=S.notes.filter(q=>q!==c); render(); }); }
+    else if(d==='dup'){ dupNote(n); save(); }
     else if(d==='copy') copyText(noteText(n)).then(()=>toast(t('copied')), ()=>toast(t('shareFail')));
     else if(d==='send') shareNote(n, v);
     else if(d==='del'){ back(); deleteNotes([n.id]); }
@@ -4197,9 +4262,9 @@ async function shareNote(n, how){
       if(navigator.share) return await navigator.share({text:noteText(n)}); // no title: some apps would paste it twice
       await copyText(noteText(n)); return toast(t('copied'));
     }
-    const pdf=how==='pdf', note=document.getElementById('toast'); let told=false;
+    const pdf=how==='pdf'; let told=false;
     const slow=setTimeout(()=>{ told=true; toast(t('filePrep'), '', null, 30000); }, 500);
-    const blob=await noteFile(n, how).finally(()=>{ clearTimeout(slow); if(told) note.classList.remove('on'); });
+    const blob=await noteFile(n, how).finally(()=>{ clearTimeout(slow); if(told) toastOff(); });
     const name=(title.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/^[. ]+/,'').trim().slice(0,60) || 'Cloud 9')+(pdf?'.pdf':'.png');
     await sendFile(blob, name, title);
   }catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } } // AbortError: closed without sending
@@ -4208,30 +4273,42 @@ function pickNotes(ids){ // null: done picking. The cards are marked in place, s
   picking = ids && new Set(ids);
   document.getElementById('topbar').innerHTML=topbar(); pickSync();
 }
-function noteMenu(card){
-  const n=S.notes.find(v=>v.id===card.dataset.id); if(!n) return;
+function dupNote(n){
+  const c={...n, id:'n'+uid(), pinned:false, updated:Date.now()}; S.notes.push(c);
+  toast(t('dupDone'), t('undo'), ()=>{ S.notes=S.notes.filter(q=>q!==c); render(); });
+}
+function dupTask(x){ // the copy stands right under the original; of a finished to-do, it starts afresh on top of the open ones
+  const c={...structuredClone(x), id:'t'+uid(), pinned:false, done:false, doneAt:null};
+  if(x.done) c.notes=descLines(x).map(l=>l.c===null ? l.s : '☐ '+l.s).join('\n');
+  S.tasks.splice(x.done ? S.tasks.length : S.tasks.indexOf(x), 0, c); S.openShut=false;
+  toast(t('dupDone'), t('undo'), ()=>{ S.tasks=S.tasks.filter(q=>q!==c); render(); });
+}
+function holdMenu(card){
+  const id=card.dataset.id, x=card.matches('.task') && TK(id), it=x || S.notes.find(v=>v.id===id); if(!it) return;
+  const n = x ? {id, text:[tr(x.title), tr(x.notes)].filter(Boolean).join('\n')} : it; // a to-do is shared the way a note is
   const redraw=()=>{ dropNote(true); render(); };
-  const moveTo=id=>{ const was=n.spaceId; if((was||null)===id) return;
-    n.spaceId=id; redraw();
-    const to=S.spaces.find(v=>v.id===id)?.name || t('all'); // it leaves this list, so say where it went
-    toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; render(); }); };
+  const moveTo=to=>{ const was=it.spaceId; if((was||null)===to) return;
+    it.spaceId=to; redraw();
+    const name=S.spaces.find(v=>v.id===to)?.name || t('all'); // it may leave this list, so say where it went
+    toast(`${t('noteMoved')}: ${name.length>16 ? name.slice(0,15)+'…' : name}`, t('undo'), ()=>{ it.spaceId=was; render(); }); };
   openMenu(card, [
-    {label:t(n.pinned?'unpin':'pin'), icon:IC.pin, run:()=>{ n.pinned=!n.pinned; redraw(); }},
+    x?.done ? {label:t('reopen'), icon:IC.done, run:()=>{ x.done=false; x.doneAt=null; redraw(); }} // only open to-dos can be pinned
+      : {label:t(it.pinned?'unpin':'pin'), icon:IC.pin, run:()=>{ it.pinned=!it.pinned; redraw(); }},
     {label:t('share'), icon:IC.share, run:()=>{ noteFiles(n); openMenu(card, [
       {label:t('shText'), icon:IC.note, run:()=>shareNote(n, 'text')},
       {label:t('shPic'), icon:IC.nPic, run:()=>shareNote(n, 'pic')},
       {label:t('shPdf'), icon:IC.pdf, run:()=>shareNote(n, 'pdf')},
       {label:t('copyText'), icon:IC.nDup, run:()=>copyText(noteText(n)).then(()=>toast(t('copied')), ()=>toast(t('shareFail')))},
     ], {held:true}); }},
+    {label:t('dupShort'), icon:IC.nDup, run:()=>{ x ? dupTask(x) : dupNote(it); redraw(); }},
     ...(S.spaces.length ? [{label:t('toProject'), icon:IC.folder, run:()=>openMenu(card, [
-      {label:t('all'), icon:IC.allBox, on:!S.spaces.some(v=>v.id===n.spaceId), run:()=>moveTo(null)},
-      ...S.spaces.map(v=>({label:v.name, icon:IC.folder, on:v.id===n.spaceId, run:()=>moveTo(v.id)})),
+      {label:t('all'), icon:IC.allBox, on:!S.spaces.some(v=>v.id===it.spaceId), run:()=>moveTo(null)},
+      ...S.spaces.map(v=>({label:v.name, icon:IC.folder, on:v.id===it.spaceId, run:()=>moveTo(v.id)})),
     ], {held:true})}] : []),
-    {label:t('delete'), icon:IC.trash, danger:true, run:()=>{ dropNote(true); deleteNotes([n.id]); }},
+    {label:t('delete'), icon:IC.trash, danger:true, run:()=>{ dropNote(true); x ? deleteTasks([x]) : deleteNotes([id]); }},
   ], {held:true, strip:true});
 }
-/* on the Notes screen: hold a note card to get its menu, hold an empty spot to pick several notes; on To-do the same,
-   but a held to-do is tinted and the bar shows what can be done with it
+/* on the Notes screen: hold a note card to get its menu, hold an empty spot to pick several notes; on To-do the same
    (a right click does the same on a computer) */
 (()=>{
   const sc=document.getElementById('screen'), HOLD=420;
@@ -4245,8 +4322,8 @@ function noteMenu(card){
   let press=null, pressT=0;
   const letGo = () => { clearTimeout(pressT); press?.classList.remove('pressing'); press=null; };
   const open = what => { letGo(); if(p) p.open=true;
-    if(route().v==='home') what==='empty' ? pickTasks([]) : pickTasks([what.dataset.id], true);
-    else what==='empty' ? pickNotes([]) : noteMenu(what); };
+    if(what!=='empty') holdMenu(what);
+    else route().v==='home' ? pickTasks([]) : pickNotes([]); };
   addEventListener('pointerdown', ()=>{ eatClick=false; }, true); // a new tap counts, however quick
   sc.addEventListener('pointerdown', e=>{
     const what=e.isPrimary && e.button<1 && !e.ctrlKey && held(e.target);
