@@ -1107,8 +1107,194 @@ button.srow:active{background:var(--pill)}
 .ghost :is(.task, .nrow){margin:0;height:100%;max-height:none}
 .settling .fold.open .fold-in > div{overflow:visible}
 
+/* =========================================================
+   Welcome: shown once, before the app is used for the first time (S.intro), and again from Settings.
+   Its pages are made of the app's own parts (cards, tables, to-dos, menus), so what is learnt here looks the same later.
+   ========================================================= */
+.intro{position:absolute;inset:0;z-index:95;display:flex;flex-direction:column;background:var(--bg);
+  opacity:0;visibility:hidden;transform:scale(1.05);transition:opacity .28s, transform .42s cubic-bezier(.2,.9,.3,1), visibility 0s .42s}
+.intro.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.intro.now{transition:none}
+.intro :is(button, .nrow):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.in-top{flex:none;display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:calc(max(var(--sat), 8px) + 6px);padding:0 10px 0 22px}
+.in-bars{display:flex;gap:6px}
+.in-bars i{width:8px;height:4px;border-radius:2px;background:var(--check-border);transition:width .35s cubic-bezier(.2,.9,.3,1), background .35s}
+.in-bars i.on{width:26px;background:var(--accent)}
+.in-skip{height:44px;padding:0 12px;border-radius:var(--r-btn);font-size:16px;font-weight:500;color:var(--text-2)}
+.in-skip:active{background:var(--pill)}
+.in-skip.off{opacity:0;visibility:hidden}
+.in-pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.in-pages::-webkit-scrollbar, .in-pg::-webkit-scrollbar{display:none}
+.in-pg{flex:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden auto;scrollbar-width:none;
+  display:flex;flex-direction:column;padding:14px max(22px, calc(50% - 220px)) 0}
+.in-pg h2{margin:0;outline:0;font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:-.018em;line-height:1.12;text-wrap:balance}
+/* the title is typed when its page opens; the letters still to come hold their place, so the lines do not move */
+.in-pg h2.in-wait, .in-rest{color:transparent}
+.in-caret{position:relative}
+.in-caret::after{content:"";position:absolute;left:1px;bottom:-.04em;width:2.5px;height:.98em;border-radius:2px;background:var(--accent)}
+.in-caret.rest::after{animation:inCaret .9s .25s steps(1) 2 forwards}
+@keyframes inCaret{0%{opacity:0} 50%{opacity:1} 100%{opacity:0}}
+.in-pg > p{margin:10px 0 0;font-size:17px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
+.in-demo{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px 0 14px}
+/* the note grows upwards, so the strip stays under the finger */
+.in-demo.in-end{justify-content:flex-end;padding-bottom:34px}
+/* the line under a demo: what to try, then what has just happened */
+.in-say{flex:none;display:flex;align-items:flex-start;gap:12px;min-height:58px;font-size:16px;font-weight:500;line-height:1.4}
+.in-say svg{flex:none;width:23px;height:23px;color:var(--accent)}
+.in-say b{font-weight:500;text-wrap:pretty}
+.in-foot{flex:none;padding:10px max(22px, calc(50% - 220px)) calc(max(var(--sab), 8px) + 12px)}
+.in-go{display:block;width:100%;height:54px;border-radius:var(--r-card);background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:600;transition:transform .2s}
+.in-go:active{transform:scale(.98)}
+/* where to press first: a ring leaves the button three times */
+.in-pg.cur:not(.tried) [data-hint]{position:relative}
+.in-pg.cur:not(.tried) [data-hint]::after{content:"";position:absolute;inset:0;border:2px solid var(--accent);border-radius:inherit;pointer-events:none;opacity:0;animation:inHint 1.5s .9s cubic-bezier(.2,.7,.3,1) 3}
+@keyframes inHint{0%{opacity:0;transform:none} 15%{opacity:.9} 100%{opacity:0;transform:var(--out, scale(1.14,1.22))}}
+.in-hold [data-hint]{--out:scale(1.06)}
+
+/* the first page: a wall of notes, laid down card by card */
+.in-pg.hi{padding-top:0}
+.in-wall{flex:1 1 0;min-height:200px;display:flex;gap:10px;margin:0 -12px;overflow:hidden;pointer-events:none;
+  -webkit-mask:linear-gradient(transparent, #000 26px, #000 66%, transparent);mask:linear-gradient(transparent, #000 26px, #000 66%, transparent)}
+.in-wall > div{flex:1;min-width:0}
+/* every column holds its notes twice and drifts by exactly one set, so the wall never ends; the second one goes the other way */
+.in-track{display:flex;flex-direction:column;padding-top:12px;animation:inDrift 75s 1.6s linear infinite}
+.in-track.down{animation-direction:reverse;animation-duration:85s;animation-fill-mode:backwards}
+.in-pg:not(.cur) .in-track{animation-play-state:paused}
+@keyframes inDrift{to{transform:translateY(calc(-50% + 6px))}}
+.in-wall .nrow{flex:none;animation:inCard .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--d, 0s) + var(--n) * 75ms)}
+/* a whole note in miniature: the app's own formatting, set smaller */
+.in-mini.nrow{gap:7px;padding:13px 13px 11px;color:var(--text)}
+.in-mini .nt{font-size:17px}
+.in-mini .note-ed{min-height:0;padding:0;font-family:var(--serif);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+.in-mini .note-ed :is(p, ul, ol, blockquote){margin:0 0 6px} .in-mini .note-ed > :last-child{margin-bottom:0}
+.in-mini .note-ed h3{margin:0 0 4px;font-size:15.5px}
+.in-mini .note-ed :is(ul, ol){padding-left:17px}
+.in-mini .note-ed ul.chk{padding-left:22px} .in-mini .note-ed ul.chk li{margin-bottom:3px}
+.in-mini .note-ed ul.chk li::before{left:-22px;top:2px;width:15px;height:15px;border-width:1.5px;border-radius:4.5px}
+.in-mini .note-ed blockquote{padding-left:10px;border-left-width:2.5px}
+.in-mini .note-ed p.code{font-size:11.5px;padding:4px 8px}
+.in-mini .note-ed table{--h:26px;margin:0;font-size:12.5px;overflow:clip} .in-mini .note-ed td{padding-inline:7px} .in-mini .note-ed td.th{font-size:11.5px} .in-mini .note-ed .tot td.nm{justify-content:flex-end}
+.in-mini .note-ed table.hab td{padding-inline:7px 0} .in-mini .note-ed table.hab td + td{padding-inline:0;text-align:center}
+.in-mini .note-ed td.ck:not(.th)::before{width:14px;height:14px;margin:-7px;border-width:1.5px;border-radius:4px}
+.in-mini.pt-lines .note-ed, .in-mini.pt-lines .note-ed *{line-height:22px;margin-bottom:0}
+.in-mini .in-job{position:relative;padding-left:32px;font-family:var(--serif);font-size:17px;font-weight:600;line-height:24px}
+.in-mini .ring{left:0;top:0;width:24px;height:24px}
+.in-mini .in-due{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--accent)}
+.in-mini .in-due svg{width:14px;height:14px} .in-mini .in-due b{margin-left:auto;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
+@keyframes inCard{from{opacity:0;transform:translateY(64px) rotate(var(--r)) scale(.94)}}
+.in-hi{flex:none;padding:6px 0 14px}
+.in-logo{display:block;height:46px;margin-bottom:18px} /* the bare mark, in the colours of the launch animation */
+.in-hi h2{font-size:39px}
+.in-hi p{margin:12px 0 0;font-size:17px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
+
+/* a note lying on the page */
+.in-note{padding:18px 18px 12px;border-radius:var(--r-card);background:var(--sheet);box-shadow:0 0 0 .5px var(--line), 0 10px 26px rgba(28,34,48,.07)}
+.in-note .note-title{font-size:25px;line-height:1.2;margin-bottom:8px;overflow-wrap:anywhere}
+.in-note .note-ed{min-height:0;-webkit-user-select:none;user-select:none}
+.in-note .note-ed li{cursor:pointer}
+.in-note .note-ed table{overflow:clip;margin-bottom:8px}
+.in-note .note-ed :is(ul, ol){min-height:93px}
+.in-note .in-lines{min-height:101px}
+.in-note mark{color:inherit;background:linear-gradient(var(--m-a), var(--m-a)) no-repeat 0 0/0 100%;border-radius:3px;transition:background-size .4s cubic-bezier(.3,.8,.3,1)}
+.in-note mark.on{background-size:100% 100%}
+.in-note .in-lead{transition:font-size .3s cubic-bezier(.2,.9,.3,1)}
+.in-note .in-lead.on{font-size:22px;font-weight:600;line-height:1.3}
+.in-strip{display:flex;height:56px;padding:0 8px;border-radius:28px;background:var(--bar);box-shadow:inset 0 0 0 1px var(--bar-rim), 0 10px 26px rgba(0,0,0,.10)}
+.in-strip button{position:relative;flex:1;display:grid;place-items:center;border-radius:21px;margin:7px 3px;transition:color .2s, background .2s}
+.in-strip button.on{color:var(--accent);background:var(--accent-soft)}
+.in-strip button:active > *{transform:scale(.88)}
+.in-strip svg{width:26px;height:26px}
+.in-strip span{font-size:22px;font-weight:500;line-height:1;letter-spacing:-.03em}
+
+/* more than text: four things to look at, one place for them */
+.in-seg{display:flex;padding:3px;border-radius:15px;background:var(--pill)}
+.in-seg button{flex:1;min-width:0;height:42px;border-radius:12px;font-size:15px;font-weight:600;color:var(--text-2);transition:background .2s, color .2s}
+.in-seg button.on{background:var(--sheet);color:var(--text)}
+:root[data-theme="dark"] .in-seg button.on{background:rgba(236,231,221,.13)}
+.in-show{height:326px;display:flex;flex-direction:column}
+.in-show > *{animation:fadeIn .3s cubic-bezier(.2,.9,.3,1)}
+.in-add{position:relative;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:var(--r-btn);font-size:15px;font-weight:600;color:var(--accent)}
+.in-add:active{background:var(--pill)} .in-add:disabled{opacity:.35}
+.in-add svg{width:19px;height:19px}
+.in-draw{position:relative;height:100%;border-radius:var(--r-card);overflow:hidden;background:#fff;color:#1C2230;box-shadow:0 0 0 .5px var(--line), 0 10px 26px rgba(28,34,48,.07)}
+.in-draw canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.in-draw > span{position:absolute;inset:0 0 44px;display:grid;place-items:center;font-size:17px;color:rgba(28,34,48,.62);pointer-events:none;transition:opacity .2s}
+.in-draw.drawn > span{opacity:0}
+.in-inks{position:absolute;left:8px;bottom:6px;display:flex}
+.in-inks button{width:44px;height:44px;display:grid;place-items:center}
+.in-inks i{width:25px;height:25px;border-radius:50%;background:var(--c)}
+.in-inks .on i{box-shadow:0 0 0 2.5px #fff, 0 0 0 4.5px #1C2230}
+.in-cam{position:relative;height:100%;border-radius:var(--r-card);overflow:hidden;background:#14110E}
+.in-paper{position:absolute;left:50%;top:28px;width:206px;height:186px;margin-left:-103px;padding:16px 18px;background:#F7F4EC;color:#25211B;font-family:var(--serif);font-size:15px;line-height:26px;
+  transform:perspective(600px) rotateX(12deg) rotate(-4deg);box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 0 3px #fff;transition:transform .45s cubic-bezier(.2,.9,.3,1), box-shadow .3s}
+.in-paper b{font-size:18px;font-weight:600}
+.in-paper span{position:relative;display:block;width:max-content;max-width:100%}
+.in-paper span::after{content:"";position:absolute;inset:3px -4px;border-radius:3px;background:rgba(64,112,170,.28);transform:scaleX(0);transform-origin:0 0}
+.in-cam.shot .in-paper{transform:translateY(20px) scale(1.06);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.in-cam.shot .in-paper span::after{animation:scLine .22s calc(.4s + var(--n) * .16s) ease-out forwards}
+.in-cam .sc-shoot{position:absolute;left:50%;bottom:14px;width:60px;height:60px;margin-left:-30px;transition:opacity .2s}
+.in-cam .sc-shoot::after{opacity:1;transform:none}
+.in-cam.shot .sc-shoot{opacity:0;pointer-events:none}
+.in-card.nrow{flex:1;margin:0;padding:18px;transition:background-color .3s;cursor:default}
+.in-card.nrow:active{transform:none}
+.in-papers{display:flex;margin-top:10px}
+.in-papers button{flex:1;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--text-2)}
+.in-papers i{width:27px;height:27px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px var(--check-border)}
+.in-papers button.on i{box-shadow:inset 0 0 0 1px var(--line), 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--accent)}
+.in-papers svg{width:23px;height:23px}
+.in-papers button.on{color:var(--accent)}
+
+/* hold a note */
+.in-hold{position:relative;display:flex;gap:10px}
+.in-hold > div{flex:1;min-width:0}
+.in-hold .nrow{transition:transform .36s cubic-bezier(.3,1.9,.5,1), filter .25s, opacity .25s, box-shadow .3s}
+.in-hold .nrow:not([data-hint]){pointer-events:none}
+.in-hold .nrow.pressing{transform:scale(.95);transition:transform .33s cubic-bezier(.2,.8,.2,1)}
+.in-hold.open .nrow:not([data-hint]){filter:blur(4px);opacity:.5}
+.in-hold.open .nrow[data-hint]{transform:scale(1.03);box-shadow:var(--float-shadow)}
+.in-hold .nrow.gone{opacity:0;transform:scale(.86)}
+.in-held{position:relative;touch-action:pan-x pan-y}
+.in-held .menu{left:0;top:calc(100% + 10px);max-width:none;transform-origin:top left}
+.in-hold .nrow .nd svg{animation:pop .3s ease-out}
+
+/* to-dos */
+.in-todo .task{max-height:none;margin:0}
+.in-todo{gap:8px}
+.in-step{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;text-align:left;font-family:var(--serif);font-size:17px;line-height:1.35}
+.in-step .dsc-c{margin:0}
+.in-step.on{color:var(--text-3);text-decoration:line-through}
+.in-rem{display:flex;align-items:center;gap:7px;min-height:44px;margin-bottom:-10px;font-size:15px;font-weight:500;color:var(--accent)}
+.in-rem svg{width:18px;height:18px}
+
+/* the whole app in small: its buttons have no words on them, here they get them */
+.in-app{position:relative;height:320px;border-radius:26px;overflow:hidden;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.in-app .in-bar{display:flex;justify-content:space-between;padding:8px 8px 0}
+.in-app .in-bar button{display:grid;place-items:center;width:46px;height:44px;border-radius:14px}
+.in-app .in-bar button svg{width:24px;height:24px}
+.in-app h3{margin:4px 18px 12px;font-family:var(--serif);font-size:29px;font-weight:600;letter-spacing:-.018em;line-height:1.1}
+.in-app .in-body{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+.in-app .in-body i{height:86px;border-radius:12px;background:var(--surface)}
+.in-app .in-body .new{display:flex;align-items:center;justify-content:center;gap:26px;min-height:44px;border-radius:12px;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--line)}
+.in-app .in-body .new svg{width:22px;height:22px}
+.in-app .in-body.todo{grid-template-columns:1fr} .in-app .in-body.todo i{height:38px}
+.in-app .in-tabs{position:absolute;left:12px;right:12px;bottom:12px;height:62px;padding:5px;display:flex;align-items:stretch;border-radius:var(--r-dock);background:var(--sheet);box-shadow:var(--glass-shadow), inset 0 0 0 .5px var(--line)}
+.in-app .in-tabs button{width:58px;border-radius:var(--r-lens);display:grid;place-items:center}
+.in-app .in-tabs button svg{width:23px;height:23px}
+.in-app .in-tabs button.find{flex:1;width:auto;display:flex;align-items:center;gap:11px;padding-left:18px;margin-left:5px;font-size:17px;font-weight:500;color:var(--text-3)}
+.in-app button{transition:background .2s, color .2s}
+.in-app button.on, .in-app .in-tabs button.on{background:var(--accent-soft);color:var(--accent)}
+
+@media (max-height:740px){
+  .in-pg h2{font-size:28px} .in-hi h2{font-size:32px} .in-pg > p, .in-hi p{font-size:16px;margin-top:7px}
+  .in-pg{padding-top:4px} .in-demo{padding:14px 0 10px}
+  .in-demo.in-end{padding-bottom:16px} .in-say{min-height:46px;font-size:15px} .in-strip{height:50px} .in-note{padding:14px 16px 8px}
+  .in-logo{height:38px;margin-bottom:12px}
+  .in-show{height:290px} .in-show .note-ed table{--h:33px} .in-app{height:286px} .in-app .in-body i{height:60px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .in-track{animation:none!important}
 }
 
 /* =========================================================
@@ -1118,9 +1304,9 @@ button.srow:active{background:var(--pill)}
    of the 9 pops in with a spring, its stem drops into place — then the
    mark zooms towards you and dissolves into the app.
    ========================================================= */
-#splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg);
-  --sp-c:#1F4FA8;--sp-r:#D93A2B;--sp-s:#151515}
-:root[data-theme="dark"] #splash{--sp-c:#3A6FD8;--sp-r:#E5483A;--sp-s:#F1EADB}
+#splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg)}
+:is(#splash, .in-logo){--sp-c:#1F4FA8;--sp-r:#D93A2B;--sp-s:#151515}
+:root[data-theme="dark"] :is(#splash, .in-logo){--sp-c:#3A6FD8;--sp-r:#E5483A;--sp-s:#F1EADB}
 #splash svg{width:240px;height:240px;overflow:visible}
 #splash svg *{transform-box:view-box}
 .sp-icon{transform-origin:512px 512px;animation:spGrow .46s cubic-bezier(.2,.7,.3,1) both}
@@ -1223,6 +1409,7 @@ button.srow:active{background:var(--pill)}
   <div class="toast" id="toast" role="status"><span></span><button></button></div>
   <div class="sheet glass" id="sheet"></div>
   <div class="menu glass" id="menu"></div>
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-hidden="true"></div>
 </div>
 
 <!-- Liquid Glass refraction: displacement map pushes the backdrop inward near the rim -->
@@ -1254,7 +1441,7 @@ const I18N = {
     showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
     daysLeft:n=>`осталось ${n} дн.`, dueToday:'дедлайн сегодня', overdue:'просрочено',
     headingName:'Название заголовка', 
-    version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Напишите первую заметку или посмотрите пример списка задач.',
+    version:'Версия '+APP_VERSION, welcomeTitle:'С чего начать', welcomeText:'Напишите первую заметку или посмотрите пример списка задач.',
     loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все заметки, задачи и проекты, вместе с недавно удалёнными? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', deleted:'Удалено',
     newProjectToast:'Проект создан',
     createdBy:'Создатель приложения',
@@ -1281,7 +1468,7 @@ const I18N = {
     showDone:'Showing completed', hideDone:'Completed hidden',
     daysLeft:n=>`${n} days left`, dueToday:'due today', overdue:'overdue',
     headingName:'Heading name', 
-    version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Write your first note, or see a sample to-do list.',
+    version:'Version '+APP_VERSION, welcomeTitle:'Where to start', welcomeText:'Write your first note, or see a sample to-do list.',
     loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all notes, to-dos and projects, recently deleted ones included? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', deleted:'Deleted',
     newProjectToast:'Project created',
     createdBy:'Created by',
@@ -1308,7 +1495,7 @@ const I18N = {
     showDone:'Виконані показано', hideDone:'Виконані приховано',
     daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
     headingName:'Назва заголовка', 
-    version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Напишіть першу нотатку або перегляньте приклад списку завдань.',
+    version:'Версія '+APP_VERSION, welcomeTitle:'З чого почати', welcomeText:'Напишіть першу нотатку або перегляньте приклад списку завдань.',
     loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі нотатки, завдання й проєкти, разом із нещодавно видаленими? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', deleted:'Видалено',
     newProjectToast:'Проєкт створено',
     createdBy:'Автор застосунку',
@@ -1422,6 +1609,7 @@ const IC = {
   eye: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   eyeOff: sv('<path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.6M6.4 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.5 4.6-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
   more: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>`,
+  tap: sv('<path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.800 0-4.500-.860-6-2.340l-3.600-3.600a2 2 0 0 1 2.830-2.820L7 15"/>'),
   close: sv('<path d="M6 6l12 12M18 6 6 18"/>', 'stroke-width="2.2"'),
   back: sv('<path d="m15 5-7 7 7 7"/>', 'stroke-width="2.2"'),
   // note editor tools
@@ -1541,6 +1729,7 @@ function emptyState(prev){
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
     tasks:[], notes:[], trash:[], links:[], collapsed:{}, filters:{}, tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
     spaces:[], space:'all',
+    ...(!prev && !asideNew && !locked && {intro:1}), // nothing was ever saved here: the welcome pages are due, until they are finished or skipped
   };
 }
 /* a few to-dos that show what a to-do can do: a description, checkboxes, a reminder */
@@ -1866,7 +2055,7 @@ function viewNote(id){
     <input class="note-title" data-note="${n.id}" placeholder="${esc(t('titlePh'))}" value="${esc(noteSplit(n)[0])}" enterkeyhint="next">
     <div class="note-ed" data-note="${n.id}" data-ph="${esc(t('notePh'))}" contenteditable="true" spellcheck="true">${body}</div>`;
 }
-const noteEd = () => document.querySelector('.note-ed');
+const noteEd = () => document.querySelector('#view .note-ed'); // the welcome pages show a note too
 function caretIn(el, atEnd=true){
   const r=document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd);
   const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
@@ -3899,6 +4088,7 @@ function settingsSheet(start='main'){
       </div>
       <div class="sgroup">
         ${row('data', sqIcon('data', IC.database), t('data'), t('dataSub')(S.tasks.length, S.spaces.length))}
+        <button class="srow" data-x="guide">${sqIcon('sample', IC.tap)}<span class="txt"><b>${t('inGuide')}</b><small>${t('inGuideSub')}</small></span><span class="chevr">${IC.chevR}</span></button>
       </div>
       <div class="credits"><small>${t('createdBy')}</small><b>Bohdan Filipenko</b><span>Cloud 9 · ${t('version')}</span></div>`,
 
@@ -3956,6 +4146,7 @@ function settingsSheet(start='main'){
     const nm=$('[data-x="name"]');
     if(nm){ nm.oninput=()=>{ S.profile.name=nm.value; $('.avatar').outerHTML=avatarHTML('big'); save(); };
       nm.onkeydown=e=>{ if(e.key==='Enter') nm.blur(); }; }
+    const gd=$('[data-x="guide"]'); if(gd) gd.onclick=()=>{ closeSheet(); openIntro(); };
     const demo=$('[data-x="demo"]'); if(demo) demo.onclick=()=>{ closeSheet(); addSample(); };
     const bu=$('[data-x="backup"]'); if(bu) bu.onclick=saveBackup;
     const rb=$('[data-x="restore"]'); if(rb) rb.onclick=pickBackup;
@@ -4751,6 +4942,7 @@ document.getElementById('screen').addEventListener('scroll', e=>{
 const PZ=1;
 addEventListener('resize', ()=>placeLens(false));
 addEventListener('keydown', e=>{ if(e.key==='Escape'){
+  if(intro) return closeIntro();
   if(rm) return closeWheels();
   if(scan) return closeScan();
   if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('cancel');
@@ -4777,8 +4969,303 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
 
 
 
+/* =========================================================
+   Welcome: six pages before the first use (S.intro), also opened from Settings. Everything on them can be pressed,
+   nothing on them is saved, and nothing has to be done to go on
+   ========================================================= */
+Object.assign(I18N.ru, { inGuide:'Как пользоваться', inGuideSub:'Короткое знакомство с приложением', inSkip:'Пропустить', inShow:'Посмотреть', inNext:'Дальше', inStart:'Начать',
+  inHi:'Добро пожаловать в Cloud 9', inHiSub:'Здесь живут ваши заметки и задачи. Дальше пять коротких экранов, и на каждом можно всё понажимать.',
+  inW:'Пишите и сразу оформляйте', inWSub:'Полоска с инструментами появляется вместе с клавиатурой.', inWTry:'Нажмите на любой значок в полоске',
+  inW_style:'Стиль: шрифт, размер и цвет текста', inW_check:'Чекбоксы. Отмечайте их прямо в заметке', inW_list:'Список с точками', inW_ol:'Список с номерами', inW_mark:'Маркер выделяет важные слова', inW_off:'Второе нажатие убирает оформление',
+  inM:'Не только текст', inMSub:'Всё это живёт прямо внутри заметки.', inM_table:'Таблица', inM_draw:'Рисунок', inM_scan:'Скан', inM_paper:'Фон',
+  inMTry_table:'Добавьте строку: сумма посчитается сама', inMTry_draw:'Порисуйте пальцем. Этот значок стоит в полоске', inMTry_scan:'Снимите страницу. Этот значок стоит рядом с «Новая заметка»', inMTry_paper:'Выберите цвет и узор. Они лежат в меню ••• открытой заметки',
+  inMDone_table:'Итог пересчитан. Таблица стоит в полоске над клавиатурой', inMDone_scan:'Бумага стала текстом, его можно править', inRow:'Строка', inDrawHere:'Рисуйте здесь',
+  inH:'Удерживайте заметку', inHSub:'Так открываются действия. С задачами то же самое.', inHTry:'Прижмите первую карточку и подержите', inHShort:'Подержите чуть дольше', inHOpen:'Выберите действие',
+  inH_pin:'Закреплённая заметка всегда стоит первой', inH_unpin:'Заметка откреплена', inH_share:'Отправить можно текстом, картинкой или в PDF', inH_dup:'Рядом появится копия заметки', inH_delete:'Удалённое 30 дней лежит в «Недавно удалённых»',
+  inT:'Задачи с шагами', inTSub:'Кольцо показывает, сколько уже сделано.', inTTry:'Отметьте шаги в списке', inTMore:p=>`Готово на ${p}%`, inTAll:'Все шаги отмечены. Нажмите на кружок, чтобы закрыть задачу', inTDone:'Задача выполнена', inTRem:'В нужное время придёт напоминание',
+  inA:'Где что лежит', inASub:'На кнопках нет подписей, поэтому вот они все.', inATry:'Нажмите на любую кнопку',
+  inA_more:'Проекты, недавно удалённые и настройки', inA_view:'Вид заметок: стена, список, карточки или сетка', inA_home:'Заметки. К задачам можно перелистнуть пальцем', inA_todo:'Задачи. К заметкам можно перелистнуть пальцем', inA_find:'Поиск сразу по заметкам и задачам', inA_note:'Новая заметка. Значок справа снимает бумажную страницу', inA_task:'Новая задача' });
+Object.assign(I18N.en, { inGuide:'How it works', inGuideSub:'A short tour of the app', inSkip:'Skip', inShow:'Show me around', inNext:'Next', inStart:'Get started',
+  inHi:'Welcome to Cloud 9', inHiSub:'Your notes and to-dos live here. Next come five short screens, and you can press everything on them.',
+  inW:'Write, and style as you go', inWSub:'The strip of tools comes up with the keyboard.', inWTry:'Press any icon in the strip',
+  inW_style:'Style: the font, size and colour of the text', inW_check:'Checkboxes. Tick them right in the note', inW_list:'A list with dots', inW_ol:'A list with numbers', inW_mark:'The highlighter marks the words that matter', inW_off:'A second press takes the style off',
+  inM:'More than text', inMSub:'All of this lives right inside a note.', inM_table:'Table', inM_draw:'Drawing', inM_scan:'Scan', inM_paper:'Paper',
+  inMTry_table:'Add a row: the sum works itself out', inMTry_draw:'Draw with your finger. This icon is in the strip', inMTry_scan:'Shoot the page. This icon is next to “New note”', inMTry_paper:'Pick a colour and a pattern. They are in the ••• menu of an open note',
+  inMDone_table:'The total is up to date. Tables are in the strip above the keyboard', inMDone_scan:'Paper has become text that you can edit', inRow:'Row', inDrawHere:'Draw here',
+  inH:'Hold a note', inHSub:'That opens its actions. To-dos work the same way.', inHTry:'Press the first card and hold it', inHShort:'Hold it a little longer', inHOpen:'Pick an action',
+  inH_pin:'A pinned note always comes first', inH_unpin:'The note is unpinned', inH_share:'Send it as text, as a picture or as a PDF', inH_dup:'A copy of the note appears next to it', inH_delete:'Deleted things stay in Recently Deleted for 30 days',
+  inT:'To-dos with steps', inTSub:'The ring shows how much is already done.', inTTry:'Tick the steps in the list', inTMore:p=>`${p}% done`, inTAll:'All steps are ticked. Press the circle to complete the to-do', inTDone:'To-do completed', inTRem:'A reminder will come at the time you set',
+  inA:'Where things are', inASub:'The buttons have no words on them, so here is what they do.', inATry:'Press any button',
+  inA_more:'Projects, Recently Deleted and Settings', inA_view:'Notes view: wall, list, cards or grid', inA_home:'Notes. You can swipe over to your to-dos', inA_todo:'To-dos. You can swipe over to your notes', inA_find:'Search through notes and to-dos at once', inA_note:'A new note. The icon on the right scans a paper page', inA_task:'A new to-do' });
+Object.assign(I18N.uk, { inGuide:'Як користуватися', inGuideSub:'Коротке знайомство із застосунком', inSkip:'Пропустити', inShow:'Подивитися', inNext:'Далі', inStart:'Почати',
+  inHi:'Ласкаво просимо до Cloud 9', inHiSub:'Тут живуть ваші нотатки й завдання. Далі п’ять коротких екранів, і на кожному можна все понатискати.',
+  inW:'Пишіть і одразу оформлюйте', inWSub:'Смужка з інструментами з’являється разом із клавіатурою.', inWTry:'Натисніть будь-який значок у смужці',
+  inW_style:'Стиль: шрифт, розмір і колір тексту', inW_check:'Чекбокси. Позначайте їх просто в нотатці', inW_list:'Список із крапками', inW_ol:'Список із номерами', inW_mark:'Маркер виділяє важливі слова', inW_off:'Друге натискання прибирає оформлення',
+  inM:'Не лише текст', inMSub:'Усе це живе просто всередині нотатки.', inM_table:'Таблиця', inM_draw:'Малюнок', inM_scan:'Скан', inM_paper:'Тло',
+  inMTry_table:'Додайте рядок: сума порахується сама', inMTry_draw:'Помалюйте пальцем. Цей значок є у смужці', inMTry_scan:'Зніміть сторінку. Цей значок стоїть поруч із «Нова нотатка»', inMTry_paper:'Виберіть колір і візерунок. Вони в меню ••• відкритої нотатки',
+  inMDone_table:'Підсумок перераховано. Таблиця є у смужці над клавіатурою', inMDone_scan:'Папір став текстом, його можна правити', inRow:'Рядок', inDrawHere:'Малюйте тут',
+  inH:'Утримуйте нотатку', inHSub:'Так відкриваються дії. Із завданнями те саме.', inHTry:'Притисніть першу картку й потримайте', inHShort:'Потримайте трохи довше', inHOpen:'Виберіть дію',
+  inH_pin:'Закріплена нотатка завжди стоїть першою', inH_unpin:'Нотатку відкріплено', inH_share:'Надіслати можна текстом, картинкою або в PDF', inH_dup:'Поруч з’явиться копія нотатки', inH_delete:'Видалене 30 днів лежить у «Нещодавно видалених»',
+  inT:'Завдання з кроками', inTSub:'Кільце показує, скільки вже зроблено.', inTTry:'Позначте кроки у списку', inTMore:p=>`Готово на ${p}%`, inTAll:'Усі кроки позначено. Натисніть кружок, щоб закрити завдання', inTDone:'Завдання виконано', inTRem:'У потрібний час прийде нагадування',
+  inA:'Де що лежить', inASub:'На кнопках немає підписів, тож ось вони всі.', inATry:'Натисніть будь-яку кнопку',
+  inA_more:'Проєкти, нещодавно видалені й налаштування', inA_view:'Вигляд нотаток: стіна, список, картки або сітка', inA_home:'Нотатки. До завдань можна перегорнути пальцем', inA_todo:'Завдання. До нотаток можна перегорнути пальцем', inA_find:'Пошук одразу в нотатках і завданнях', inA_note:'Нова нотатка. Значок праворуч знімає паперову сторінку', inA_task:'Нове завдання' });
+/* what is written in the notes and to-dos on the pages. wall: title, text, paper, pattern */
+const INTRO={
+  ru:{ wall:[['Выходные в горах','Выезжаем в субботу, в шесть утра. Палатка, термос, карта маршрута','yellow',''],['Паста с лимоном','Цедра двух лимонов, масло, пармезан и немного воды от пасты','green','lines'],['Маленькие радости','Утренний свет, тёплый хлеб, пустой календарь','violet',''],['Что почитать','Про чай и про море','','dots'],
+      ['Идеи для доклада','Начать с истории, а не со слайда','blue',''],['Продукты','Авокадо, овсяное молоко, лимоны','',''],['Утро','Вода, зарядка, десять минут чтения','red','grid'],['Подарок Лене','Проигрыватель? Спросить у Марка','','']],
+    lead:'Выезжаем в субботу, ', mark:'в шесть утра', items:['Палатка','Термос','Карта маршрута'],
+    cost:['Расходы','Что','Сколько'], rows:[['Билеты',46],['Домик',120],['Продукты',38],['Бензин',52],['Кофе',9]],
+    page:['Лимонный пирог','3 яйца','200 г сахара','2 лимона','Печь 40 минут'], steps:['Провести измерения','Построить график','Посчитать погрешность','Написать вывод'], big:'Закончить лабораторную', small:'Подготовить проект к защите',
+    rich:{ trip:['Забронировать домик','Купить билеты','Скачать карту','Проверить погоду'], tag:'25 минут, на двоих', cook:['Натереть цедру','Растопить масло','Сварить пасту','Добавить пармезан'],
+      cabin:['Домик у озера','Код двери: 4172','Wi-Fi: pine-house','Дрова лежат','под навесом'], route:['Маршрут','11 км, подъём 640 м','Если туман, поворачиваем у озера',['8:10','Станция','кофе и билеты обратно'],['9:30','Сосновый лес','тропа вдоль ручья'],['11:00','Озеро','привал, чай и бутерброды'],['13:20','Вершина','1840 м, общее фото']], books:['Про чай','Про море','Про долгую дорогу'], thought:'Начинать с той, что тоньше',
+      sum:'Итого', job:'Собрать рюкзак', jobs:['Спальники','Аптечка','Горелка','Зарядить фонарь'], due:'Пт, 18:00', habits:['Привычки',['Вода','Йога','Книга','Сон'],['пн','вт','ср','чт']], talk:['Начало','История про ','первый поход','Один слайд, одна мысль','Вопросы в конце'], quote:'Говорить медленнее, чем хочется', shop:['Авокадо, 2 шт.','Овсяное молоко','Лимоны','Пармезан','Хлеб'] } },
+  en:{ wall:[['Weekend in the hills','Leaving on Saturday, six in the morning. Tent, thermos, trail map','yellow',''],['Lemon pasta','Zest of two lemons, butter, parmesan and a splash of pasta water','green','lines'],['Little joys','Morning light, warm bread, an empty calendar','violet',''],['Books to read','The one about tea, the one about the sea','','dots'],
+      ['Ideas for the talk','Start with a story, not a slide','blue',''],['Groceries','Avocados, oat milk, lemons','',''],['Morning','Water, stretch, ten minutes of reading','red','grid'],['Gift for Eve','A record player? Ask Mark','','']],
+    lead:'Leaving on Saturday, ', mark:'six in the morning', items:['Tent','Thermos','Trail map'],
+    cost:['Costs','What','How much'], rows:[['Tickets',46],['Cabin',120],['Food',38],['Petrol',52],['Coffee',9]],
+    page:['Lemon pie','3 eggs','200 g of sugar','2 lemons','Bake for 40 minutes'], steps:['Take the measurements','Plot the graph','Work out the error','Write the conclusion'], big:'Finish the lab report', small:'Prepare the project talk',
+    rich:{ trip:['Book the cabin','Buy the tickets','Save the map','Check the weather'], tag:'25 minutes, serves two', cook:['Zest the lemons','Melt the butter','Boil the pasta','Add the parmesan'],
+      cabin:['Cabin by the lake','Door code: 4172','Wi-Fi: pine-house','The firewood is','under the porch'], route:['Route','11 km, 640 m up','If it is foggy, we turn back at the lake',['8:10','Station','coffee and return tickets'],['9:30','Pine forest','the path by the stream'],['11:00','Lake','a stop, tea and sandwiches'],['13:20','Summit','1840 m, a photo together']], books:['The one about tea','The one about the sea','The one about a long road'], thought:'Start with the thinnest',
+      sum:'Total', job:'Pack the backpack', jobs:['Sleeping bags','First-aid kit','Camp stove','Charge the torch'], due:'Fri, 18:00', habits:['Habits',['Water','Yoga','Read','Sleep'],['Mo','Tu','We','Th']], talk:['Opening','The story of ','our first hike','One slide, one thought','Questions at the end'], quote:'Speak slower than you want to', shop:['Avocados, 2','Oat milk','Lemons','Parmesan','Bread'] } },
+  uk:{ wall:[['Вихідні в горах','Виїжджаємо в суботу, о шостій ранку. Намет, термос, мапа маршруту','yellow',''],['Паста з лимоном','Цедра двох лимонів, масло, пармезан і трохи води від пасти','green','lines'],['Маленькі радощі','Ранкове світло, теплий хліб, порожній календар','violet',''],['Що почитати','Про чай і про море','','dots'],
+      ['Ідеї для доповіді','Почати з історії, а не зі слайда','blue',''],['Продукти','Авокадо, вівсяне молоко, лимони','',''],['Ранок','Вода, зарядка, десять хвилин читання','red','grid'],['Подарунок Олені','Програвач? Запитати в Марка','','']],
+    lead:'Виїжджаємо в суботу, ', mark:'о шостій ранку', items:['Намет','Термос','Мапа маршруту'],
+    cost:['Витрати','Що','Скільки'], rows:[['Квитки',46],['Будиночок',120],['Продукти',38],['Бензин',52],['Кава',9]],
+    page:['Лимонний пиріг','3 яйця','200 г цукру','2 лимони','Пекти 40 хвилин'], steps:['Провести вимірювання','Побудувати графік','Порахувати похибку','Написати висновок'], big:'Закінчити лабораторну', small:'Підготувати проєкт до захисту',
+    rich:{ trip:['Забронювати будиночок','Купити квитки','Завантажити мапу','Перевірити погоду'], tag:'25 хвилин, на двох', cook:['Натерти цедру','Розтопити масло','Зварити пасту','Додати пармезан'],
+      cabin:['Будиночок біля озера','Код дверей: 4172','Wi-Fi: pine-house','Дрова лежать','під навісом'], route:['Маршрут','11 км, підйом 640 м','Якщо туман, повертаємо біля озера',['8:10','Станція','кава і квитки назад'],['9:30','Сосновий ліс','стежка вздовж струмка'],['11:00','Озеро','привал, чай і бутерброди'],['13:20','Вершина','1840 м, спільне фото']], books:['Про чай','Про море','Про довгу дорогу'], thought:'Починати з тієї, що тонша',
+      sum:'Разом', job:'Зібрати рюкзак', jobs:['Спальники','Аптечка','Пальник','Зарядити ліхтар'], due:'Пт, 18:00', habits:['Звички',['Вода','Йога','Книга','Сон'],['пн','вт','ср','чт']], talk:['Початок','Історія про ','перший похід','Один слайд, одна думка','Запитання наприкінці'], quote:'Говорити повільніше, ніж хочеться', shop:['Авокадо, 2 шт.','Вівсяне молоко','Лимони','Пармезан','Хліб'] } },
+};
+const inBox=document.getElementById('intro');
+let intro=null; // {i: the page in sight, n: how many there are, off: takes the listeners away}
+const inCard = ([title, text, bg, pat], extra='') => { const p=paperOf({bg, pat});
+  return `<div class="nrow${p.bg?' tint':''}${pat?' pt-'+pat:''}" style="${p.bg?`--paper:${p.css};`:''}${extra}"><span class="nt">${esc(title)}</span><span class="nb">${esc(text)}</span></div>`; };
+/* the wall on the first page: notes as they look when open, each showing something else that a note can hold */
+function introWall(X){
+  const R=X.rich, W=X.wall, li=(a, done=[])=>a.map((v, i)=>`<li${done.includes(i)?' class="done"':''}>${esc(v)}</li>`).join(''), chk=(a, done)=>`<ul class="chk">${li(a, done)}</ul>`;
+  const note=(title, body, bg='', pat='')=>{ const p=paperOf({bg, pat}); return [`nrow in-mini${p.bg?' tint':''}${p.ink}${pat?' pt-'+pat:''}`, p.bg?`--paper:${p.css};`:'', `${title?`<span class="nt">${esc(title)}</span>`:''}<div class="note-ed">${body}</div>`]; };
+  const row=(cells, cls='')=>`<tr class="${cls}">${cells.join('')}</tr>`, td=(v, cls='')=>`<td class="${cls}">${v}</td>`, costs=X.rows.slice(0, 4);
+  const left=[
+    note(W[0][0], `<p>${esc(X.lead)}<span class="m-a">${esc(X.mark)}</span></p>${chk(R.trip, [0,1])}`, 'yellow'),
+    note(R.route[0], `<p><span class="m-b">${esc(R.route[1])}</span></p>${R.route.slice(3).map(([h, a, b], i)=>`<p><b class="k-${'dcba'[i]}">${h}</b>&ensp;<b>${esc(a)}</b><br>${esc(b)}</p>`).join('')}<blockquote>${esc(R.route[2])}</blockquote>`),
+    note(W[1][0], `<p class="k-c"><b>${esc(R.tag)}</b></p><ol>${li(R.cook)}</ol>`, 'green', 'lines'),
+    note(R.cabin[0], `<p class="code">${esc(R.cabin[1])}</p><p class="code">${esc(R.cabin[2])}</p><p style="margin-top:7px">${esc(R.cabin[3])} <u>${esc(R.cabin[4])}</u></p>`, '#1F5C57'),
+    note(W[3][0], `<ul><li><s>${esc(R.books[0])}</s></li>${li(R.books.slice(1))}</ul><p class="k-e"><i>${esc(R.thought)}</i></p>`, '', 'dots'),
+  ];
+  const right=[
+    note(X.cost[0], `<table style="--tc:1fr 68px"><tbody>${row([td(esc(X.cost[1]), 'th'), td(esc(X.cost[2]), 'th')])}${costs.map(([a, b])=>row([td(esc(a)), td(b+' €', 'nm')])).join('')}${row([td(esc(R.sum)), td(costs.reduce((q, v)=>q+v[1], 0)+' €', 'nm')], 'tot')}</tbody></table>`, 'blue'),
+    ['nrow in-mini', '', `<div class="in-job">${ring(50)}${esc(R.job)}</div><div class="note-ed">${chk(R.jobs, [0,1])}</div><div class="in-due">${IC.bell}${esc(R.due)}<b>50%</b></div>`],
+    note(R.habits[0], `<table class="hab" style="--tc:1.9fr repeat(4, 1fr)"><tbody>${row([td('', 'th'), ...R.habits[2].map(v=>td(esc(v), 'th'))])}${R.habits[1].map((v, y)=>row([td(esc(v)), ...[0,1,2,3].map(x=>td('', 'ck'+('1110 1011 0110 1100'.split(' ')[y][x]==='1'?' yes':'')))])).join('')}</tbody></table>`, 'red', 'grid'),
+    note(W[4][0], `<h3 class="k-b">${esc(R.talk[0])}</h3><ul><li>${esc(R.talk[1])}<span class="m-c">${esc(R.talk[2])}</span></li>${li(R.talk.slice(3))}</ul><blockquote>${esc(R.quote)}</blockquote>`, 'violet'),
+    note(W[5][0], chk(R.shop, [1,2,4])),
+  ];
+  const col=(a, k)=>`<div><div class="in-track${k?' down':''}">${[...a, ...a].map(([cls, css, html], i)=>`<div class="${cls}" style="${css}--n:${i%a.length*2+k};--r:${(i+k)%2 ? 5 : -5}deg">${html}</div>`).join('')}</div></div>`;
+  return col(left, 0)+col(right, 1);
+}
+function introHTML(){
+  const X=INTRO[S.lang]||INTRO.en, W=X.wall;
+  const page=(k, sub, demo, say, cls='') => `<section class="in-pg" data-k="${k}"><h2 tabindex="-1">${t('in'+k)}</h2><p>${t(sub)}</p>
+    <div class="in-demo ${cls}">${demo}</div><div class="in-say" role="status">${IC.tap}<b>${t(say)}</b></div></section>`;
+  const tool=(k, icon, label, hint='') => `<button data-in="tool" data-v="${k}" aria-label="${esc(label)}" aria-pressed="false" ${hint}>${icon}</button>`;
+  const pages=[
+    `<section class="in-pg hi" data-k="Hi"><div class="in-wall" aria-hidden="true" style="--d:${document.getElementById('splash') ? .55 : .1}s">${introWall(X)}</div>
+      <div class="in-hi"><svg class="in-logo" viewBox="190 246 628 532" fill="none" aria-hidden="true"><path d="M 615.17 371.09 A 213 213 0 1 0 615.17 644.91" stroke="var(--sp-c)" stroke-width="98"/><circle cx="692" cy="448" r="86" stroke="var(--sp-r)" stroke-width="80"/><rect x="758" y="448" width="60" height="330" fill="var(--sp-s)"/></svg><h2 tabindex="-1">${t('inHi')}</h2><p>${t('inHiSub')}</p></div></section>`,
+    page('W', 'inWSub', `<div class="in-note"><div class="note-title">${esc(W[0][0])}</div><div class="note-ed"><p class="in-lead">${esc(X.lead)}<mark>${esc(X.mark)}</mark></p><div class="in-lines"></div></div></div>
+      <div class="in-strip">${tool('style', '<span>Aa</span>', t('tStyle'))}${tool('check', IC.nCheck, t('tCheck'), 'data-hint')}${tool('list', IC.nList, t('tList'))}${tool('ol', IC.nOl, t('tNum'))}${tool('mark', IC.nMark, t('tMark'))}</div>`, 'inWTry', 'in-end'),
+    page('M', 'inMSub', `<div class="in-seg" role="group">${['table','draw','scan','paper'].map(k=>`<button data-in="more" data-v="${k}">${t('inM_'+k)}</button>`).join('')}</div><div class="in-show"></div>`, 'inMTry_table'),
+    page('H', 'inHSub', `<div class="in-hold"><div><div class="in-held"><button class="nrow tint" data-in="held" data-hint style="--paper:var(--p-yellow)"><span class="nt">${esc(W[0][0])}</span><span class="nb">${esc(X.lead+X.mark)}</span><span class="nd"><i></i>09:41</span></button>
+        <div class="menu glass strip">${[['pin',IC.pin,'pin'],['share',IC.share,'share'],['dup',IC.nDup,'dupShort'],['delete',IC.trash,'delete']].map(([k,ic,l])=>`<button data-in="act" data-v="${k}" class="${k==='delete'?'danger':''}">${ic}<span>${t(l)}</span></button>`).join('')}</div></div>${inCard(W[5])}</div>
+      <div>${inCard(W[4])}${inCard(W[2])}</div></div>`, 'inHTry'),
+    page('T', 'inTSub', `<div class="task"><button class="check" data-in="done" aria-label="${esc(X.big)}">${IC.check}</button><div class="tmain"><div class="tline"><span class="tt">${esc(X.big)}</span></div>
+        ${X.steps.map((s, i)=>`<button class="in-step${i?'':' on'}" data-in="step" role="checkbox" aria-checked="${!i}"><span class="dsc-c" ${i===1?'data-hint':''}>${IC.check}</span>${esc(s)}</button>`).join('')}
+        <button class="in-rem" data-in="remind">${IC.bell}<span>${t('remind')}</span></button></div><span class="pc">25%</span>${ring(25)}</div>
+      <div class="task"><button class="check" data-in="done" aria-label="${esc(X.small)}">${IC.check}</button><div class="tmain"><div class="tline"><span class="tt">${esc(X.small)}</span></div></div></div>`, 'inTTry', 'in-todo'),
+    page('A', 'inASub', `<div class="in-app"><div class="in-bar"><button data-in="where" data-v="more" data-hint aria-label="${t('menu')}">${IC.more}</button><button data-in="where" data-v="view" aria-label="${t('noteView')}">${IC.vLayout}</button></div><h3></h3><div class="in-body"></div>
+      <div class="in-tabs"><button data-in="where" data-v="home" aria-label="${t('notes')}">${IC.tabNotes}</button><button data-in="where" data-v="todo" aria-label="${t('todo')}">${IC.tabTodo}</button><button class="find" data-in="where" data-v="find">${IC.search}${t('find')}</button></div></div>`, 'inATry'),
+  ];
+  return `<div class="in-top"><div class="in-bars" role="img">${pages.map(()=>'<i></i>').join('')}</div><button class="in-skip" data-in="skip">${t('inSkip')}</button></div>
+    <div class="in-pages">${pages.join('')}</div><div class="in-foot"><button class="in-go" data-in="next"></button></div>`;
+}
+/* first: the app has just started, so the pages stand there at once instead of coming in */
+function openIntro(first=false){
+  if(intro) return;
+  inBox.innerHTML=introHTML(); inBox.setAttribute('aria-hidden', 'false'); inBox.setAttribute('aria-label', t('inHi'));
+  const pager=inBox.querySelector('.in-pages'), pgs=[...pager.children];
+  const seen=()=>{ if(!intro || !pager.isConnected) return; const i=Math.max(0, Math.min(pgs.length-1, Math.round(pager.scrollLeft/(pager.clientWidth||1)))); if(i!==intro.i) introAt(i); };
+  const fit=()=>{ if(intro) pager.scrollLeft=intro.i*pager.clientWidth; }; // turned or resized: the same page stays in sight
+  pager.addEventListener('scroll', seen, {passive:true}); addEventListener('resize', fit);
+  intro={i:-1, n:pgs.length, off:()=>removeEventListener('resize', fit)};
+  if(!calm()) inBox.querySelectorAll('h2').forEach(h=>{ h.classList.add('in-wait'); h.setAttribute('aria-label', h.textContent); });
+  introLines(''); introMore('table'); introWhere('home', false); introAt(0);
+  ['screen','topbar','dock'].forEach(id=>document.getElementById(id).inert=true);
+  inBox.classList.toggle('now', first); void inBox.offsetWidth; inBox.classList.add('on');
+}
+function introAt(i){
+  intro.i=i; const last=i===intro.n-1;
+  inBox.querySelectorAll('.in-pg').forEach((p, k)=>{ p.classList.toggle('cur', k===i); p.inert=k!==i; });
+  const bars=inBox.querySelector('.in-bars'); bars.setAttribute('aria-label', `${i+1} / ${intro.n}`); [...bars.children].forEach((b, k)=>b.classList.toggle('on', k===i));
+  inBox.querySelector('.in-go').textContent=t(last ? 'inStart' : i ? 'inNext' : 'inShow');
+  inBox.querySelector('.in-skip').classList.toggle('off', last);
+  introType(inBox.querySelector('.in-pg.cur h2'));
+}
+/* types the title of a page the first time it is opened; a title left half-way is simply finished */
+function introType(h){
+  const own=intro; own.typed?.();
+  if(!h.classList.contains('in-wait')) return;
+  const text=h.textContent, on=document.createElement('span'), caret=document.createElement('i'), rest=document.createElement('span');
+  let at=0; const when=[...text].map((c, i)=>{ const v=at; at+=c===' ' ? 70 : c===',' ? 190 : 34+i*7%5*6; return v; }); // a hand is never quite even
+  caret.className='in-caret'; rest.className='in-rest'; rest.textContent=text;
+  h.replaceChildren(on, caret, rest); h.classList.remove('in-wait');
+  let from=0, shown=0, over=false;
+  own.typed=()=>{ over=true; own.typed=null; h.textContent=text; };
+  const step=now=>{
+    if(over || intro!==own) return;
+    if(document.querySelector('#splash:not(.out)')) return requestAnimationFrame(step); // nobody would see it yet
+    from ||= now+320; // the page is still coming in
+    const n=when.filter(v=>v<=now-from).length;
+    if(n!==shown){ shown=n; on.textContent=text.slice(0, n); rest.textContent=text.slice(n); }
+    if(n<text.length) return requestAnimationFrame(step);
+    caret.classList.add('rest'); setTimeout(()=>{ if(!over && intro===own) own.typed(); }, 2100);
+  };
+  requestAnimationFrame(step);
+}
+function introTo(i){
+  const pager=inBox.querySelector('.in-pages'), pg=pager.children[i]; if(!pg) return;
+  introAt(i); pg.querySelector('h2').focus({preventScroll:true}); // read out by a screen reader
+  // the page is in its place at once and only looks as if it were coming: a smooth scroll would argue with the snapping when the button is pressed quickly
+  // (the snapping goes by where the pages are seen, so it rests until they have arrived)
+  const from=pager.scrollLeft; pager.style.scrollSnapType='none'; pager.scrollLeft=i*pager.clientWidth;
+  const by=pager.scrollLeft-from, go=!calm() && by; clearTimeout(intro.snapT);
+  for(const q of pager.children){ q.getAnimations().forEach(a=>a.cancel()); if(go) play(q, [{transform:`translateX(${by}px)`},{transform:'none'}], 460); }
+  intro.snapT=setTimeout(()=>{ for(const q of pager.children) q.getAnimations().forEach(a=>a.cancel()); pager.style.scrollSnapType=''; }, go ? 480 : 0);
+}
+function closeIntro(){
+  if(!intro) return;
+  clearTimeout(intro.snapT); intro.off(); intro=null; delete S.intro; save();
+  document.activeElement?.blur?.();
+  ['screen','topbar','dock'].forEach(id=>document.getElementById(id).inert=false);
+  inBox.classList.remove('now', 'on'); inBox.setAttribute('aria-hidden', 'true');
+  setTimeout(()=>{ if(!intro) inBox.replaceChildren(); }, 450);
+}
+/* the phone's back button: a page back; on the first page of the very first start it leaves the app, as it does anywhere else */
+function introBack(){ if(intro.i>0) introTo(intro.i-1); else if(S.intro) return false; else closeIntro(); return true; }
+/* the line under the demo of the page in sight; tried: the page has been touched, so the hint rests */
+function introSay(text, icon=IC.done){
+  const pg=inBox.querySelector('.in-pg.cur'), el=pg?.querySelector('.in-say'); if(!el) return;
+  pg.classList.add('tried'); el.innerHTML=icon+`<b>${esc(text)}</b>`;
+  if(!calm()) play(el, [{opacity:.2, transform:'translateY(4px)'},{opacity:1, transform:'none'}], 260);
+}
+function introLines(kind){ // the three lines of the note: plain, or a list of one kind or another
+  const X=INTRO[S.lang]||INTRO.en, box=inBox.querySelector('.in-lines'), tag=kind==='ol' ? 'ol' : 'ul';
+  box.innerHTML=kind ? `<${tag}${kind==='check'?' class="chk"':''}>${X.items.map(s=>`<li>${esc(s)}</li>`).join('')}</${tag}>` : X.items.map(s=>`<p>${esc(s)}</p>`).join('');
+}
+function introMore(k){
+  const X=INTRO[S.lang]||INTRO.en, box=inBox.querySelector('.in-show');
+  inBox.querySelectorAll('[data-in="more"]').forEach(b=>{ const on=b.dataset.v===k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  if(k==='table'){
+    const m={c:[{i:'c1', t:'text'},{i:'c2', t:'money', u:'€', s:'sum'}]}, tr=r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`;
+    box.innerHTML=`<div class="in-note"><div class="note-title">${esc(X.cost[0])}</div><div class="note-ed"><table data-tb="${esc(JSON.stringify(m))}"><tbody>${tr(X.cost.slice(1))}${X.rows.slice(0,2).map(tr).join('')}</tbody></table></div>
+      <button class="in-add" data-in="row" data-hint>${IC.plus}${t('inRow')}</button></div>`;
+    tbSync(box.querySelector('table'));
+  }
+  if(k==='draw'){
+    box.innerHTML=`<div class="in-draw"><canvas aria-label="${esc(t('tDraw'))}"></canvas><span>${t('inDrawHere')}</span><div class="in-inks">${['#1C2230','#D93A2B','#2F8DE0','#35A06A'].map((c, i)=>`<button data-in="ink" data-v="${c}" class="${i?'':'on'}" style="--c:${c}" aria-label="${t('tInk')} ${i+1}"><i></i></button>`).join('')}</div></div>`;
+    introDraw(box.querySelector('.in-draw'));
+  }
+  if(k==='scan') box.innerHTML=`<div class="in-cam"><div class="in-paper">${X.page.map((s, i)=>`<span style="--n:${i}">${i ? esc(s) : `<b>${esc(s)}</b>`}</span>`).join('')}</div><button class="sc-shoot" data-in="shoot" aria-label="${esc(t('tShoot'))}"></button></div>`;
+  if(k==='paper'){
+    box.innerHTML=`${inCard([X.wall[1][0], X.wall[1][1], 'green', 'lines']).replace('class="', 'class="in-card ')}
+      <div class="in-papers">${PAPERS.map(v=>`<button data-in="bg" data-v="${v}" class="${v==='green'?'on':''}" style="--c:${v?`var(--p-${v})`:'var(--surface)'}" aria-label="${t('bg_'+v)}"><i></i></button>`).join('')}</div>
+      <div class="in-papers">${PATTERNS.map(v=>`<button data-in="pat" data-v="${v}" class="${v==='lines'?'on':''}" aria-label="${t('p_'+v)}">${IC['p_'+v]}</button>`).join('')}</div>`;
+  }
+}
+const INTRO_IC={table:'nTable', draw:'nDraw', scan:'scan', paper:'more'}; // the icon to look for in the app
+function introDraw(box){
+  const c=box.querySelector('canvas'), g=c.getContext('2d'), k=drawK(); let live=null, strokes=[];
+  const paint=()=>{ c.width=Math.round(c.clientWidth*k); c.height=Math.round(c.clientHeight*k); g.setTransform(k,0,0,k,0,0); for(const s of strokes) inkStroke(g, s); };
+  const at=e=>{ const r=c.getBoundingClientRect(); return {x:(e.clientX-r.left)*c.clientWidth/r.width, y:(e.clientY-r.top)*c.clientHeight/r.height, t:e.timeStamp}; };
+  c.addEventListener('pointerdown', e=>{ if(!e.isPrimary || e.button>0) return; try{ c.setPointerCapture(e.pointerId); }catch{}
+    live={tool:'pen', w:5, c:box.querySelector('.in-inks .on').dataset.v, pts:[at(e)]}; strokes.push(live); box.classList.add('drawn'); paint(); });
+  c.addEventListener('pointermove', e=>{ if(!live) return; for(const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) live.pts.push(at(q)); paint(); });
+  for(const n of ['pointerup','pointercancel']) c.addEventListener(n, ()=>{ live=null; });
+}
+function introShoot(cam){
+  const X=INTRO[S.lang]||INTRO.en; if(cam.classList.contains('shot')) return;
+  cam.classList.add('shot'); introSay(t('scRead'), IC.scan);
+  setTimeout(()=>{ if(!intro || !cam.isConnected) return; // another tab was picked meanwhile
+    let n=0; const words=s=>s.split(' ').map(w=>`<span class="wd" style="--n:${n++}">${esc(w)}</span>`).join(' ');
+    cam.parentElement.innerHTML=`<div class="in-note" style="--wd:60ms"><div class="note-title">${words(X.page[0])}</div><div class="note-ed">${X.page.slice(1).map(s=>`<p>${words(s)}</p>`).join('')}</div></div>`;
+    introSay(t('inMDone_scan')); }, calm() ? 500 : 1700);
+}
+function introWhere(k, say=true){
+  const app=inBox.querySelector('.in-app'), X=INTRO[S.lang]||INTRO.en;
+  if(k==='home' || k==='todo'){
+    app.querySelector('h3').textContent=t(k==='home' ? 'notes' : 'todo');
+    const b=app.querySelector('.in-body'); b.className='in-body '+k;
+    b.innerHTML=k==='home' ? `<button class="new" data-in="where" data-v="note" aria-label="${t('newNote')}">${IC.plus}${IC.scan}</button>${'<i></i>'.repeat(3)}` : `<button class="new" data-in="where" data-v="task" aria-label="${t('newTask')}">${IC.plus}</button>${'<i></i>'.repeat(3)}`;
+  }
+  app.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===k));
+  if(say) introSay(t('inA_'+k), IC[{more:'more', view:'vLayout', home:'tabNotes', todo:'tabTodo', find:'search', note:'scan', task:'plus'}[k]]);
+}
+function introMenu(on){ const h=inBox.querySelector('.in-hold'); h.classList.toggle('open', on); h.querySelector('.menu').classList.toggle('on', on); h.querySelector('.menu').inert=!on; }
+inBox.addEventListener('click', e=>{
+  e.stopPropagation(); // the app underneath listens to clicks on notes and tables too
+  if(!intro) return;
+  const b=e.target.closest('[data-in]'), v=b?.dataset.v, li=e.target.closest('.chk > li');
+  if(li){ li.classList.toggle('done'); return introSay(t('inW_check'), IC.nCheck); }
+  if(!b || !b.closest('.in-hold')) introMenu(false);
+  switch(b?.dataset.in){
+    case 'skip': return closeIntro();
+    case 'next': return intro.i===intro.n-1 ? closeIntro() : introTo(intro.i+1);
+    case 'tool': {
+      const on=!b.classList.contains('on'), set=(q, y)=>{ q.classList.toggle('on', y); q.setAttribute('aria-pressed', y); }, pg=b.closest('.in-pg');
+      if(v==='style') pg.querySelector('.in-lead').classList.toggle('on', on);
+      else if(v==='mark') pg.querySelector('mark').classList.toggle('on', on);
+      else { ['check','list','ol'].forEach(k=>set(pg.querySelector(`[data-v="${k}"]`), false)); introLines(on ? v : ''); }
+      set(b, on); return introSay(t(on ? 'inW_'+v : 'inW_off'), on && v!=='style' ? IC[{check:'nCheck', list:'nList', ol:'nOl', mark:'nMark'}[v]] : IC.done);
+    }
+    case 'more': introMore(v); introSay(t('inMTry_'+v), IC[INTRO_IC[v]]); return;
+    case 'row': { const X=INTRO[S.lang]||INTRO.en, tb=inBox.querySelector('.in-show table'), n=tbRows(tb).length-1, tr=document.createElement('tr');
+      if(!X.rows[n]) return;
+      X.rows[n].forEach(s=>{ const td=document.createElement('td'); td.textContent=s; tr.append(td); }); tbRows(tb).at(-1).after(tr); tbSync(tb);
+      if(!calm()) play(tr, [{opacity:0, transform:'translateY(-8px)'},{opacity:1, transform:'none'}], 300);
+      b.disabled=n+1>=3; return introSay(t('inMDone_table'), IC.nTable); }
+    case 'ink': b.parentElement.querySelectorAll('button').forEach(q=>q.classList.toggle('on', q===b)); return;
+    case 'shoot': return introShoot(b.parentElement);
+    case 'bg': case 'pat': { const card=inBox.querySelector('.in-card'), k=b.dataset.in;
+      b.parentElement.querySelectorAll('button').forEach(q=>q.classList.toggle('on', q===b));
+      if(k==='bg'){ card.classList.toggle('tint', !!v); card.style.setProperty('--paper', v ? `var(--p-${v})` : ''); }
+      else PATTERNS.forEach(p=>p && card.classList.toggle('pt-'+p, p===v));
+      return; }
+    case 'held': if(!e.detail) introMenu(true), introSay(t('inHOpen'), IC.tap); // from the keyboard; a finger has to hold, see below
+      else if(!b.closest('.open')) introSay(t('inHShort'), IC.tap); else introMenu(false); return;
+    case 'act': { const card=inBox.querySelector('[data-in="held"]'), i=card.querySelector('.nd i'); introMenu(false);
+      if(v==='pin'){ const on=!i.firstChild; i.innerHTML=on ? IC.pin : ''; b.querySelector('span').textContent=t(on ? 'unpin' : 'pin'); return introSay(t(on ? 'inH_pin' : 'inH_unpin'), IC.pin); }
+      if(v==='delete'){ card.classList.add('gone'); setTimeout(()=>card.classList.remove('gone'), 1800); }
+      return introSay(t('inH_'+v), IC[{share:'share', dup:'nDup', delete:'trashClock'}[v]]); }
+    case 'step': case 'done': case 'remind': {
+      const row=b.closest('.task'), steps=[...row.querySelectorAll('.in-step')];
+      if(b.dataset.in==='remind'){ const on=b.classList.toggle('on'); b.lastElementChild.textContent=on ? remSay(remFirst()) : t('remind'); return introSay(t(on ? remPlugin() ? 'inTRem' : 'remWeb' : 'inTTry'), on ? IC.bell : IC.tap); }
+      if(b.dataset.in==='done'){ const on=row.classList.toggle('done'); return introSay(t(on ? 'inTDone' : 'inTTry'), on ? IC.done : IC.tap); }
+      const on=b.classList.toggle('on'), p=Math.round(100*steps.filter(q=>q.classList.contains('on')).length/steps.length); b.setAttribute('aria-checked', on);
+      row.querySelector('.pc').textContent=p+'%'; const r=row.querySelector('.ring'); r.classList.toggle('zero', !p); r.style.setProperty('--p', p);
+      return introSay(p===100 ? t('inTAll') : t('inTMore')(p)); }
+    case 'where': return introWhere(v);
+  }
+});
+/* holding the card, with the same wait as on the Notes screen */
+{ let h=null, eat=false;
+  const end=()=>{ if(!h) return; clearTimeout(h.timer); h.card.classList.remove('pressing'); eat=h.open; h=null; if(eat) setTimeout(()=>eat=false, 400); };
+  inBox.addEventListener('pointerdown', e=>{ eat=false; const card=e.isPrimary && e.button<1 && e.target.closest('[data-in="held"]'); if(!card || card.closest('.open')) return;
+    card.classList.add('pressing'); h={card, id:e.pointerId, x:e.clientX, y:e.clientY, open:false, timer:setTimeout(()=>{ h.open=true; card.classList.remove('pressing'); introMenu(true); introSay(t('inHOpen'), IC.tap); }, 420)}; });
+  addEventListener('pointermove', e=>{ if(h && !h.open && e.pointerId===h.id && Math.hypot(e.clientX-h.x, e.clientY-h.y)>8) end(); });
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  inBox.addEventListener('click', e=>{ if(eat){ eat=false; e.stopPropagation(); e.preventDefault(); } }, true); // lifting the finger is not a tap
+  inBox.addEventListener('contextmenu', e=>e.preventDefault()); }
+
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
+  if(intro && introBack()) return;
   if(rm) return closeWheels();
   if(taskEd) return taskEd.end();
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
@@ -4799,6 +5286,7 @@ if('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && lo
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
+if(S.intro) openIntro(true);
 asideTell();
 syncLauncherIcon(); // also brings the home-screen icon in line with an icon picked before it could follow
 window.splashDone?.();
