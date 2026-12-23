@@ -28,10 +28,14 @@ const CORE = [
   './fonts/jbmono-latin-ext.woff2',
   './fonts/jbmono-cyrillic.woff2',
   './fonts/jbmono-cyrillic-ext.woff2',
-  './fonts/literata-latin.woff2',
-  './fonts/literata-latin-ext.woff2',
-  './fonts/literata-cyrillic.woff2',
-  './fonts/literata-cyrillic-ext.woff2',
+  './fonts/sourceserif-latin.woff2',
+  './fonts/sourceserif-latin-ext.woff2',
+  './fonts/sourceserif-cyrillic.woff2',
+  './fonts/sourceserif-cyrillic-ext.woff2',
+  './fonts/sourceserif-italic-latin.woff2',
+  './fonts/sourceserif-italic-latin-ext.woff2',
+  './fonts/sourceserif-italic-cyrillic.woff2',
+  './fonts/sourceserif-italic-cyrillic-ext.woff2',
 ];
 
 self.addEventListener('install', (e) => {
