@@ -34,7 +34,6 @@
    ========================================================= */
 /* .ink-dark / .ink-light: dark or light ink on a note whose paper is a colour of its own, whatever the theme */
 :root, .ink-dark{
-  --page:#D9D7D0;
   --bg:#E7E5DF;          /* grey linen */
   --linen:#E7E5DF;       /* the same, for the first paper in a note's menu */
   --surface:#D8D5CC;     /* card, a shade darker than the page */
@@ -69,8 +68,7 @@
 
   --p-red:#F3D3CE; --p-yellow:#F5E9BC; --p-green:#D5E7CF; --p-blue:#CFE0F2; --p-violet:#E2D8F0; /* note paper */
 
-  --c-inbox:var(--text); --c-today:var(--text); --c-upcoming:var(--text); --c-anytime:var(--text);
-  --c-someday:var(--text-2); --c-logbook:var(--text-2); --c-evening:var(--text-2); --c-area:var(--sage);
+  --c-today:var(--text); --c-evening:var(--text-2);
 
   --r-card:14px; --r-btn:10px; --r-ctl:10px; --r-dock:20px; --r-lens:15px;
   --font:"Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -80,7 +78,6 @@
 /* dark: a night sheet — olive graphite, cream ink, the moss turned up */
 :root[data-theme="dark"], .ink-light{
   /* dark linen: brown-grey with cream ink; the ink blue turns pale */
-  --page:#13110F;
   --bg:#1C1A17; --linen:#1C1A17;
   --surface:#292622;
   --sheet:#23211D;
@@ -686,8 +683,6 @@ input,textarea,select{font:inherit;color:inherit}
 .row .ic svg{width:24px;height:24px}
 .row .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row[data-a="open-project"] .lbl, .row[data-a="find-project"] .lbl{font-family:var(--serif)}
-.row .cnt{color:var(--text-2);font-family:var(--mono);font-size:13px}
-.redb{background:var(--danger);color:var(--on-danger);font-family:var(--mono);font-size:11.5px;font-weight:500;min-width:20px;height:20px;border-radius:6px;padding:0 6px;display:inline-grid;place-items:center;margin-right:6px}
 
 
 /* screen titles: a big, tight grotesque, then a short ink rule that closes the header */
@@ -699,11 +694,6 @@ input,textarea,select{font:inherit;color:inherit}
 .list-title:has(.sp-tag) h1, .ph h1{font-family:var(--serif);font-weight:600;letter-spacing:-.025em}
 .list-title:has(.sp-tag) h1{font-size:42px}
 .ph .orb{width:28px;height:28px;flex:none;margin-bottom:3px;order:2}
-/* Today's date sits under the title in the accent, and the rule moves below it */
-.list-title:has(+ .subtitle){margin-bottom:0;padding-bottom:0}
-.list-title:has(+ .subtitle)::after{content:none}
-.subtitle{position:relative;color:var(--accent);font-size:19px;font-weight:500;letter-spacing:-.01em;margin:8px 2px 20px;padding-bottom:20px}
-.subtitle::after{content:"";position:absolute;left:0;bottom:0;width:36px;height:2px;background:var(--accent)}
 .notes{color:var(--text-2);font-size:16px;line-height:1.45;margin:0 2px 16px}
 
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 18px;padding:2px 18px;scrollbar-width:none}
@@ -719,7 +709,6 @@ input,textarea,select{font:inherit;color:inherit}
 .section{margin-top:22px}
 .sh{display:flex;align-items:center;justify-content:space-between;padding:0 2px 9px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .sh h3{margin:0;font-family:var(--mono);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:12px;color:var(--heading);display:flex;align-items:center;gap:8px}
-.sh .cnt{font-family:var(--mono);font-size:12px!important;letter-spacing:.06em}
 .sh h3 svg{width:16px;height:16px}
 .sh .dots{color:var(--heading);width:34px;height:28px;display:grid;place-items:center;border-radius:14px}
 .sh .dots:active{background:var(--accent-soft)}
@@ -762,6 +751,9 @@ input,textarea,select{font:inherit;color:inherit}
 .task.ed:has(.pc) .dsc{margin-right:-84px}
 .dsc-add{display:flex;align-items:center;gap:8px;min-height:40px;margin:2px 0 -8px;font-size:15px;font-weight:500;color:var(--accent)}
 .dsc-add svg{width:19px;height:19px}
+.dsc-acts{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px}
+.dsc-rm{display:flex;align-items:center} .dsc-rm .rm-x{height:40px;margin:2px 0 -8px}
+.dsc-add.late{color:var(--danger)}
 /* how much of it is ticked: the to-do's circle fills up as a ring, the figure stands on the right */
 .pc{flex:none;font-size:14px;font-weight:600;line-height:25px;color:var(--text-2);font-variant-numeric:tabular-nums}
 .task.done .pc{color:var(--text-3)}
@@ -866,7 +858,6 @@ input,textarea,select{font:inherit;color:inherit}
 .drawer .dr-row > span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drawer .dr-row .dr-n{font-family:var(--mono);font-size:12.5px;color:var(--text-3)}
 .drawer .dr-row .chevr{width:16px;height:16px;color:var(--text-3)}
-.drawer .dr-empty{padding:4px 12px 6px;font-size:14px;color:var(--text-3)}
 .drawer hr{border:0;height:1px;background:var(--line);margin:10px 10px 0}
 .drawer .dr-foot{flex:none;display:flex;align-items:center;gap:2px;padding-top:8px;border-top:1px solid var(--line)}
 .drawer .dr-foot button{border-radius:14px}
@@ -907,6 +898,37 @@ input,textarea,select{font:inherit;color:inherit}
 .nl-box:active{background:var(--pill)}
 .nl-box svg{width:21px;height:21px}
 .nl-in::placeholder{color:var(--text-3)}
+/* a reminder: the bell by the checkbox, the time under the text. The title runs on over the buttons, so they take no room from it */
+.sheet.line .nl-in{width:calc(100% + 136px)}
+.nl-bell{margin-right:-13px}
+.nl-bell.on{color:var(--accent);background:var(--accent-soft)}
+.rm{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-weight:500}
+.rm svg{width:15px;height:15px;flex:none}
+.rm.late{color:var(--danger)}
+.nl-when{display:none;align-items:center;gap:2px;width:max-content;margin:0 0 8px;font-size:15px;line-height:24px}
+.nl-when.on{display:flex}
+.rm-x{position:relative;width:26px;height:24px;display:grid;place-items:center;color:var(--text-3)}
+.rm-x::before{content:"";position:absolute;inset:-10px -8px}
+.rm-x svg{width:14px;height:14px}
+.rm-x[hidden]{display:none}
+/* the wheels: day, hour, minute. They stand where the keyboard was */
+.phone{--rm-h:calc(256px + max(var(--sab), 8px))}
+.rmp{position:absolute;left:0;right:0;bottom:0;height:var(--rm-h);z-index:79;padding:10px 16px calc(max(var(--sab), 8px) + 6px);display:flex;flex-direction:column;background:var(--sheet);box-shadow:0 -1px 0 var(--line);
+  transform:translateY(calc(100% + 2px));visibility:hidden;transition:transform .3s cubic-bezier(.3,.8,.3,1), visibility 0s .3s}
+.phone.wheels .rmp{transform:none;visibility:visible;transition:transform .36s cubic-bezier(.2,.9,.3,1), visibility 0s}
+.phone.wheels .sheet.line{bottom:calc(var(--rm-h) + 8px)}
+.phone.wheels .toast{bottom:calc(var(--rm-h) + 110px)}
+.phone.wheels.task-edit .screen{padding-bottom:calc(var(--rm-h) + 32px)}
+.wh{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:1.9fr .9fr .8fr;gap:6px}
+.wh::before{content:"";position:absolute;left:0;right:0;top:50%;height:42px;margin-top:-21px;border-radius:12px;background:var(--pill)}
+.wh > div{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:12px;-webkit-mask:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask:linear-gradient(transparent,#000 40%,#000 60%,transparent)}
+.wh > div::-webkit-scrollbar{display:none}
+.wh > div::before,.wh > div::after{content:"";display:block;height:calc(50% - 21px)}
+.wh button{display:block;width:100%;height:42px;scroll-snap-align:center;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wh > div:first-child button{text-align:left;padding-left:18px}
+.wh > div:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rm-hint{flex:none;margin:4px 0 0;text-align:center;font-size:13px;line-height:1.35;color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){.rmp,.phone.wheels .rmp{transition:none}}
 /* the arrow sleeps until there is a title */
 .nl-go{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);
   transition:background .2s, color .2s, transform .25s cubic-bezier(.3,1.5,.5,1)}
@@ -990,9 +1012,6 @@ button.srow:active{background:var(--pill)}
 .credits span{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--text-3);margin-top:6px}
 .set-warn{font-size:14px;line-height:1.45;margin:4px 0 0;padding:12px 14px;border-radius:var(--r-btn);color:var(--danger);border:1px solid currentColor}
 .set-label{font-family:var(--mono);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;color:var(--text-2);margin:20px 4px 8px}
-.seg{display:flex;background:var(--pill);border-radius:14px;padding:3px;gap:3px}
-.seg button{flex:1;height:36px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--text-2);transition:all .25s}
-.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .icons{display:flex;gap:8px;justify-content:space-between}
 .icons button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--text-2);font-weight:500}
 .icons img{width:100%;max-width:54px;aspect-ratio:1;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .25s, box-shadow .25s}
@@ -1193,6 +1212,7 @@ button.srow:active{background:var(--pill)}
     <linearGradient id="dwShade"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".28" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
   </defs></svg>
   <div class="scrim" id="scrim"></div>
+  <div class="rmp" id="rmp" aria-hidden="true"></div>
   <aside class="drawer" id="drawer" aria-hidden="true"></aside>
   <div class="toast" id="toast" role="status"><span></span><button></button></div>
   <div class="sheet glass" id="sheet"></div>
@@ -1215,23 +1235,23 @@ button.srow:active{background:var(--pill)}
 const APP_VERSION='1.3.0';
 const I18N = {
   ru:{
-    home:'Домой', inbox:'Входящие', today:'Сегодня', upcoming:'Планы', anytime:'В любое время', someday:'Когда-нибудь', logbook:'Журнал',
-    projects:'Проекты', forecast:'Календарь', evening:'Вечер', all:'Все',
+    home:'Домой', today:'Сегодня', someday:'Когда-нибудь', 
+    projects:'Проекты', evening:'Вечер', all:'Все',
     newTask:'Новая задача', newProject:'Новый проект', newHeading:'Новый заголовок', taskTitle:'Что нужно сделать?',
-    notes:'Заметки', when:'Когда', tags:'Теги', project:'Проект', deadline:'Дедлайн', checklist:'Чек-лист',
+    notes:'Заметки', tags:'Теги', project:'Проект', 
     save:'Добавить', create:'Создать', cancel:'Отмена', done:'Готово', delete:'Удалить', completed:'Задача выполнена', undo:'Отменить',
-    settings:'Настройки', dMore:'Ещё', dNew:'Новый', menu:'Меню', spName:'Название, например «Учёба»', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
-    appIcon:'Иконка приложения', reset:'Сбросить демо-данные', resetDone:'Демо-данные восстановлены',
-    search:'Нет истории поиска', empty:'Здесь пока пусто', inboxEmpty:'Входящие пусты',
-    todayEmpty:'На сегодня задач нет', tomorrow:'Завтра', showBar:'Показать панель', later:'Позже', clear:'Убрать',
+    settings:'Настройки', dNew:'Новый', menu:'Меню', spName:'Название, например «Учёба»', language:'Язык', theme:'Тема', light:'Светлая', dark:'Тёмная', system:'Авто',
+    appIcon:'Иконка приложения', 
+    search:'Нет истории поиска', empty:'Здесь пока пусто', 
+    tomorrow:'Завтра', showBar:'Показать панель', clear:'Убрать',
     addTask:'Добавить задачу', deleteHeading:'Удалить заголовок', deleteProject:'Удалить проект', addHeading:'Добавить заголовок',
     showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
     daysLeft:n=>`осталось ${n} дн.`, dueToday:'дедлайн сегодня', overdue:'просрочено',
-    projectName:'Название проекта', area:'Область', headingName:'Название заголовка', noTasksDay:'Нет задач',
-    version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Добавьте первую задачу или загрузите пример с проектами и задачами.',
-    loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все заметки, задачи и проекты, вместе с недавно удалёнными? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', overdueN:'просрочено', deleted:'Удалено',
-    edit:'Изм.', logbookEmpty:'Выполненные задачи появятся здесь', newProjectToast:'Проект создан',
-    projectsOf:'Проекты', fromProject:'Проект', createdBy:'Создатель приложения',
+    headingName:'Название заголовка', 
+    version:'Версия '+APP_VERSION, welcomeTitle:'Добро пожаловать', welcomeText:'Напишите первую заметку или посмотрите пример списка задач.',
+    loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все заметки, задачи и проекты, вместе с недавно удалёнными? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', deleted:'Удалено',
+    newProjectToast:'Проект создан',
+    createdBy:'Создатель приложения',
     newNote:'Новая заметка', notePh:'Заметка', titlePh:'Заголовок', yesterday:'Вчера',
     tStyle:'Стиль', tList:'Список', tHeading:'Заголовок', tBold:'Жирный', tItalic:'Курсив',
     tStrike:'Зачёркнутый', tNum:'Нумерация', tQuote:'Цитата', tUnder:'Подчеркнуть', tMark:'Маркер',
@@ -1242,23 +1262,23 @@ const I18N = {
     scNoCam:'Камера недоступна. Разрешите её в настройках телефона или снимите документ обычной камерой.', scSys:'Открыть обычную камеру', scNone:'Текст не найден, снимите ближе', scPicOnly:'Текст не распознан, добавлен снимок', scNoLoad:'Чтению нужен интернет, добавлен снимок',
   },
   en:{
-    home:'Home', inbox:'Inbox', today:'Today', upcoming:'Upcoming', anytime:'Anytime', someday:'Someday', logbook:'Logbook',
-    projects:'Projects', forecast:'Calendar', evening:'This Evening', all:'All',
+    home:'Home', today:'Today', someday:'Someday', 
+    projects:'Projects', evening:'This Evening', all:'All',
     newTask:'New To-Do', newProject:'New Project', newHeading:'New Heading', taskTitle:'What needs to be done?',
-    notes:'Notes', when:'When', tags:'Tags', project:'Project', deadline:'Deadline', checklist:'Checklist',
+    notes:'Notes', tags:'Tags', project:'Project', 
     save:'Add', create:'Create', cancel:'Cancel', done:'Done', delete:'Delete', completed:'To-do completed', undo:'Undo',
-    settings:'Settings', dMore:'More', dNew:'New', menu:'Menu', spName:'Name, e.g. Study', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
-    appIcon:'App icon', reset:'Reset demo data', resetDone:'Demo data restored',
-    search:'No search history', empty:'Nothing here yet', inboxEmpty:'Inbox is empty',
-    todayEmpty:'No to-dos for today', tomorrow:'Tomorrow', showBar:'Show tab bar', later:'Later', clear:'Clear',
+    settings:'Settings', dNew:'New', menu:'Menu', spName:'Name, e.g. Study', language:'Language', theme:'Theme', light:'Light', dark:'Dark', system:'Auto',
+    appIcon:'App icon', 
+    search:'No search history', empty:'Nothing here yet', 
+    tomorrow:'Tomorrow', showBar:'Show tab bar', clear:'Clear',
     addTask:'Add to-do', deleteHeading:'Delete heading', deleteProject:'Delete project', addHeading:'Add heading',
     showDone:'Showing completed', hideDone:'Completed hidden',
     daysLeft:n=>`${n} days left`, dueToday:'due today', overdue:'overdue',
-    projectName:'Project name', area:'Area', headingName:'Heading name', noTasksDay:'No to-dos',
-    version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Add your first to-do or load a sample with projects and to-dos.',
-    loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all notes, to-dos and projects, recently deleted ones included? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', overdueN:'overdue', deleted:'Deleted',
-    edit:'Edit', logbookEmpty:'Completed to-dos will show up here', newProjectToast:'Project created',
-    projectsOf:'Projects', fromProject:'Project', createdBy:'Created by',
+    headingName:'Heading name', 
+    version:'Version '+APP_VERSION, welcomeTitle:'Welcome', welcomeText:'Write your first note, or see a sample to-do list.',
+    loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all notes, to-dos and projects, recently deleted ones included? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', deleted:'Deleted',
+    newProjectToast:'Project created',
+    createdBy:'Created by',
     newNote:'New note', notePh:'Note', titlePh:'Title', yesterday:'Yesterday',
     tStyle:'Style', tList:'List', tHeading:'Heading', tBold:'Bold', tItalic:'Italic',
     tStrike:'Strikethrough', tNum:'Numbers', tQuote:'Quote', tUnder:'Underline', tMark:'Highlight',
@@ -1269,23 +1289,23 @@ const I18N = {
     scNoCam:'The camera is not available. Allow it in the phone’s settings or take the picture with the usual camera.', scSys:'Open the usual camera', scNone:'No text found, try closer', scPicOnly:'Couldn’t read it, photo added', scNoLoad:'Reading needs the internet, photo added',
   },
   uk:{
-    home:'Додому', inbox:'Вхідні', today:'Сьогодні', upcoming:'Плани', anytime:'Будь-коли', someday:'Колись', logbook:'Журнал',
-    projects:'Проєкти', forecast:'Календар', evening:'Вечір', all:'Усі',
+    home:'Додому', today:'Сьогодні', someday:'Колись', 
+    projects:'Проєкти', evening:'Вечір', all:'Усі',
     newTask:'Нове завдання', newProject:'Новий проєкт', newHeading:'Новий заголовок', taskTitle:'Що потрібно зробити?',
-    notes:'Нотатки', when:'Коли', tags:'Теги', project:'Проєкт', deadline:'Дедлайн', checklist:'Чек-лист',
+    notes:'Нотатки', tags:'Теги', project:'Проєкт', 
     save:'Додати', create:'Створити', cancel:'Скасувати', done:'Готово', delete:'Видалити', completed:'Завдання виконано', undo:'Скасувати',
-    settings:'Налаштування', dMore:'Ще', dNew:'Новий', menu:'Меню', spName:'Назва, наприклад «Навчання»', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
-    appIcon:'Іконка застосунку', reset:'Скинути демо-дані', resetDone:'Демо-дані відновлено',
-    search:'Немає історії пошуку', empty:'Тут поки порожньо', inboxEmpty:'Вхідні порожні',
-    todayEmpty:'На сьогодні завдань немає', tomorrow:'Завтра', showBar:'Показати панель', later:'Пізніше', clear:'Прибрати',
+    settings:'Налаштування', dNew:'Новий', menu:'Меню', spName:'Назва, наприклад «Навчання»', language:'Мова', theme:'Тема', light:'Світла', dark:'Темна', system:'Авто',
+    appIcon:'Іконка застосунку', 
+    search:'Немає історії пошуку', empty:'Тут поки порожньо', 
+    tomorrow:'Завтра', showBar:'Показати панель', clear:'Прибрати',
     addTask:'Додати завдання', deleteHeading:'Видалити заголовок', deleteProject:'Видалити проєкт', addHeading:'Додати заголовок',
     showDone:'Виконані показано', hideDone:'Виконані приховано',
     daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
-    projectName:'Назва проєкту', area:'Область', headingName:'Назва заголовка', noTasksDay:'Немає завдань',
-    version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Додайте перше завдання або завантажте приклад із проєктами й завданнями.',
-    loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі нотатки, завдання й проєкти, разом із нещодавно видаленими? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', overdueN:'прострочено', deleted:'Видалено',
-    edit:'Змін.', logbookEmpty:'Виконані завдання з’являться тут', newProjectToast:'Проєкт створено',
-    projectsOf:'Проєкти', fromProject:'Проєкт', createdBy:'Автор застосунку',
+    headingName:'Назва заголовка', 
+    version:'Версія '+APP_VERSION, welcomeTitle:'Ласкаво просимо', welcomeText:'Напишіть першу нотатку або перегляньте приклад списку завдань.',
+    loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі нотатки, завдання й проєкти, разом із нещодавно видаленими? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', deleted:'Видалено',
+    newProjectToast:'Проєкт створено',
+    createdBy:'Автор застосунку',
     newNote:'Нова нотатка', notePh:'Нотатка', titlePh:'Заголовок', yesterday:'Учора',
     tStyle:'Стиль', tList:'Список', tHeading:'Заголовок', tBold:'Жирний', tItalic:'Курсив',
     tStrike:'Закреслений', tNum:'Нумерація', tQuote:'Цитата', tUnder:'Підкреслити', tMark:'Маркер',
@@ -1359,15 +1379,18 @@ const LANGS=[['ru','Русский'],['uk','Українська'],['en','Englis
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
 /* no room left, and the backup copy */
-Object.assign(I18N.ru, { asideToast:"Часть данных не прочиталась", asideText:"Сохранённые данные не удалось прочитать полностью. Они не удалены: исходная копия лежит отдельно. Сохраните её файлом и попробуйте «Восстановить из копии».", asideLock:"Сохранённые данные не удалось прочитать, а места для второй копии нет. Пока они здесь, новое не сохраняется. Сохраните их файлом, затем удалите.", asideSave:"Сохранить непрочитанные данные", asideDrop:"Удалить непрочитанные данные", asideAsk:"Удалить непрочитанные данные? Это нельзя отменить.",
+Object.assign(I18N.ru, { remind:"Напомнить", remOff:"Убрать напоминание", remPast:"Это время уже прошло", remD:"День", remH:"Час", remM:"Минуты", remWeb:"Здесь напоминание появится, только когда приложение открыто", remChannel:"Напоминания о задачах", remDone:"Выполнено", remHour:"Через час", remMorn:"Завтра утром", remWill:"Напомню", remDenied:"Разрешите уведомления в настройках телефона", remLate:"Напоминание может опоздать", remAllow:"Разрешить точное",
+  asideToast:"Часть данных не прочиталась", asideText:"Сохранённые данные не удалось прочитать полностью. Они не удалены: исходная копия лежит отдельно. Сохраните её файлом и попробуйте «Восстановить из копии».", asideLock:"Сохранённые данные не удалось прочитать, а места для второй копии нет. Пока они здесь, новое не сохраняется. Сохраните их файлом, затем удалите.", asideSave:"Сохранить непрочитанные данные", asideDrop:"Удалить непрочитанные данные", asideAsk:"Удалить непрочитанные данные? Это нельзя отменить.",
   fullToast:'Новое не сохраняется', fullMore:'Подробнее', fullText:'Память приложения заполнена. Последние изменения не сохранены и пропадут, когда приложение закроется. Сначала сохраните копию, потом удалите лишние заметки с фото и очистите «Недавно удалённые».',
   backup:'Резервная копия', buSave:'Сохранить копию', buSaveHint:'Все заметки, задачи и проекты одним файлом', buLoad:'Восстановить из копии', buLoadHint:'Заменит то, что сейчас в приложении',
   buAsk:(d,n,k)=>`Восстановить копию (${d})?\nЗаметок: ${n}, задач: ${k}.\n\nОна заменит всё, что сейчас в приложении.`, buDone:'Копия восстановлена', buBad:'Это не копия Cloud 9', buFull:'Копия не помещается', });
-Object.assign(I18N.en, { asideToast:"Some data couldn’t be read", asideText:"Your saved data couldn’t be read in full. It is not deleted: the original is kept separately. Save it as a file and try restoring it as a backup.", asideLock:"Your saved data couldn’t be read, and there is no room for a second copy. While it is here, nothing new is saved. Save it as a file, then delete it.", asideSave:"Save the unread data", asideDrop:"Delete the unread data", asideAsk:"Delete the unread data? This cannot be undone.",
+Object.assign(I18N.en, { remind:"Remind me", remOff:"Remove the reminder", remPast:"This time has passed", remD:"Day", remH:"Hour", remM:"Minutes", remWeb:"Here a reminder shows up only while the app is open", remChannel:"To-do reminders", remDone:"Done", remHour:"In an hour", remMorn:"Tomorrow morning", remWill:"Will remind", remDenied:"Allow notifications in the phone’s settings", remLate:"Reminders may come late", remAllow:"Allow exact",
+  asideToast:"Some data couldn’t be read", asideText:"Your saved data couldn’t be read in full. It is not deleted: the original is kept separately. Save it as a file and try restoring it as a backup.", asideLock:"Your saved data couldn’t be read, and there is no room for a second copy. While it is here, nothing new is saved. Save it as a file, then delete it.", asideSave:"Save the unread data", asideDrop:"Delete the unread data", asideAsk:"Delete the unread data? This cannot be undone.",
   fullToast:'Changes aren’t being saved', fullMore:'Details', fullText:'The app’s storage is full. Your latest changes are not saved and will be lost when the app closes. Save a backup first, then delete notes with photos you don’t need and empty Recently Deleted.',
   backup:'Backup', buSave:'Save a backup', buSaveHint:'All notes, to-dos and projects in one file', buLoad:'Restore from a backup', buLoadHint:'Replaces what is in the app now',
   buAsk:(d,n,k)=>`Restore the backup (${d})?\nNotes: ${n}, to-dos: ${k}.\n\nIt replaces everything in the app now.`, buDone:'Backup restored', buBad:'Not a Cloud 9 backup', buFull:'The backup doesn’t fit', });
-Object.assign(I18N.uk, { asideToast:"Частину даних не прочитано", asideText:"Збережені дані не вдалося прочитати повністю. Їх не видалено: початкова копія лежить окремо. Збережіть її файлом і спробуйте відновити як копію.", asideLock:"Збережені дані не вдалося прочитати, а місця для другої копії немає. Поки вони тут, нове не зберігається. Збережіть їх файлом, потім видаліть.", asideSave:"Зберегти непрочитані дані", asideDrop:"Видалити непрочитані дані", asideAsk:"Видалити непрочитані дані? Це не можна скасувати.",
+Object.assign(I18N.uk, { remind:"Нагадати", remOff:"Прибрати нагадування", remPast:"Цей час уже минув", remD:"День", remH:"Година", remM:"Хвилини", remWeb:"Тут нагадування з’явиться, лише коли застосунок відкрито", remChannel:"Нагадування про завдання", remDone:"Виконано", remHour:"За годину", remMorn:"Завтра вранці", remWill:"Нагадаю", remDenied:"Дозвольте сповіщення в налаштуваннях телефону", remLate:"Нагадування може запізнитися", remAllow:"Дозволити точне",
+  asideToast:"Частину даних не прочитано", asideText:"Збережені дані не вдалося прочитати повністю. Їх не видалено: початкова копія лежить окремо. Збережіть її файлом і спробуйте відновити як копію.", asideLock:"Збережені дані не вдалося прочитати, а місця для другої копії немає. Поки вони тут, нове не зберігається. Збережіть їх файлом, потім видаліть.", asideSave:"Зберегти непрочитані дані", asideDrop:"Видалити непрочитані дані", asideAsk:"Видалити непрочитані дані? Це не можна скасувати.",
   fullToast:'Нове не зберігається', fullMore:'Докладніше', fullText:'Пам’ять застосунку заповнена. Останні зміни не збережено, і вони зникнуть, коли застосунок закриється. Спершу збережіть копію, потім видаліть зайві нотатки з фото й очистьте «Нещодавно видалені».',
   backup:'Резервна копія', buSave:'Зберегти копію', buSaveHint:'Усі нотатки, завдання й проєкти одним файлом', buLoad:'Відновити з копії', buLoadHint:'Замінить те, що зараз у застосунку',
   buAsk:(d,n,k)=>`Відновити копію (${d})?\nНотаток: ${n}, завдань: ${k}.\n\nВона замінить усе, що зараз у застосунку.`, buDone:'Копію відновлено', buBad:'Це не копія Cloud 9', buFull:'Копія не вміщується', });
@@ -1378,24 +1401,11 @@ const tr = v => (v && typeof v === 'object') ? (v[S.lang] ?? v.en) : (v ?? '');
    ========================================================= */
 const sv = (inner, extra='') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
 const IC = {
-  // section icons: geometric, in ink (circle = Inbox, triangle = Today, calendar = Upcoming, semicircle = Anytime)
-  inboxC:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" fill="var(--c-inbox)"/><path d="M7.2 13.6h2.5l.9 1.8h2.8l.9-1.8h2.5" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.2v4.2M10.2 9.7 12 11.5l1.8-1.8" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  projectsC:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--text)" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="var(--c-inbox)"/><circle cx="17.66" cy="6.34" r="3" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.6"/></svg>`,
-  homeC:`<svg viewBox="0 0 24 24"><path d="M12 3.6 20.6 10.8H3.4z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/><rect x="5.4" y="12.4" width="13.2" height="8.4" rx="1.8" fill="var(--text)"/><circle cx="12" cy="16.6" r="2" fill="var(--bg)"/></svg>`,
-  todayC:`<svg viewBox="0 0 24 24"><path d="M12 4.3 20.4 18.9H3.6z" fill="var(--c-today)" stroke="var(--c-today)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="14.1" r="2.5" fill="var(--bg)"/></svg>`,
-  upcomingC:`<svg viewBox="0 0 24 24"><rect x="3" y="3.2" width="18" height="17.6" rx="4.2" fill="var(--c-upcoming)"/><path d="M3.4 8.7h17.2" stroke="var(--bg)" stroke-width="1.6"/><rect x="6.6" y="11.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="10.6" y="11.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="14.6" y="11.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="6.6" y="15.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/><rect x="10.6" y="15.6" width="2.8" height="2.8" rx=".7" fill="var(--bg)"/></svg>`,
-  anytimeC:`<svg viewBox="0 0 24 24"><path d="M3 13.2a9 9 0 0 1 18 0z" fill="var(--c-anytime)"/><path d="M3.8 16.8h16.4M7.2 20.2h9.6" fill="none" stroke="var(--c-anytime)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  somedayC:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="var(--c-someday)" stroke-width="2" stroke-dasharray="2.7 3" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="var(--c-someday)"/></svg>`,
-  logbookC:`<svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.2" fill="var(--c-logbook)"/><path d="m8 12.4 2.8 2.8 5.4-5.8" fill="none" stroke="var(--bg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   // line icons
-  inbox: sv('<path d="M3.5 13.5h4.2l1.3 2.6h6l1.3-2.6h4.2"/><path d="M5.6 5.8A2 2 0 0 1 7.5 4.5h9a2 2 0 0 1 1.9 1.3l2.1 7.7V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4.5z"/>'),
   home:sv('<path d="M3.6 11 12 4.2l8.4 6.8"/><path d="M6 9.6V20h12V9.6"/><circle cx="12" cy="15.1" r="1.9" fill="currentColor" stroke="none"/>'),
   star:sv('<path d="M12 4.4 20.3 18.8H3.7z"/><circle cx="12" cy="14" r="1.9" fill="currentColor" stroke="none"/>'),
-  map:sv('<path d="M6.6 7.4 17 9.6M7.2 9.6l2.4 6.2M15.8 11.6l-4.6 4.8"/><circle cx="5.8" cy="6.8" r="2.4"/><rect x="15.4" y="7.4" width="4.4" height="4.4" rx="1.1"/><path d="M10.4 15.2 13.4 20.2H7.4z"/>'),
-  mapC:`<svg viewBox="0 0 24 24"><path d="M6.2 7 17.4 9.4 9 17.6z" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.2" cy="7" r="3.4" fill="var(--m-n)"/><rect x="14.9" y="6.9" width="5" height="5" rx="1.2" fill="var(--m-p)"/><path d="M9 13.9 12.6 20H5.4z" fill="var(--m-t)"/></svg>`,
   starFill:`<svg viewBox="0 0 24 24"><path d="M12 4.8 20 18.6H4z" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
   orbit: sv('<circle cx="12" cy="12" r="7.5"/><circle cx="17.3" cy="6.7" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2"/>'),
-  forecast:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/><g fill="currentColor" stroke="none"><rect x="7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="14.4" y="12.2" width="2.6" height="2.6" rx=".5"/><rect x="7" y="15.9" width="2.6" height="2.6" rx=".5"/><rect x="10.7" y="15.9" width="2.6" height="2.6" rx=".5"/></g>'),
   plus: sv('<path d="M12 5v14M5 12h14"/>'),
   scan: sv('<path d="M4 8.2V6.4A2.4 2.4 0 0 1 6.4 4h1.8M15.8 4h1.8A2.4 2.4 0 0 1 20 6.4v1.8M20 15.8v1.8a2.4 2.4 0 0 1-2.4 2.4h-1.8M8.2 20H6.4A2.4 2.4 0 0 1 4 17.6v-1.8"/><path d="M8.3 9.2h7.4M8.3 12h7.4M8.3 14.8h4.4"/>'),
   up: sv('<path d="M12 19V5.5M6 11l6-6 6 6"/>', 'style="stroke-width:2.3"'),
@@ -1410,6 +1420,7 @@ const IC = {
   back: sv('<path d="m15 5-7 7 7 7"/>', 'stroke-width="2.2"'),
   // note editor tools
   done: sv('<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.6 4.8-5.3"/>'),
+  bell: sv('<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>'),
   nCheck: sv('<rect x="3.5" y="3.5" width="17" height="17" rx="4.8"/><path d="m8 12.3 2.9 2.9 5.3-5.9"/>'),
   nList: sv('<path d="M10 6.5h10.5M10 12h10.5M10 17.5h10.5"/><g fill="currentColor" stroke="none"><circle cx="5" cy="6.5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="17.5" r="1.6"/></g>'),
   nPhoto: sv('<path d="M8.2 6.2 9.4 4.4a1.6 1.6 0 0 1 1.3-.7h2.6a1.6 1.6 0 0 1 1.3.7l1.2 1.8h2.4A2.8 2.8 0 0 1 21 9v8.2a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 17.2V9a2.8 2.8 0 0 1 2.8-2.8z"/><circle cx="12" cy="12.9" r="3.7"/><path d="M17.7 9.5h.01" stroke-width="2.3"/>'),
@@ -1456,7 +1467,6 @@ const IC = {
   tag: sv('<path d="M3.5 12.4V5.5a2 2 0 0 1 2-2h6.9l8.6 8.6a2 2 0 0 1 0 2.8l-6.1 6.1a2 2 0 0 1-2.8 0z"/><circle cx="8.2" cy="8.2" r="1.4"/>'),
   cal:sv('<rect x="3.8" y="4.4" width="16.4" height="15.8" rx="3"/><path d="M3.8 9.3h16.4M8.2 2.8v3.2M15.8 2.8v3.2"/>'),
   folder: sv('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
-  chev: sv('<path d="m6 9 6 6 6-6"/>'),
   pin: sv('<path d="M9 3.8h6M10 3.8v6L6.8 14h10.4L14 9.8v-6M12 14v6.4"/>'),
   share: sv('<path d="M12 15V3.8M7.8 7.7 12 3.5l4.2 4.2"/><path d="M8 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/>'),
   // note paper: plain, lines, grid, dots
@@ -1469,7 +1479,6 @@ const IC = {
   trash: sv('<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 12.5a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8L18 7"/>'),
   heading: sv('<path d="M5 5v14M14 5v14M5 12h9M18 9.5l2-1.5v11"/>'),
   gear: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
-  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
   palette: sv('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2a4.1 4.1 0 0 0 4.1-4.1C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.4" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>', 'stroke-width="2"'),
   globe: sv('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.3 3.5 5.2 3.5 8.5s-1.2 6.2-3.5 8.5c-2.3-2.3-3.5-5.2-3.5-8.5S9.7 5.8 12 3.5z"/>', 'stroke-width="2"'),
   database: sv('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>', 'stroke-width="2"'),
@@ -1508,7 +1517,6 @@ const locale = () => ({ru:'ru-RU', uk:'uk-UA'})[S.lang] || 'en-US';
 const fmtShort = s => new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short'}).format(parseISO(s)).replace('.','');
 const capFirst = s => s.charAt(0).toUpperCase()+s.slice(1);
 const fmtLong = s => capFirst(new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long'}).format(parseISO(s)));
-const fmtWd = s => new Intl.DateTimeFormat(locale(),{weekday:'short'}).format(parseISO(s)).replace('.','');
 
 /* =========================================================
    State + demo data
@@ -1529,116 +1537,26 @@ function emptyState(prev){
     spaces:[], space:'all',
   };
 }
-function seed(prev, demo=true){
-  if(!demo) return emptyState(prev);
-  const L=(ru,en,uk)=>({ru,en,uk});
-  const areas=[
-    {id:'a1', name:L('Семья','Family','Сім’я')},
-    {id:'a2', name:L('Работа','Work','Робота')},
-    {id:'a3', name:L('Хобби','Hobbies','Хобі')},
+/* a few to-dos that show what a to-do can do: a description, checkboxes, a reminder */
+function sampleTasks(){
+  const T=(id, ru, en, uk, o={})=>({id, title:{ru,en,uk}[S.lang], notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:null, remind:null, ...o});
+  const L=(ru,en,uk)=>({ru,en,uk})[S.lang];
+  return [
+    T('s1', 'Собрать вещи в поездку', 'Pack for the trip', 'Зібрати речі в подорож', {notes:L('☑ Паспорт\n☐ Зарядка\n☐ Тёплый свитер', '☑ Passport\n☐ Charger\n☐ Warm sweater', '☑ Паспорт\n☐ Зарядка\n☐ Теплий светр')}),
+    T('s2', 'Позвонить в автосервис', 'Call the car service', 'Зателефонувати в автосервіс', {notes:L('Спросить про зимние шины', 'Ask about winter tyres', 'Запитати про зимові шини')}),
+    T('s3', 'Вернуть книгу в библиотеку', 'Return the library book', 'Повернути книжку до бібліотеки'),
+    T('s4', 'Купить кофе', 'Buy coffee', 'Купити каву', {done:true, doneAt:Date.now()-36e5}),
   ];
-  const projects=[
-    {id:'p1', areaId:'a1', title:L('Отпуск в Риме','Vacation in Rome','Відпустка в Римі'), notes:L('Пять дней, без спешки. Главное — Трастевере вечером.','Five days, no rush. Trastevere in the evening is a must.','П’ять днів, без поспіху. Головне — Трастевере ввечері.')},
-    {id:'p2', areaId:'a1', title:L('Купить новый велосипед','Buy a New Bike','Купити новий велосипед'), notes:''},
-    {id:'p3', areaId:'a1', title:L('Вечеринка для Евы','Throw Party for Eve','Вечірка для Єви'), notes:''},
-    {id:'p4', areaId:'a2', title:L('Подготовить презентацию','Prepare Presentation','Підготувати презентацію'), notes:L('Короткий доклад и простые слайды: три главные мысли, которые должен унести зал.','A short talk and simple slides: three key ideas the audience should walk away with.','Коротка доповідь і прості слайди: три головні думки, які має винести зала.')},
-    {id:'p5', areaId:'a2', title:L('Онбординг Юлии','Onboard Julia','Онбординг Юлії'), notes:''},
-    {id:'p6', areaId:'a2', title:L('Написать руководство','Write User Guide','Написати посібник'), notes:''},
-    {id:'p7', areaId:'a2', title:L('Футболки для команды','Order Team T-Shirts','Футболки для команди'), notes:''},
-    {id:'p8', areaId:'a3', title:L('Основы итальянского','Learn Basic Italian','Основи італійської'), notes:''},
-    {id:'p9', areaId:'a3', title:L('Пробежать марафон','Run a Marathon','Пробігти марафон'), notes:''},
-  ];
-  const headings=[
-    {id:'h1', projectId:'p4', title:L('Слайды и заметки','Slides and notes','Слайди й нотатки')},
-    {id:'h2', projectId:'p4', title:L('Подготовка','Preparation','Підготовка')},
-    {id:'h3', projectId:'p4', title:L('Площадка','Venue','Майданчик')},
-    {id:'h4', projectId:'p1', title:L('Билеты и жильё','Tickets & stay','Квитки й житло')},
-    {id:'h5', projectId:'p1', title:L('Что посмотреть','Things to see','Що подивитися')},
-  ];
-  const tags=[
-    {id:'g1', name:L('Важное','Important','Важливе'), hot:true},
-    {id:'g2', name:L('Иван','John','Іван')},
-    {id:'g3', name:L('Дом','Home','Дім')},
-    {id:'g4', name:L('Звонок','Call','Дзвінок')},
-  ];
-  let n=0;
-  const T=(o)=>({id:'t'+(++n), title:'', notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, ...o});
-  const ago = h => Date.now()-h*36e5;
-  const tasks=[
-    // Prepare presentation
-    T({projectId:'p4', headingId:'h1', title:L('Переписать вступление','Revise introduction','Переписати вступ'), notes:L('Начать с истории клиента, а не с цифр.','Open with a customer story, not numbers.','Почати з історії клієнта, а не з цифр.')}),
-    T({projectId:'p4', headingId:'h1', title:L('Разобрать итоги прошлого квартала','Review milestones from last quarter','Розібрати підсумки минулого кварталу'), when:'today'}),
-    T({projectId:'p4', headingId:'h1', title:L('Собрать статистику продаж','Collect sales statistics','Зібрати статистику продажів')}),
-    T({projectId:'p4', headingId:'h1', title:L('Распечатать раздатку','Print handouts for attendees','Роздрукувати роздатку'), when:dayISO(3)}),
-    T({projectId:'p4', headingId:'h2', title:L('Попросить Ивана вычитать слайды','Ask John to proof-read the slides','Попросити Івана вичитати слайди'), tags:['g2']}),
-    T({projectId:'p4', headingId:'h2', title:L('Сохранить копию на общий диск','Backup presentation to shared drive','Зберегти копію на спільний диск'), notes:L('Папка «Q4 / Доклады»','Folder “Q4 / Talks”','Папка «Q4 / Доповіді»')}),
-    T({projectId:'p4', headingId:'h2', title:L('Сделать полный прогон с таймером','Time a full rehearsal','Зробити повний прогін із таймером'), tags:['g1'], deadline:dayISO(2)}),
-    T({projectId:'p4', headingId:'h2', title:L('Добавить контакты на последний слайд','Add contact details to last slide','Додати контакти на останній слайд')}),
-    T({projectId:'p4', headingId:'h2', title:L('Подтвердить время выступления','Confirm presentation time','Підтвердити час виступу'), when:'today', tags:['g4']}),
-    T({projectId:'p4', headingId:'h3', title:L('Забронировать переговорку','Book the conference room','Забронювати переговорну'), tags:['g1'], when:'today'}),
-    T({projectId:'p4', headingId:'h3', title:L('Проверить проектор и кликер','Check projector and clicker','Перевірити проєктор і клікер'),
-      checklist:[{id:uid(),text:L('HDMI-переходник','HDMI adapter','HDMI-перехідник'),done:true},{id:uid(),text:L('Батарейки для кликера','Clicker batteries','Батарейки для клікера'),done:false},{id:uid(),text:L('Запасной ноутбук','Backup laptop','Запасний ноутбук'),done:false}]}),
-    T({projectId:'p4', headingId:'h3', title:L('Заказать кофе на перерыв','Order coffee for the break','Замовити каву на перерву'), done:true, doneAt:ago(5)}),
-    T({projectId:'p4', headingId:'h1', title:L('Выбрать шаблон слайдов','Pick a slide template','Вибрати шаблон слайдів'), done:true, doneAt:ago(28)}),
-    T({projectId:'p4', title:L('Согласовать тему с руководителем','Agree on the topic with manager','Погодити тему з керівником'), done:true, doneAt:ago(50)}),
-    // Rome
-    T({projectId:'p1', headingId:'h4', title:L('Купить билеты на самолёт','Book flights','Купити квитки на літак'), done:true, doneAt:ago(70)}),
-    T({projectId:'p1', headingId:'h4', title:L('Забронировать квартиру','Book the apartment','Забронювати квартиру'), done:true, doneAt:ago(60)}),
-    T({projectId:'p1', headingId:'h4', title:L('Оформить страховку','Get travel insurance','Оформити страховку'), when:dayISO(1), tags:['g1']}),
-    T({projectId:'p1', headingId:'h5', title:L('Билеты в Ватиканские музеи','Vatican Museums tickets','Квитки до Ватиканських музеїв'), when:dayISO(5)}),
-    T({projectId:'p1', headingId:'h5', title:L('Найти лучшую пиццерию','Find the best pizzeria','Знайти найкращу піцерію')}),
-    // Bike
-    T({projectId:'p2', title:L('Сравнить три модели','Compare three models','Порівняти три моделі'), done:true, doneAt:ago(90)}),
-    T({projectId:'p2', title:L('Тест-драйв в субботу','Test ride on Saturday','Тест-драйв у суботу'), when:dayISO(4)}),
-    T({projectId:'p2', title:L('Купить замок и фонарь','Buy lock and lights','Купити замок і ліхтар')}),
-    // Eve
-    T({projectId:'p3', title:L('Отправить приглашения','Send invitations','Надіслати запрошення'), when:'today', deadline:dayISO(0), tags:['g1']}),
-    T({projectId:'p3', title:L('Заказать торт','Order the cake','Замовити торт'), when:'evening', tags:['g4']}),
-    T({projectId:'p3', title:L('Плейлист для вечеринки','Party playlist','Плейлист для вечірки'), when:'evening'}),
-    // Julia
-    T({projectId:'p5', title:L('Подготовить ноутбук и доступы','Prepare laptop and accounts','Підготувати ноутбук і доступи'), when:'today'}),
-    T({projectId:'p5', title:L('План на первую неделю','First-week plan','План на перший тиждень'), when:dayISO(1)}),
-    T({projectId:'p5', title:L('Познакомить с командой','Introduce to the team','Познайомити з командою'), done:true, doneAt:ago(20)}),
-    // Guide
-    T({projectId:'p6', title:L('Структура разделов','Outline the chapters','Структура розділів'), done:true, doneAt:ago(100)}),
-    T({projectId:'p6', title:L('Раздел «Быстрый старт»','“Getting started” chapter','Розділ «Швидкий старт»')}),
-    T({projectId:'p6', title:L('Скриншоты интерфейса','Interface screenshots','Скриншоти інтерфейсу'), when:dayISO(6)}),
-    // T-shirts
-    T({projectId:'p7', title:L('Собрать размеры','Collect sizes','Зібрати розміри'), deadline:dayISO(-1)}),
-    T({projectId:'p7', title:L('Утвердить макет принта','Approve print design','Затвердити макет принта')}),
-    // Italian
-    T({projectId:'p8', title:L('20 минут в Duolingo','20 minutes of Duolingo','20 хвилин у Duolingo'), when:'evening'}),
-    T({projectId:'p8', title:L('Посмотреть фильм на итальянском','Watch a movie in Italian','Подивитися фільм італійською')}),
-    // Marathon
-    T({projectId:'p9', title:L('Пробежка 8 км','8 km run','Пробіжка 8 км'), when:dayISO(2)}),
-    T({projectId:'p9', title:L('Купить беговые кроссовки','Buy running shoes','Купити бігові кросівки')}),
-    T({projectId:'p9', title:L('Записаться на забег','Sign up for the race','Записатися на забіг'), deadline:dayISO(9)}),
-    // Inbox
-    T({title:L('Позвонить в автосервис','Call the car service','Зателефонувати в автосервіс'), tags:['g4']}),
-    T({title:L('Идея: вести дневник благодарности','Idea: keep a gratitude journal','Ідея: вести щоденник вдячності')}),
-    T({title:L('Вернуть книгу в библиотеку','Return the library book','Повернути книжку до бібліотеки'), tags:['g3']}),
-  ];
-  return {
-    v:1, lang:prev?.lang||'ru', theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
-    areas, projects, headings, tags, tasks, collapsed:{}, filters:{},
-    notes:prev?.notes||[], trash:prev?.trash||[], links:prev?.links||[],
-    tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}],
-    spaces:prev?.spaces||[], space:'all',
-  };
 }
 /* the sample joins what is already there. Sample things the user still has stay as they are; deleted ones come back from Recently Deleted */
 function addSample(){
-  const s=seed(S, true), added=new Set(), has=(list, x)=>list.some(o=>o.id===x.id);
-  const back=S.trash.filter(e=>e.kind==='task' && has(s.tasks, e.item) && !has(S.tasks, e.item));
+  const all=sampleTasks(), has=(list, x)=>list.some(o=>o.id===x.id);
+  const back=S.trash.filter(e=>e.kind==='task' && has(all, e.item) && !has(S.tasks, e.item));
   S.trash=S.trash.filter(e=>!back.includes(e));
-  for(const k of ['areas','projects','headings','tags','tasks']){
-    const list=s[k].filter(x=>!has(S[k], x)).map(x=>k==='tasks' && back.find(e=>e.item.id===x.id)?.item || x);
-    list.forEach(x=>added.add(x)); S[k]=[...list, ...S[k]]; // before the user's own, so in the list those stay on top
-  }
-  S.space='all'; S.tab='home'; S.stack=[{v:'home'}]; S.hstack=[{v:'hub'}]; render();
-  toast(t('demoLoaded'), t('undo'), ()=>{
-    for(const k of ['areas','projects','headings','tags','tasks']) S[k]=S[k].filter(x=>!added.has(x));
-    S.trash=[...back, ...S.trash.filter(e=>!added.has(e.item))]; render(); }, 6000);
+  const list=all.filter(x=>!has(S.tasks, x)).map(x=>back.find(e=>e.item.id===x.id)?.item || x), added=new Set(list);
+  S.tasks=[...list, ...S.tasks]; // before the user's own, so in the list those stay on top
+  S.space='all'; S.tab='projects'; S.stack=[{v:'home'}]; S.hstack=[{v:'hub'}]; render();
+  toast(t('demoLoaded'), t('undo'), ()=>{ S.tasks=S.tasks.filter(x=>!added.has(x)); S.trash=[...back, ...S.trash.filter(e=>!added.has(e.item))]; render(); }, 6000);
 }
 /* Reads a saved state and brings it up to date. null: it can't be read (cut short, or made by a newer version).
    Small damage costs only the damaged part, never the rest; hurt says that there was some */
@@ -1772,9 +1690,11 @@ function save(quiet=false){
     if(now!==last){ const ids=joinState(now); if(ids) setTimeout(showJoined, 0, ids); if(locked) throw new Error('locked'); }
     const text=JSON.stringify(S);
     if(text!==now) localStorage.setItem(KEY, text);
-    last=text; unsaved=false; clearTimeout(fullT); return true;
+    last=text; unsaved=false; clearTimeout(fullT); remSoon(); return true;
   }catch(e){ if(!quiet && !unsaved){ unsaved=true; clearTimeout(fullT); fullT=setTimeout(warnFull, 60); } return false; }
 }
+let remT; // asks for remSync a moment later; it stands here because the first save comes before the reminders are set up
+function remSoon(){ clearTimeout(remT); remT=setTimeout(()=>remSync(), 300); }
 let unsaved=false, fullT; // unsaved: the last changes are only in memory and go when the app is closed
 function warnFull(){
   if(!unsaved) return;
@@ -1786,7 +1706,7 @@ function warnFull(){
 let saveT; const saveSoon = () => { clearTimeout(saveT); saveT=setTimeout(save, 400); };
 addEventListener('pagehide', ()=>save());
 document.addEventListener('visibilitychange', ()=>{ document.hidden ? save() : pull(); });
-let S = load() || seed(null, false);
+let S = load() || emptyState(null);
 let taskEd = null; // the to-do being edited in the list, see openTask
 
 /* =========================================================
@@ -1838,6 +1758,7 @@ function taskRow(x, o={}){
   x.tags.forEach(g=>{ const tg=TG(g); if(tg) trail.push(`<span class="tag ${tg.hot?'hot':''}">${esc(tr(tg.name))}</span>`); });
   const sub=[];
   if(o.project && x.projectId){ sub.push(`<span class="ptag">${IC.orbit}${esc(tr(P(x.projectId)?.title))}</span>`); }
+  if(x.remind && !x.done) sub.unshift(`<span class="rm${x.remind<=Date.now()?' late':''}">${IC.bell}${esc(remSay(x.remind))}</span>`);
   if(x.deadline) sub.push(deadlineBadge(x));
   if(o.doneDate && x.doneAt) sub.push(`<span>${fmtShort(iso(new Date(x.doneAt)))}</span>`);
   return `<div class="task ${x.done?'done':''}" data-id="${x.id}">
@@ -1867,7 +1788,8 @@ function viewHub(){
 /* notes: first line is the title, the rest the body */
 const noteText  = n => String(tr(n.text));
 const noteTitle = n => noteText(n).split('\n').find(l=>l.trim())?.trim() || t('newNote');
-const noteSnip  = n => { const ls=noteText(n).split('\n').filter(l=>l.trim()); return ls.slice(1).join(' ').trim(); };
+const noteSnip  = n => { // a card shows a few lines, so a long note gives only its beginning
+  const ls=noteText(n).split('\n').filter(l=>l.trim()), text=ls.slice(1).join(' ').trim(); return text.length>600 ? text.slice(0,600)+'…' : text; };
 function noteWhen(ms){
   const d=new Date(ms), day=iso(d), diff=diffDays(day);
   if(diff===0) return new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(d);
@@ -3267,19 +3189,12 @@ function renderDock(){
   document.getElementById('expand').setAttribute('aria-label', t('showBar'));
   placeLens(false);
 }
-let lensRAF=0;
 function placeLens(jelly){
   const cap=document.getElementById('capsule'), lens=document.getElementById('lens');
   const act=cap.querySelector('.tab.active'); if(!act) return;
   const x=act.offsetLeft, w=act.offsetWidth;
   lens.style.transform=`translateX(${x}px)`; lens.style.width=w+'px';
   if(jelly){ lens.classList.remove('jelly'); void lens.offsetWidth; lens.classList.add('jelly'); }
-}
-function trackLens(ms=520){ // follow the tabs while their widths animate
-  cancelAnimationFrame(lensRAF); const t0=performance.now();
-  const lens=document.getElementById('lens'); lens.style.transition='none';
-  const step=()=>{ placeLens(false); if(performance.now()-t0<ms) lensRAF=requestAnimationFrame(step); else lens.style.transition=''; };
-  step();
 }
 
 /* =========================================================
@@ -3557,7 +3472,7 @@ function closeSheet(){
   sh.classList.remove('on'); sc.classList.remove('on'); sc.dataset.mode='';
   document.getElementById('phone').classList.remove('sheet-open');
   document.activeElement?.blur?.();
-  const f=sheetClose; sheetClose=null; f&&f();
+  const f=sheetClose; sheetClose=null; f&&f(); closeWheels();
   render();
 }
 document.getElementById('scrim').addEventListener('click', ()=>{
@@ -3578,22 +3493,30 @@ document.getElementById('scrim').addEventListener('click', ()=>{
 function quickAdd(preset={}){
   const r=route();
   openSheet(`<span class="nl-ring"></span><div class="nl-f"><input class="nl-in" placeholder="${esc(t('taskTitle'))}" aria-label="${esc(t('newTask'))}" enterkeyhint="done" autocomplete="off">
-    <div class="nl-d"></div></div>
-    <button class="nl-box" aria-label="${esc(t('tCheck'))}">${IC.nCheck}</button>
+    <div class="nl-d"></div><div class="nl-when rm"><span></span><button class="rm-x" aria-label="${esc(t('remOff'))}">${IC.close}</button></div></div>
+    <button class="nl-box nl-bell" aria-label="${esc(t('remind'))}">${IC.bell}</button>
+    <button class="nl-box nl-ck" aria-label="${esc(t('tCheck'))}">${IC.nCheck}</button>
     <button class="nl-go" aria-label="${esc(t('save'))}" disabled>${IC.up}</button>`, sh=>{
-    const inp=sh.querySelector('.nl-in'), nd=sh.querySelector('.nl-d'), box=sh.querySelector('.nl-box'), go=sh.querySelector('.nl-go');
+    const inp=sh.querySelector('.nl-in'), nd=sh.querySelector('.nl-d'), box=sh.querySelector('.nl-ck'), bell=sh.querySelector('.nl-bell'), when=sh.querySelector('.nl-when'), go=sh.querySelector('.nl-go');
     let desc; const blank=()=>{ desc=descEditor('', {moved:f=>{ // a long description scrolls inside the form
       const a=f.getBoundingClientRect(), b=nd.getBoundingClientRect(); nd.scrollTop+=a.bottom>b.bottom ? a.bottom-b.bottom : Math.min(0, a.top-b.top); }}); nd.replaceChildren(desc.el); desc.fit(); };
+    let remind=null; // the time on the wheels, also while it is in the past
+    const setRem=ms=>{ remind=ms; when.classList.toggle('on', !!ms); bell.classList.toggle('on', !!ms);
+      const late=!!ms && ms<=Date.now(); when.classList.toggle('late', late); if(ms) when.querySelector('span').textContent=late ? t('remPast') : remSay(ms); };
     const add=()=>{
       const title=inp.value.trim(); if(!title) return;
-      S.tasks.push({id:'t'+uid(), title, notes:desc.text(), projectId:r.v==='project'?r.id:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp(), ...preset});
+      S.tasks.push({id:'t'+uid(), title, notes:desc.text(), projectId:r.v==='project'?r.id:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:curSp(), remind:remind>Date.now() ? remind : null, ...preset});
       S.openShut=false; // a new to-do is always seen
-      inp.value=''; blank(); go.disabled=true; render();
+      inp.value=''; blank(); setRem(null); closeWheels(); go.disabled=true; render();
       if(taskSort()!=='new') document.querySelector(`#view .task[data-id="${S.tasks.at(-1).id}"]`)?.scrollIntoView({block:'center', behavior:'smooth'}); // it may have landed far down
     };
     inp.oninput=()=>{ go.disabled=!inp.value.trim(); };
     inp.onkeydown=e=>{ if(e.key!=='Enter' || e.isComposing) return; e.preventDefault(); inp.value.trim() ? add() : desc.text() || closeSheet(); }; // a description without a title is not thrown away
     blank(); box.onpointerdown=e=>e.preventDefault(); box.onclick=()=>desc.addBox();
+    for(const b of [bell, when]) b.onpointerdown=e=>e.preventDefault();
+    bell.onclick=()=>{ if(rm){ closeWheels(); inp.focus({preventScroll:true}); } else openWheels(remind, setRem); };
+    when.querySelector('span').onclick=()=>openWheels(remind, setRem);
+    when.querySelector('button').onclick=()=>{ setRem(null); if(rm){ closeWheels(); inp.focus({preventScroll:true}); } };
     go.onpointerdown=e=>e.preventDefault(); // the keyboard stays up
     go.onclick=()=>{ add(); inp.focus({preventScroll:true}); };
     inp.focus({preventScroll:true}); // at once, not focusSoon: iOS opens the keyboard only from within the tap
@@ -3660,8 +3583,13 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
   const box=document.createElement('div'); box.className='tmain'; // a field can't live inside a button
   box.innerHTML=`<div class="tline"><textarea class="te" rows="1" enterkeyhint="next" autocomplete="off" aria-label="${esc(t('taskTitle'))}">${esc(old)}</textarea></div>`;
   const desc=descEditor(String(tr(x.notes)||''), {change:s=>{ x.notes=s; saveSoon(); mark(); }, moved:()=>seat()});
-  const add=document.createElement('button'); add.className='dsc-add'; add.innerHTML=IC.plus+esc(t('tCheck')); desc.el.append(add); box.append(desc.el);
-  const main=row.querySelector('.tmain'), sub=main.querySelector('.tsub'), cut=main.querySelector('.tnote'); if(sub) box.append(sub);
+  const add=document.createElement('button'); add.className='dsc-add'; add.innerHTML=IC.plus+esc(t('tCheck'));
+  const acts=document.createElement('div'); acts.className='dsc-acts'; acts.innerHTML=`<div class="dsc-rm"><button class="dsc-add"></button><button class="rm-x" aria-label="${esc(t('remOff'))}">${IC.close}</button></div>`; acts.prepend(add); desc.el.append(acts); box.append(desc.el);
+  const [bell, noRem]=acts.querySelectorAll('.dsc-rm button');
+  const remShow=ms=>{ const late=!!ms && ms<=Date.now(); bell.innerHTML=IC.bell+esc(!ms ? t('remind') : late && rm ? t('remPast') : remSay(ms)); bell.classList.toggle('late', late); noRem.hidden=!ms; };
+  const setRem=ms=>{ x.remind=ms>Date.now() ? ms : null; remShow(ms); saveSoon(); };
+  remShow(x.remind);
+  const main=row.querySelector('.tmain'), sub=main.querySelector('.tsub'), cut=main.querySelector('.tnote'); sub?.querySelector('.rm')?.remove(); if(sub?.children.length) box.append(sub); // the time is on the button now
   const long=!!cut && cut.scrollHeight>cut.clientHeight+1;
   main.replaceWith(box);
   row.insertAdjacentHTML('beforeend', `<button class="tdel" aria-label="${esc(t('delete'))}">${IC.trash}</button>`);
@@ -3684,9 +3612,9 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
   };
   const seat=()=>{ // the row stays above the keyboard; of a row too tall for that, the line being written
     const kb=ph.classList.contains('kb-open');
-    if(kbWas && !kb) return end();
+    if(kbWas && !kb && !rm) return end();
     kbWas=kb;
-    const floor=innerHeight - (parseFloat(ph.style.getPropertyValue('--kb'))||0) - 16, r=row.getBoundingClientRect();
+    const floor=innerHeight - Math.max(parseFloat(ph.style.getPropertyValue('--kb'))||0, rm ? rmp.offsetHeight : 0) - 16, r=row.getBoundingClientRect();
     const room=Math.max(0, r.top - document.getElementById('topbar').offsetTop);
     const by=Math.max(Math.min(r.bottom-floor, room), document.activeElement===row ? 0 : caretLow()-floor);
     if(by>0) sc.scrollTop+=by;
@@ -3698,11 +3626,12 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
   const end=()=>{
     if(taskEd!==me) return;
     const h=row.offsetHeight;
-    taskEd=null; document.removeEventListener('click', tap, true);
+    closeWheels(); taskEd=null; document.removeEventListener('click', tap, true);
     ph.classList.remove('task-edit'); if(row.contains(document.activeElement)) document.activeElement.blur(); render(); grow(find(), h);
   };
   const tap=e=>{
     if(e.target.closest('#toast')) return end(); // Undo still works
+    if(rmp.contains(e.target)) return;
     if(row.contains(e.target) && !check.contains(e.target) && !del.contains(e.target)) return;
     e.stopPropagation(); e.preventDefault(); end();
     if(check.contains(e.target)){ const el=find()?.querySelector('.check'); if(el) toggleTask(id, el); }
@@ -3714,9 +3643,12 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
   row.addEventListener('keydown', e=>{
     if(e.isComposing || !(e.key==='Escape' || (e.key==='Enter' && e.target===ta))) return;
     e.preventDefault(); e.stopPropagation(); e.key==='Escape' ? end() : desc.end(); });
-  row.addEventListener('focusout', ()=>setTimeout(()=>{ if(!row.contains(document.activeElement)) end(); }, 150)); // later than the tap that caused it
+  row.addEventListener('focusout', ()=>setTimeout(()=>{ if(!row.contains(document.activeElement) && !(rm && (rmp.contains(document.activeElement) || document.activeElement===document.body))) end(); }, 150)); // later than the tap that caused it
   add.onclick=()=>desc.addBox(); row.tabIndex=-1; // the card itself can hold the focus
-  for(const b of [del, check, add]) b.addEventListener('pointerdown', e=>e.preventDefault()); // the field keeps the focus until the tap is over
+  const hold=()=>{ if(taskEd===me && !box.contains(document.activeElement)) row.focus({preventScroll:true}); }; // the wheels are gone
+  bell.onclick=()=>{ if(rm) return closeWheels(); openWheels(x.remind, setRem, hold); row.focus({preventScroll:true}); seat(); };
+  noRem.onclick=()=>{ closeWheels(); setRem(null); };
+  for(const b of [del, check, add, bell, noRem]) b.addEventListener('pointerdown', e=>e.preventDefault()); // the field keeps the focus until the tap is over
   // at once: iOS opens the keyboard only from within the tap. A long description opens at its beginning, to be read
   fit(ta); desc.fit();
   if(boxes(x)){ row.focus({preventScroll:true}); seat(); }
@@ -3724,6 +3656,99 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
   else { ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length, ta.value.length); seat(); }
   grow(row, from);
 }
+/* ---------- reminders ----------
+   x.remind is the time in ms, or null. It is picked on three wheels that take the keyboard's place: for a new to-do in
+   its form, for one in the list while it is being edited. Android reminds by itself, see remSync */
+const rmp=document.getElementById('rmp'), WH=42; // WH: the height of a row on the wheels, as in the styles
+let rm=null; // open wheels: {done}
+const atDay = (d, h, m=0) => { const x=new Date(); x.setDate(x.getDate()+d); x.setHours(h, m, 0, 0); return x.getTime(); };
+const dayOf = ms => diffDays(iso(new Date(ms)));
+const remClock = ms => new Intl.DateTimeFormat(locale(), {hour:'numeric', minute:'2-digit'}).format(new Date(ms)).replace(/^0(?=\d:)/, '');
+const remDay = ms => { const d=dayOf(ms); return d===0 ? t('today') : d===1 ? t('tomorrow') : d===-1 ? t('yesterday') : capFirst(new Intl.DateTimeFormat(locale(), {weekday:'short', day:'numeric', month:'short'}).format(new Date(ms)).replace(/\./g, '')); };
+const remSay = ms => `${remDay(ms)}, ${remClock(ms)}`;
+const remFirst = () => atDay(0,19)-Date.now()>18e5 ? atDay(0,19) : atDay(1,9); // where the wheels start: tonight, or tomorrow morning
+/* set(ms) is called with every turn, in the past too: whoever opened the wheels shows that and does not keep it. done() when they are gone */
+function openWheels(ms, set, done){
+  if(rm) return;
+  const at=Math.ceil((ms>Date.now() ? ms : remFirst())/3e5)*3e5, v=new Date(at), hour=h=>S.lang==='en' ? new Intl.DateTimeFormat('en-US', {hour:'numeric'}).format(new Date(2020,0,1,h)) : h;
+  const cols=[Array.from({length:Math.max(366, dayOf(at)+1)}, (_,i)=>remDay(atDay(i,12))), Array.from({length:24}, (_,h)=>hour(h)), Array.from({length:12}, (_,i)=>String(i*5).padStart(2,'0'))];
+  const val=[dayOf(at), v.getHours(), v.getMinutes()/5];
+  rmp.innerHTML=`<div class="wh">${cols.map((c,i)=>`<div role="spinbutton" tabindex="0" aria-label="${esc(t(['remD','remH','remM'][i]))}">${c.map(x=>`<button tabindex="-1">${esc(x)}</button>`).join('')}</div>`).join('')}</div>${window.Capacitor?.isNativePlatform?.() ? '' : `<p class="rm-hint">${esc(t('remWeb'))}</p>`}`;
+  rm={done}; document.getElementById('phone').classList.add('wheels'); rmp.setAttribute('aria-hidden','false');
+  document.activeElement?.blur?.(); // the keyboard makes room
+  [...rmp.querySelectorAll('.wh > div')].forEach((el,i)=>{
+    const say=()=>{ el.setAttribute('aria-valuenow', val[i]); el.setAttribute('aria-valuetext', cols[i][val[i]]); };
+    const to=k=>el.scrollTo({top:k*WH, behavior:calm() ? 'instant' : 'smooth'});
+    el.scrollTop=val[i]*WH; say();
+    el.onscroll=()=>{ const k=Math.max(0, Math.min(cols[i].length-1, Math.round(el.scrollTop/WH))); if(!rm || k===val[i]) return; val[i]=k; say(); set(atDay(val[0], val[1], val[2]*5)); };
+    el.onclick=e=>{ const k=[...el.children].indexOf(e.target); if(k>=0) to(k); };
+    el.onkeydown=e=>{ const by={ArrowDown:1, ArrowUp:-1}[e.key]; if(by){ e.preventDefault(); to(val[i]+by); } };
+  });
+  set(at);
+}
+function closeWheels(){
+  if(!rm) return;
+  const {done}=rm; rm=null; document.getElementById('phone').classList.remove('wheels'); rmp.setAttribute('aria-hidden','true');
+  done?.(); remSoon();
+}
+document.addEventListener('focusin', e=>{ if(rm && !rmp.contains(e.target) && e.target.matches('input, textarea')) closeWheels(); }); // back to the text: the keyboard returns
+
+/* Android: what is planned with the system is brought in line with the to-dos after every save, so finishing, deleting, restoring
+   or a change made anywhere needs no code of its own. `sig` tells a planned one that is out of date */
+const remPlugin = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.LocalNotifications : null;
+const remId = id => { let h=0x811c9dc5; for(const c of id) h=Math.imul(h^c.charCodeAt(0), 0x01000193); return (h&0x7fffffff)||1; }; // the plugin wants a number
+let remBusy=false, remAgain=false, remTold=false;
+async function remSync(){
+  const ln=remPlugin(); if(!ln || rm) return; // while the wheels turn, nothing is settled yet
+  if(remBusy){ remAgain=true; return; }
+  remBusy=true;
+  try{
+    const now=Date.now(), list=S.tasks.filter(x=>x.remind>now && !x.done).sort((a,b)=>a.remind-b.remind).slice(0,300); // Android allows an app 500 alarms
+    const have=(await ln.getPending()).notifications;
+    if(!list.length && !have.length) return;
+    let may=list.length ? (await ln.checkPermissions()).display : 'granted';
+    if(may.startsWith('prompt')) may=(await ln.requestPermissions()).display;
+    const exact=list.length>0 && (await ln.checkExactNotificationSetting()).exact_alarm==='granted';
+    const want=new Map(may==='granted' ? list.map(x=>[remId(x.id), {x, title:String(tr(x.title)), sig:[x.remind, tr(x.title), S.lang, exact].join('|')}]) : []);
+    const old=have.filter(n=>want.get(n.id)?.sig!==n.extra?.sig), kept=new Set(have.filter(n=>!old.includes(n)).map(n=>n.id));
+    if(old.length) await ln.cancel({notifications:old.map(n=>({id:n.id}))});
+    const add=[...want].filter(([id])=>!kept.has(id));
+    if(add.length){
+      await ln.createChannel({id:'tasks', name:t('remChannel'), importance:4, vibration:true});
+      await ln.registerActionTypes({types:[{id:'task', actions:[{id:'done', title:t('remDone')}, {id:'hour', title:t('remHour')}, {id:'morn', title:t('remMorn')}]}]});
+      await ln.schedule({notifications:add.map(([id,w])=>({id, title:w.title, body:'', channelId:'tasks', actionTypeId:'task', autoCancel:true, foreground:true,
+        isExactNotification:exact, schedule:{at:new Date(w.x.remind), allowWhileIdle:true}, extra:{task:w.x.id, sig:w.sig}}))});
+    }
+    if(list.length && !remTold){ // once per launch at most
+      if(may!=='granted'){ remTold=true; toast(t('remDenied'), '', null, 6000); }
+      else if(!exact && !S.remExact){ remTold=true; S.remExact=true; save(); toast(t('remLate'), t('remAllow'), ()=>ln.changeExactNotificationSetting().then(remSoon).catch(()=>{}), 10000); }
+    }
+  }catch(e){ console.warn('reminders', e); }
+  finally{ remBusy=false; if(remAgain){ remAgain=false; remSoon(); } }
+}
+function remindAgain(x, ms){ x.remind=ms; render(); toast(`${t('remWill')}: ${remSay(ms)}`); }
+function finishTask(x){ if(x.done) return; x.done=true; x.doneAt=Date.now(); render(); toast(doneMsg(x), t('undo'), ()=>{ x.done=false; x.doneAt=null; render(); }); }
+remPlugin()?.addListener('localNotificationActionPerformed', ({actionId, notification:n})=>{ // a button on the reminder, or a tap on it, which only shows the to-do
+  const x=TK(n?.extra?.task); if(!x) return;
+  taskEd?.end(); remPlugin().removeDeliveredNotificationsById?.({ids:[n.id]})?.catch?.(()=>{});
+  if(actionId==='done') return finishTask(x);
+  if(actionId==='hour') return remindAgain(x, Date.now()+36e5);
+  if(actionId==='morn') return remindAgain(x, atDay(1,9));
+  S.tab='projects'; S.openShut=false; pickSpace(x.spaceId||'all');
+  document.querySelector(`#view .task[data-id="${x.id}"]`)?.scrollIntoView({block:'center'});
+});
+/* the web app can't remind while it is closed: it does so while it is open, or when it is opened again */
+let remSeen=Date.now();
+function remTick(){
+  if(document.hidden || taskEd || rm) return;
+  const now=Date.now(), due=S.tasks.filter(x=>!x.done && x.remind>remSeen && x.remind<=now); remSeen=now;
+  if(!due.length) return;
+  if(route().v==='home' && !tpick) render(); // its time turns red
+  if(!remPlugin()){ const x=due.at(-1); toast(String(tr(x.title))+(due.length>1 ? ` +${due.length-1}` : ''), due.length>1 ? '' : t('remDone'), ()=>finishTask(x), 15000); }
+}
+setInterval(remTick, 10000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ remTick(); remSoon(); } });
+
 function deleteTasks(list){
   const gone=S.tasks.map((x,i)=>[i,x]).filter(([,x])=>list.includes(x)); if(!gone.length) return;
   const ids=list.map(x=>x.id); moveCards(ids, ()=>{ S.tasks=S.tasks.filter(x=>!list.includes(x)); toTrash('task', list); render(); });
@@ -3865,7 +3890,7 @@ function settingsSheet(start='main'){
         ${row('language', sqIcon('language', IC.globe), t('language'), LANGS.find(l=>l[0]===S.lang)[1])}
       </div>
       <div class="sgroup">
-        ${row('data', sqIcon('data', IC.database), t('data'), t('dataSub')(S.tasks.length, S.projects.length))}
+        ${row('data', sqIcon('data', IC.database), t('data'), t('dataSub')(S.tasks.length, S.spaces.length))}
       </div>
       <div class="credits"><small>${t('createdBy')}</small><b>Bohdan Filipenko</b><span>Cloud 9 · ${t('version')}</span></div>`,
 
@@ -3901,7 +3926,7 @@ function settingsSheet(start='main'){
       <div class="set-label">${t('stats')}</div>
       <div class="sgroup">
         <div class="srow plain"><span class="txt"><b>${t('tasksN')}</b></span><span class="val">${S.tasks.length}</span></div>
-        <div class="srow plain"><span class="txt"><b>${t('projectsN')}</b></span><span class="val">${S.projects.length}</span></div>
+        <div class="srow plain"><span class="txt"><b>${t('projectsN')}</b></span><span class="val">${S.spaces.length}</span></div>
       </div>
       <div class="set-label">${t('actions')}</div>
       <div class="sgroup">
@@ -3928,7 +3953,7 @@ function settingsSheet(start='main'){
     const rb=$('[data-x="restore"]'); if(rb) rb.onclick=pickBackup;
     const as=$('[data-x="aside"]'); if(as) as.onclick=saveAside;
     const ad=$('[data-x="aside-drop"]'); if(ad) ad.onclick=()=>{ if(!confirm(t('asideAsk'))) return; dropAside(); dir='still'; redraw(); };
-    const rs=$('[data-x="reset"]'); if(rs) rs.onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; dropAside(); S=seed(S, false); closeSheet(); toast(t('erased')); };
+    const rs=$('[data-x="reset"]'); if(rs) rs.onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; dropAside(); S=emptyState(S); closeSheet(); toast(t('erased')); };
   };
   const redraw=()=>{ const sh=document.getElementById('sheet'); render(); sh.innerHTML=`<div class="grabber"></div>`+draw(); bind(sh); };
   // Android back / swipe: a section page goes back to the list first
@@ -4350,7 +4375,7 @@ function readBackup(text){
     bg:typeof x.bg==='string' ? x.bg : '', pat:typeof x.pat==='string' ? x.pat : ''}); // paperOf checks these two
   const task=([id, x])=>({id, title:str(x.title), notes:str(x.notes), projectId:ref(x.projectId), headingId:ref(x.headingId), spaceId:ref(x.spaceId), pinned:!!x.pinned,
     when:['today','evening'].includes(x.when) ? x.when : okDay(x.when)||null, deadline:okDay(x.deadline)||null, tags:Array.isArray(x.tags) ? x.tags.filter(okId) : [],
-    checklist:arr(x.checklist).map(c=>({id:okId(c.id) ? c.id : uid(), text:str(c.text), done:!!c.done})), done:!!x.done, doneAt:num(x.doneAt)||null});
+    checklist:arr(x.checklist).map(c=>({id:okId(c.id) ? c.id : uid(), text:str(c.text), done:!!c.done})), done:!!x.done, doneAt:num(x.doneAt)||null, remind:num(x.remind)||null});
   const notes=ids(arr(d.notes), 'n').map(note), tasks=ids(arr(d.tasks), 't').map(task), used=new Set([...notes, ...tasks].map(x=>x.id));
   return {at:num(f.at), data:{ notes, tasks,
     spaces:ids(arr(d.spaces), 's').map(([id, x])=>({id, name:String(tr(str(x.name))), pinned:!!x.pinned})),
@@ -4404,6 +4429,7 @@ function dupNote(n){
 }
 function dupTask(x){ // the copy stands right under the original; of a finished to-do, it starts afresh on top of the open ones
   const c={...structuredClone(x), id:'t'+uid(), pinned:false, done:false, doneAt:null};
+  if(!(c.remind>Date.now())) c.remind=null;
   if(x.done) c.notes=descLines(x).map(l=>l.c===null ? l.s : '☐ '+l.s).join('\n');
   S.tasks.splice(x.done ? S.tasks.length : S.tasks.indexOf(x), 0, c); S.openShut=false;
   toast(t('dupDone'), t('undo'), ()=>{ S.tasks=S.tasks.filter(q=>q!==c); render(); });
@@ -4717,6 +4743,7 @@ document.getElementById('screen').addEventListener('scroll', e=>{
 const PZ=1;
 addEventListener('resize', ()=>placeLens(false));
 addEventListener('keydown', e=>{ if(e.key==='Escape'){
+  if(rm) return closeWheels();
   if(scan) return closeScan();
   if(dr) return drawPad.querySelector('.dw-pop.on') ? dwColors(false) : closeDraw('cancel');
   if(stylesOn()) return closeStyles();
@@ -4744,6 +4771,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
 
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
+  if(rm) return closeWheels();
   if(taskEd) return taskEd.end();
   if(document.getElementById('menu').classList.contains('on')) return closeMenu();
   if(scan) return closeScan();

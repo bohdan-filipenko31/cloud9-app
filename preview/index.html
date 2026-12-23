@@ -45,7 +45,6 @@
       <option value="home">Заметки</option>
       <option value="note">Заметка</option>
       <option value="projects">Задачи</option>
-      <option value="project">Проект «Презентация»</option>
       <option value="search">Поиск</option>
       <option value="task">Правка задачи</option>
       <option value="settings">Настройки</option>
@@ -61,17 +60,16 @@ const DEVICES = {
   android: { name:'Android (412×915)',    w:412, h:915, top:40, bottom:24, radius:40, camera:[14,14,13] },
   se:      { name:'iPhone SE (375×667)',  w:375, h:667, top:20, bottom:0,  radius:4,  camera:null },
 };
-// screens the "Экран" control opens (ids come from the demo data)
+// screens the "Экран" control opens
 const VIEWS = {
   home:     "S.tab='home'; S.hstack=[{v:'hub'}]",
   note:     "S.tab='home'; S.hstack=[{v:'hub'},{v:'note', id:(S.notes.find(noteHas)||{}).id}]",
   projects: "S.tab='projects'; S.stack=[{v:'home'}]",
-  project:  "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
   search:   "S.tab='search'",
-  task:     "S.tab='projects'; S.stack=[{v:'home'},{v:'project', id:'p4'}]",
+  task:     "S.tab='projects'; S.stack=[{v:'home'}]",
   settings: "S.tab='home'; S.hstack=[{v:'hub'}]",
 };
-const AFTER = { task:"openTask('t11')", settings:'settingsSheet()' };
+const AFTER = { task:"openTask((S.tasks.find(x=>!x.done)||{}).id)", settings:'settingsSheet()' };
 
 const $ = id => document.getElementById(id);
 const pref = (k, def) => localStorage.getItem('cloud9.preview.' + k) ?? def;
