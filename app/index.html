@@ -349,7 +349,7 @@ input,textarea,select{font:inherit;color:inherit}
 @keyframes pop{0%{transform:scale(.3)} 60%{transform:scale(1.15)}}
 /* picking several notes, in the same look as on To-do: a square on every card, a picked one takes the accent's tint,
    the bar gives way to Pin and Delete. The square sits on the date line (in List, in the date's place), so the cards keep their size */
-.picking .dock{opacity:0;visibility:hidden;transition:opacity .2s, visibility 0s .2s}
+.picking .dock{opacity:0;visibility:hidden;transition:none}
 .picking .nrow.new{opacity:.35;pointer-events:none}
 .picking .nrow[data-id]{position:relative}
 .picking .nrow[data-id]::after{content:"";position:absolute;right:11px;bottom:9px;width:24px;height:24px;border-radius:7px;
@@ -362,19 +362,22 @@ input,textarea,select{font:inherit;color:inherit}
 .picking .nrow.picked::before{content:"";position:absolute;z-index:1;right:20px;bottom:17.5px;width:6px;height:10px;box-sizing:border-box;
   border:solid var(--on-accent);border-width:0 2.2px 2.2px 0;transform:rotate(42deg)}
 .picking .nv-list .nrow.picked::before{bottom:auto;top:16px}
-.pick-n{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 /* the bar with the tabs and this one change places: .pick-out takes the usual wait (for the keyboard) off the way back */
 .pick-out :is(.dock, .topbar){transition:opacity .18s}
-.pickbar{display:flex;position:absolute;left:50%;transform:translate(-50%, 26px);opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .16s, transform .2s ease-in, visibility 0s .2s;bottom:calc(max(var(--sab), 8px) + 6px);z-index:51;
-  height:68px;padding:5px;gap:4px;border-radius:24px}
-/* denser than the bar: small words must stay readable over the cards */
+/* the same capsule in the same place: actions where the tabs were, the count in place of the search field, the bin on the right */
+.pickbar{position:absolute;left:14px;right:14px;bottom:calc(max(var(--sab), 8px) + 6px);z-index:51;height:64px;padding:5px;
+  display:flex;align-items:center;border-radius:var(--r-dock);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s, visibility 0s .16s}
+/* denser than the bar: the count must stay readable over the cards */
 .phone .pickbar{background:color-mix(in srgb, var(--sheet) 86%, transparent)}
-.picking .pickbar{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%, 0);transition:opacity .16s, transform .3s cubic-bezier(.2,.8,.2,1)}
-.pickbar button{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:84px;
-  border-radius:19px;font-size:12px;font-weight:600;white-space:nowrap;transition:background .2s, opacity .2s}
+.picking .pickbar{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .16s}
+.pickbar > *{position:relative;z-index:2;display:flex}
+.picking .pickbar > *{animation:pickIn .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes pickIn{from{opacity:0;transform:translateY(8px)}}
+.pickbar i{width:1px;height:30px;margin:0 16px 0 5px;background:var(--line)}
+.pick-n{flex:1;min-width:0;font-size:16px;font-weight:500;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pickbar button{display:grid;place-items:center;width:54px;height:54px;border-radius:var(--r-lens);transition:background .2s, opacity .2s}
 .pickbar button:active{background:var(--lens-bg)}
-.pickbar button:disabled{opacity:.4}
+.pickbar button:disabled{opacity:.34}
 .pickbar button.danger{color:var(--danger)}
 .pickbar svg{width:23px;height:23px}
 .nrow.new{flex-direction:row;align-items:center;gap:8px;padding:14px 15px;background:transparent;
@@ -1198,7 +1201,7 @@ button.srow:active{background:var(--pill)}
     </label>
   </nav>
 
-  <div class="pickbar" id="pickbar"></div>
+  <div class="pickbar" id="pickbar" role="toolbar"><div></div><i></i><span class="pick-n" role="status"></span><div></div></div>
   <div class="ntb" id="ntb"></div>
   <div class="tsp" id="tsp" aria-hidden="true"></div>
   <div class="dr-pad" id="drawPad" aria-hidden="true"></div>
@@ -1353,9 +1356,9 @@ Object.assign(I18N.ru, { noteView:'Вид заметок', vList:'Список',
 Object.assign(I18N.en, { noteView:'Notes view', vList:'List', vCards:'Cards', vWall:'Wall', vGrid:'Grid' });
 Object.assign(I18N.uk, { noteView:'Вигляд нотаток', vList:'Список', vCards:'Картки', vWall:'Стіна', vGrid:'Сітка' });
 /* the menu of a held note */
-Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', reopen:'Вернуть', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
-Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', reopen:'Not done', pinnedN:'Pinned', unpinnedN:'Unpinned' });
-Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', reopen:'Повернути', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
+Object.assign(I18N.ru, { pin:'Закрепить', unpin:'Открепить', toProject:'В проект', noteMoved:'Перенесено', picked:'Выбрано', pickNotesHint:'Отметьте заметки', pickTasksHint:'Отметьте задачи', reopen:'Вернуть', pinnedN:'Закреплено', unpinnedN:'Откреплено' });
+Object.assign(I18N.en, { pin:'Pin', unpin:'Unpin', toProject:'Project', noteMoved:'Moved', picked:'Selected', pickNotesHint:'Select notes', pickTasksHint:'Select to-dos', reopen:'Not done', pinnedN:'Pinned', unpinnedN:'Unpinned' });
+Object.assign(I18N.uk, { pin:'Закріпити', unpin:'Відкріпити', toProject:'У проєкт', noteMoved:'Перенесено', picked:'Вибрано', pickNotesHint:'Позначте нотатки', pickTasksHint:'Позначте завдання', reopen:'Повернути', pinnedN:'Закріплено', unpinnedN:'Відкріплено' });
 /* the menu of an open note */
 Object.assign(I18N.ru, { noteOpts:'Меню заметки', share:'Поделиться', shText:'Текстом', shPic:'Картинкой', shPdf:'PDF', copyText:'Скопировать текст', copied:'Текст скопирован', dup:'Сделать копию', dupShort:'Копия', dupDone:'Копия создана', shareFail:'Не получилось отправить', fileSaved:'Файл сохранён', fileReady:'Файл готов', filePrep:'Готовлю файл…',
   bg_:'Обычный', bg_red:'Красный', bg_yellow:'Жёлтый', bg_green:'Зелёный', bg_blue:'Синий', bg_violet:'Фиолетовый', bgOwn:'Свой цвет', p_:'Чистый', p_lines:'Линейка', p_grid:'Клетка', p_dots:'Точки' });
@@ -3165,7 +3168,7 @@ function topbar(){
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
   const pk = cur.v==='hub' ? picking : cur.v==='home' && tpick && tpick.ids;
   if(pk) return `<div class="grp"><button class="gbtn" data-a="pick-end" aria-label="${t('cancel')}">${IC.close}</button></div>
-    <span class="pick-n" role="status">${t('picked')}: ${pk.size}</span><div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
+    <div class="grp"><button class="gbtn on" data-a="pick-all">${t('all')}</button></div>`;
   if(cur.v==='hub') return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="note-view" aria-label="${t('noteView')}">${IC.vLayout}${IC.vChev}</button></div>`;
   if(cur.v==='home' && Tks().some(x=>!x.done)) return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="task-sort" aria-label="${t('taskSort')}: ${t(TSORT[taskSort()][1])}">${IC.sort}${IC.vChev}</button></div>`;
   return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
@@ -3764,7 +3767,13 @@ function pickTasks(ids){
   document.getElementById('topbar').innerHTML=topbar(); pickSync();
 }
 const tpicked = () => S.tasks.filter(x=>tpick.ids.has(x.id));
-const pickBar = html => { document.getElementById('pickbar').innerHTML=html; };
+/* acts: [attribute, icon, word, enabled]; the last one, the bin, stands on the right. Only icons are seen, the words are for screen readers */
+function pickBar(acts, n, hint){
+  const [left,,num,right]=document.getElementById('pickbar').children;
+  const b=([attr, ic, word, on])=>`<button ${attr} ${ic==='trash'?'class="danger"':''} aria-label="${t(word)}" ${on?'':'disabled'}>${IC[ic]}</button>`;
+  left.innerHTML=acts.slice(0,-1).map(b).join(''); right.innerHTML=b(acts.at(-1));
+  num.textContent = n ? `${t('picked')}: ${n}` : t(hint);
+}
 /* marks what is picked on either tab and swaps the bars. The last words stay in the bar while it slides away */
 function pickSync(){
   const ph=document.getElementById('phone'), was=ph.classList.contains('picking');
@@ -3777,10 +3786,8 @@ function pickSync(){
     const own=!!picking?.has(c.dataset.id); c.classList.toggle('picked', own);
     picking ? c.setAttribute('aria-pressed', own) : c.removeAttribute('aria-pressed'); });
   if(!picking) return;
-  const n=ph.querySelector('.pick-n'); if(n) n.textContent=`${t('picked')}: ${picking.size}`;
-  const off=picking.size?'':'disabled';
-  pickBar(`<button data-a="pick-pin" ${off}>${IC.pin}<span>${t(allPinned()?'unpin':'pin')}</span></button>
-    <button class="danger" data-a="pick-delete" ${off}>${IC.trash}<span>${t('delete')}</span></button>`);
+  const n=picking.size;
+  pickBar([['data-a="pick-pin"','pin',allPinned()?'unpin':'pin',n], ['data-a="pick-delete"','trash','delete',n]], n, 'pickNotesHint');
 }
 const tpickRows = () => [...document.querySelectorAll('#view .fold.open .task')]; // what is folded away is not picked
 function tpickPrune(){ const seen=new Set(tpickRows().map(r=>r.dataset.id)); tpick.ids.forEach(id=>{ if(!seen.has(id)) tpick.ids.delete(id); }); }
@@ -3789,11 +3796,9 @@ function tpickSync(){
   ph.classList.toggle('task-pick', !!tpick);
   document.querySelectorAll('#view .task').forEach(r=>r.classList.toggle('picked', !!tpick?.ids.has(r.dataset.id)));
   if(!tpick) return;
-  const n=ph.querySelector('.pick-n'); if(n) n.textContent=`${t('picked')}: ${tpick.ids.size}`;
-  const list=tpicked(), open=list.filter(x=>!x.done), off=on=>on?'':'disabled'; // only open to-dos can be pinned
-  pickBar(`<button data-p="pin" ${off(open.length)}>${IC.pin}<span>${t(open.length && open.every(x=>x.pinned) ? 'unpin' : 'pin')}</span></button>
-    <button data-p="done" ${off(list.length)}>${IC.done}<span>${t(list.length && !open.length ? 'reopen' : 'done')}</span></button>
-    <button data-p="delete" class="danger" ${off(list.length)}>${IC.trash}<span>${t('delete')}</span></button>`);
+  const list=tpicked(), open=list.filter(x=>!x.done), n=list.length; // only open to-dos can be pinned
+  pickBar([['data-p="pin"','pin',open.length && open.every(x=>x.pinned) ? 'unpin' : 'pin',open.length],
+    ['data-p="done"','done',n && !open.length ? 'reopen' : 'done',n], ['data-p="delete"','trash','delete',n]], n, 'pickTasksHint');
 }
 function tpickDo(what){
   const list=tpicked(), open=list.filter(x=>!x.done), many=list.length>1; tpick=null;
