@@ -1359,13 +1359,16 @@ const LANGS=[['ru','Русский'],['uk','Українська'],['en','Englis
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
 /* no room left, and the backup copy */
-Object.assign(I18N.ru, { fullToast:'Новое не сохраняется', fullMore:'Подробнее', fullText:'Память приложения заполнена. Последние изменения не сохранены и пропадут, когда приложение закроется. Сначала сохраните копию, потом удалите лишние заметки с фото и очистите «Недавно удалённые».',
+Object.assign(I18N.ru, { asideToast:"Часть данных не прочиталась", asideText:"Сохранённые данные не удалось прочитать полностью. Они не удалены: исходная копия лежит отдельно. Сохраните её файлом и попробуйте «Восстановить из копии».", asideLock:"Сохранённые данные не удалось прочитать, а места для второй копии нет. Пока они здесь, новое не сохраняется. Сохраните их файлом, затем удалите.", asideSave:"Сохранить непрочитанные данные", asideDrop:"Удалить непрочитанные данные", asideAsk:"Удалить непрочитанные данные? Это нельзя отменить.",
+  fullToast:'Новое не сохраняется', fullMore:'Подробнее', fullText:'Память приложения заполнена. Последние изменения не сохранены и пропадут, когда приложение закроется. Сначала сохраните копию, потом удалите лишние заметки с фото и очистите «Недавно удалённые».',
   backup:'Резервная копия', buSave:'Сохранить копию', buSaveHint:'Все заметки, задачи и проекты одним файлом', buLoad:'Восстановить из копии', buLoadHint:'Заменит то, что сейчас в приложении',
   buAsk:(d,n,k)=>`Восстановить копию (${d})?\nЗаметок: ${n}, задач: ${k}.\n\nОна заменит всё, что сейчас в приложении.`, buDone:'Копия восстановлена', buBad:'Это не копия Cloud 9', buFull:'Копия не помещается', });
-Object.assign(I18N.en, { fullToast:'Changes aren’t being saved', fullMore:'Details', fullText:'The app’s storage is full. Your latest changes are not saved and will be lost when the app closes. Save a backup first, then delete notes with photos you don’t need and empty Recently Deleted.',
+Object.assign(I18N.en, { asideToast:"Some data couldn’t be read", asideText:"Your saved data couldn’t be read in full. It is not deleted: the original is kept separately. Save it as a file and try restoring it as a backup.", asideLock:"Your saved data couldn’t be read, and there is no room for a second copy. While it is here, nothing new is saved. Save it as a file, then delete it.", asideSave:"Save the unread data", asideDrop:"Delete the unread data", asideAsk:"Delete the unread data? This cannot be undone.",
+  fullToast:'Changes aren’t being saved', fullMore:'Details', fullText:'The app’s storage is full. Your latest changes are not saved and will be lost when the app closes. Save a backup first, then delete notes with photos you don’t need and empty Recently Deleted.',
   backup:'Backup', buSave:'Save a backup', buSaveHint:'All notes, to-dos and projects in one file', buLoad:'Restore from a backup', buLoadHint:'Replaces what is in the app now',
   buAsk:(d,n,k)=>`Restore the backup (${d})?\nNotes: ${n}, to-dos: ${k}.\n\nIt replaces everything in the app now.`, buDone:'Backup restored', buBad:'Not a Cloud 9 backup', buFull:'The backup doesn’t fit', });
-Object.assign(I18N.uk, { fullToast:'Нове не зберігається', fullMore:'Докладніше', fullText:'Пам’ять застосунку заповнена. Останні зміни не збережено, і вони зникнуть, коли застосунок закриється. Спершу збережіть копію, потім видаліть зайві нотатки з фото й очистьте «Нещодавно видалені».',
+Object.assign(I18N.uk, { asideToast:"Частину даних не прочитано", asideText:"Збережені дані не вдалося прочитати повністю. Їх не видалено: початкова копія лежить окремо. Збережіть її файлом і спробуйте відновити як копію.", asideLock:"Збережені дані не вдалося прочитати, а місця для другої копії немає. Поки вони тут, нове не зберігається. Збережіть їх файлом, потім видаліть.", asideSave:"Зберегти непрочитані дані", asideDrop:"Видалити непрочитані дані", asideAsk:"Видалити непрочитані дані? Це не можна скасувати.",
+  fullToast:'Нове не зберігається', fullMore:'Докладніше', fullText:'Пам’ять застосунку заповнена. Останні зміни не збережено, і вони зникнуть, коли застосунок закриється. Спершу збережіть копію, потім видаліть зайві нотатки з фото й очистьте «Нещодавно видалені».',
   backup:'Резервна копія', buSave:'Зберегти копію', buSaveHint:'Усі нотатки, завдання й проєкти одним файлом', buLoad:'Відновити з копії', buLoadHint:'Замінить те, що зараз у застосунку',
   buAsk:(d,n,k)=>`Відновити копію (${d})?\nНотаток: ${n}, завдань: ${k}.\n\nВона замінить усе, що зараз у застосунку.`, buDone:'Копію відновлено', buBad:'Це не копія Cloud 9', buFull:'Копія не вміщується', });
 const tr = v => (v && typeof v === 'object') ? (v[S.lang] ?? v.en) : (v ?? '');
@@ -1637,31 +1640,140 @@ function addSample(){
     for(const k of ['areas','projects','headings','tags','tasks']) S[k]=S[k].filter(x=>!added.has(x));
     S.trash=[...back, ...S.trash.filter(e=>!added.has(e.item))]; render(); }, 6000);
 }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(!s || s.v!==1) return null;
+/* Reads a saved state and brings it up to date. null: it can't be read (cut short, or made by a newer version).
+   Small damage costs only the damaged part, never the rest; hurt says that there was some */
+function readState(raw){
+  let s; try{ s=JSON.parse(raw); }catch{ return null; }
+  if(!s || typeof s!=='object' || s.v>1 || !(Array.isArray(s.tasks) || Array.isArray(s.notes))) return null;
+  let hurt=!Array.isArray(s.tasks) || !Array.isArray(s.notes); s.v=1;
+  for(const k of ['tasks','notes','trash','projects','headings','tags','areas','spaces','links']){
+    const was=s[k], ok=x=>x && typeof x==='object' && (k==='links' || (k==='trash' ? x.item?.id : x.id));
+    s[k]=Array.isArray(was) ? was.filter(ok) : []; if(was && was.length!==s[k].length) hurt=true;
+  }
+  for(const x of [...s.tasks, ...s.trash.filter(e=>e.kind==='task').map(e=>e.item)]) if(!Array.isArray(x.tags)) x.tags=[];
+  for(const k of ['collapsed','filters']) if(!s[k] || typeof s[k]!=='object') s[k]={};
+  const st=(a, first)=>Array.isArray(a) && a.length && a.every(r=>r?.v) ? a : [{v:first}];
+  s.stack=st(s.stack, 'home'); s.hstack=st(s.hstack, 'hub');
   if(s.iconV!==2){ s.icon='auto'; s.theme='system'; s.iconV=2; } // older saves: switch to "follow the phone"
-  if(!s.profile) s.profile={name:'', color:0};
-  if(!s.hstack) s.hstack=[{v:'hub'}];
+  if(typeof s.profile?.name!=='string') s.profile={name:'', color:0};
   delete s.recent; // the Recent list was removed from Home
-  if(!s.notes) s.notes=[];
-  if(!s.trash) s.trash=[];
-  if(s.tab==='inbox') s.tab='home'; // the Inbox tab became Home
-  if(s.tab==='today') s.tab='home'; // Today moved to a Home tile; its tab became the Map
-  if(!s.links) s.links=[];
-  if(!s.spaces) s.spaces=[];
   s.hstack=s.hstack.filter(r=>r.v!=='trash'); // Recently Deleted was a screen of its own, now it is picked like a project
+  if(!s.hstack.length) s.hstack=[{v:'hub'}];
   if(!s.space || (!['all','trash'].includes(s.space) && !s.spaces.some(v=>v.id===s.space))) s.space='all';
-  // the Map and Calendar tabs are gone, and so is Someday: those to-dos simply have no date now
+  // the Inbox, Today, Map and Calendar tabs are gone, and so is Someday: those to-dos simply have no date now
   if(!['home','projects'].includes(s.tab)) s.tab='home'; // Search is never reopened on launch
   delete s.mstack;
   s.tasks.forEach(x=>{ if(x.when==='someday') x.when=null; });
   if(s.stack.some(r=>r.v!=='home' && r.v!=='project')) s.stack=[{v:'home'}];
   if(!I18N[s.lang]) s.lang='en';
-  return s; }catch(e){ return null; } }
+  return {s, hurt};
+}
+/* A save that can't be read is never written over: it is put aside under a key of its own, and Settings → Data offers it as a file.
+   locked: there is no room even for that, so it stays where it is and nothing is saved until the user has dealt with it */
+const ASIDE='cloud9.aside.';
+let last=null, locked=false, asideNew=false; // last: the save as this window last read or wrote it
+const asideKeys = () => Object.keys(localStorage).filter(k=>k.startsWith(ASIDE)).sort();
+const asideText = () => locked ? localStorage.getItem(KEY) : localStorage.getItem(asideKeys().at(-1)||'');
+function putAside(raw, must=true){
+  if(asideKeys().some(k=>localStorage.getItem(k)===raw)) return;
+  const k=ASIDE+Date.now(); asideNew=true;
+  try{ localStorage.setItem(k, raw); return; }catch{ if(!must){ asideNew=false; return; } }
+  try{ localStorage.removeItem(KEY); localStorage.setItem(k, raw); } // two copies don't fit: it is moved instead
+  catch{ try{ localStorage.setItem(KEY, raw); }catch{} locked=true; }
+}
+const asideTell = () => { if(asideNew){ asideNew=false; toast(t('asideToast'), t('fullMore'), ()=>settingsSheet('data'), 10000); } };
+function dropAside(){ if(locked){ localStorage.removeItem(KEY); locked=false; last=null; } asideKeys().forEach(k=>localStorage.removeItem(k)); asideNew=false; }
+function load(){
+  try{ last=localStorage.getItem(KEY); }catch{ return null; }
+  if(last===null) return null;
+  const got=readState(last);
+  if(!got) putAside(last); else if(got.hurt) putAside(last, false);
+  return got?.s || null;
+}
+
+/* ---------- the same app open in two windows ----------
+   Each window holds the whole state, so a plain write would throw away what the other one has done since. Before writing, and when the
+   browser says that the other window has written, the two are joined: `last` tells which side changed what. Things are
+   changed in place, because an open editor or an Undo may be holding them. Where the user is (tab, open note) stays each window's own */
+const OWN=['v','iconV','tab','stack','hstack','space'], LISTS=['notes','tasks','spaces','projects','headings','tags','areas','trash'];
+function same(a, b){ // undefined and a missing field are the same thing
+  if(a===b) return true;
+  if(!a || !b || typeof a!=='object' || typeof b!=='object' || Array.isArray(a)!==Array.isArray(b)) return false;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k=>same(a[k], b[k]));
+}
+function joinItem(kind, m, t, b={}){ // theirs into mine; returns {got: mine has changed, copy: their text, where both wrote in the same place}
+  let got=false, copy=null;
+  const take=k=>{ if(same(m[k], t[k])) return; if(t[k]===undefined) delete m[k]; else m[k]=t[k]; got=true; };
+  const text=kind==='notes' ? ['text','html'] : kind==='tasks' ? ['title','notes'] : [];
+  const theirs=k=>!same(t[k], b[k]), mine=k=>!same(m[k], b[k]);
+  const both=kind==='notes' ? text.some(theirs) && text.some(mine) && text.some(k=>!same(m[k], t[k])) : text.some(k=>theirs(k) && mine(k) && !same(m[k], t[k]));
+  if(both) copy={...t, id:t.id[0]+uid()};
+  for(const k of new Set([...Object.keys(t), ...Object.keys(b)])){
+    if(k==='id' || !theirs(k)) continue;
+    if(k==='updated') m[k]=Math.max(m[k]||0, t[k]||0);
+    else if(both && kind==='notes' && text.includes(k)) continue; // a note's two texts go together
+    else if(!mine(k)) take(k);
+  }
+  return {got, copy};
+}
+function joinState(raw){ // returns null if nothing here has changed, otherwise the ids that have
+  const was=last===null ? null : readState(last)?.s, theirs=raw===null ? null : readState(raw); last=raw;
+  if(raw===null) return null;
+  if(!theirs || theirs.hurt){ putAside(raw); setTimeout(asideTell, 0); return null; } // damaged: what is here stays
+  const t=theirs.s, b=was||{}, ids=new Set(); let got=false;
+  const key=(kind, x)=>kind==='trash' ? x.item.id : x.id;
+  for(const kind of LISTS){
+    const map=a=>new Map((a||[]).map(x=>[key(kind, x), x])), M=map(S[kind]), T=map(t[kind]), B=map(b[kind]), out=[];
+    for(const [id, x] of T){
+      const m=M.get(id), o=B.get(id);
+      if(m){
+        const r=kind==='trash' ? {} : joinItem(kind, m, x, o); out.push(m);
+        if(r.got) ids.add(id); if(r.copy){ out.push(r.copy); ids.add(r.copy.id); }
+      } else if((!o || !same(o, x)) && (kind!=='notes' || noteHas(x))){ out.push(x); ids.add(id); } // new there, or deleted here but changed there
+    }
+    S[kind].forEach((m, i)=>{ // what only this window has: new here, changed here, or an empty note just opened here
+      const id=key(kind, m), o=B.get(id); if(T.has(id)) return;
+      if(o && same(o, m) && !(kind==='notes' && !noteHas(m))){ ids.add(id); return; } // deleted there
+      const before=i ? out.indexOf(S[kind][i-1]) : -1; out.splice(before+1, 0, m);
+    });
+    S[kind]=out;
+  }
+  S.trash=S.trash.filter(e=>!S[e.kind==='note'?'notes':'tasks'].some(x=>x.id===e.item.id)); // kept after all
+  for(const k of new Set([...Object.keys(t), ...Object.keys(b)])){
+    if(OWN.includes(k) || LISTS.includes(k) || same(t[k], b[k]) || !same(S[k], b[k]) || same(S[k], t[k])) continue;
+    if(t[k]===undefined) delete S[k]; else S[k]=t[k];
+    got=true;
+  }
+  if(!['all','trash'].includes(S.space) && !S.spaces.some(v=>v.id===S.space)) S.space='all';
+  return got || ids.size ? ids : null;
+}
+function showJoined(ids){
+  if(!ids) return;
+  if(taskEd) return ids.has(taskEd.id) ? taskEd.end() : undefined; // the list is redrawn when the editing ends
+  const r=route(); if(r.v==='note' && !ids.has(r.id)){ applyTheme(); return; } // the open note is not touched: the caret stays
+  render(); redrawDrawer();
+}
+/* what the other window has saved. Not while a drawing is open: it belongs to the note on the screen, which must not be redrawn. They are joined when it is closed */
+function pull(){
+  if(dr || locked) return;
+  let raw; try{ raw=localStorage.getItem(KEY); }catch{ return; }
+  if(raw!==null && raw!==last) showJoined(joinState(raw));
+}
+addEventListener('storage', e=>{ if(e.key===KEY) pull(); });
+addEventListener('pageshow', e=>{ if(e.persisted) pull(); });
+
 /* false: there is no room left. Unless the caller deals with that itself (quiet), the user is told, and told again until it fits */
 function save(quiet=false){
   clearTimeout(saveT);
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); unsaved=false; clearTimeout(fullT); return true; }
-  catch(e){ if(!quiet && !unsaved){ unsaved=true; clearTimeout(fullT); fullT=setTimeout(warnFull, 60); } return false; }
+  try{
+    if(locked) throw new Error('locked');
+    const now=localStorage.getItem(KEY);
+    if(now!==last && dr) return true; // see pull
+    if(now!==last){ const ids=joinState(now); if(ids) setTimeout(showJoined, 0, ids); if(locked) throw new Error('locked'); }
+    const text=JSON.stringify(S);
+    if(text!==now) localStorage.setItem(KEY, text);
+    last=text; unsaved=false; clearTimeout(fullT); return true;
+  }catch(e){ if(!quiet && !unsaved){ unsaved=true; clearTimeout(fullT); fullT=setTimeout(warnFull, 60); } return false; }
 }
 let unsaved=false, fullT; // unsaved: the last changes are only in memory and go when the app is closed
 function warnFull(){
@@ -1673,7 +1785,7 @@ function warnFull(){
 /* typing in a note saves a moment later: notes may hold photos, and the whole state is written each time */
 let saveT; const saveSoon = () => { clearTimeout(saveT); saveT=setTimeout(save, 400); };
 addEventListener('pagehide', ()=>save());
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
+document.addEventListener('visibilitychange', ()=>{ document.hidden ? save() : pull(); });
 let S = load() || seed(null, false);
 let taskEd = null; // the to-do being edited in the list, see openTask
 
@@ -3596,7 +3708,7 @@ function openTask(id, inNote=false){ // inNote: the tap was on the description
     if(check.contains(e.target)){ const el=find()?.querySelector('.check'); if(el) toggleTask(id, el); }
     else if(del.contains(e.target)) deleteTasks([x]);
   };
-  const me=taskEd={end, seat};
+  const me=taskEd={id, end, seat};
   document.addEventListener('click', tap, true);
   ta.addEventListener('input', ()=>{ x.title=ta.value.replace(/\s*\n\s*/g,' ').trim() || old; saveSoon(); fit(ta); seat(); });
   row.addEventListener('keydown', e=>{
@@ -3775,7 +3887,12 @@ function settingsSheet(start='main'){
         <span class="tick">${S.lang===v?IC.check:''}</span></button>`).join('')}</div>`,
 
     data:()=>head(t('data'))+`
-      ${unsaved?`<div class="set-warn" role="alert">${t('fullText')}</div>`:''}
+      ${unsaved && !locked?`<div class="set-warn" role="alert">${t('fullText')}</div>`:''}
+      ${asideText()!==null?`<div class="set-warn" role="alert">${t(locked?'asideLock':'asideText')}</div>
+      <div class="sgroup" style="margin-top:12px">
+        <button class="srow" data-x="aside">${sqIcon('backup', IC.share)}<span class="txt"><b>${t('asideSave')}</b></span></button>
+        <button class="srow danger" data-x="aside-drop">${sqIcon('erase', IC.trash)}<span class="txt"><b>${t('asideDrop')}</b></span></button>
+      </div>`:''}
       <div class="set-label">${t('backup')}</div>
       <div class="sgroup">
         <button class="srow" data-x="backup">${sqIcon('backup', IC.share)}<span class="txt"><b>${t('buSave')}</b><small>${t('buSaveHint')}</small></span></button>
@@ -3809,7 +3926,9 @@ function settingsSheet(start='main'){
     const demo=$('[data-x="demo"]'); if(demo) demo.onclick=()=>{ closeSheet(); addSample(); };
     const bu=$('[data-x="backup"]'); if(bu) bu.onclick=saveBackup;
     const rb=$('[data-x="restore"]'); if(rb) rb.onclick=pickBackup;
-    const rs=$('[data-x="reset"]'); if(rs) rs.onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; S=seed(S, false); closeSheet(); toast(t('erased')); };
+    const as=$('[data-x="aside"]'); if(as) as.onclick=saveAside;
+    const ad=$('[data-x="aside-drop"]'); if(ad) ad.onclick=()=>{ if(!confirm(t('asideAsk'))) return; dropAside(); dir='still'; redraw(); };
+    const rs=$('[data-x="reset"]'); if(rs) rs.onclick=()=>{ if(!confirm(t('eraseConfirm'))) return; dropAside(); S=seed(S, false); closeSheet(); toast(t('erased')); };
   };
   const redraw=()=>{ const sh=document.getElementById('sheet'); render(); sh.innerHTML=`<div class="grabber"></div>`+draw(); bind(sh); };
   // Android back / swipe: a section page goes back to the list first
@@ -4212,10 +4331,16 @@ async function saveBackup(){
   try{ await sendFile(blob, `Cloud 9 ${iso(new Date())}.json`, 'Cloud 9'); }
   catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } }
 }
+/* the save that couldn't be read, exactly as it was. If its lists are whole, readBackup takes it like any backup */
+async function saveAside(){
+  try{ await sendFile(new Blob([asideText()], {type:'application/json'}), `Cloud 9 unread ${iso(new Date())}.json`, 'Cloud 9'); }
+  catch(e){ if(e?.name!=='AbortError'){ console.warn(e); toast(t('shareFail')); } }
+}
 /* the file comes from outside: every field is checked, as ids and dates go straight into the page. A note's html is cleaned when it is opened.
    Returns null if it is not a backup */
 function readBackup(text){
   let f; try{ f=JSON.parse(text); }catch{ return null; }
+  if(f && !f.app && f.v>=1) f={app:'cloud9', backup:1, data:f}; // a save put aside, see saveAside
   const d=f?.data, arr=v=>Array.isArray(v) ? v.filter(x=>x && typeof x==='object') : [];
   if(f?.app!=='cloud9' || f.backup!==1 || !Array.isArray(d?.notes) || !Array.isArray(d.tasks)) return null;
   const okId=v=>typeof v==='string' && /^[\w-]{1,40}$/.test(v), ref=v=>okId(v) ? v : null, num=v=>Number.isFinite(v) && Math.abs(v)<=864e13 ? v : 0; // 864e13: the last day a Date can hold
@@ -4243,7 +4368,7 @@ function pickBackup(){
     const f=inp.files[0]; if(!f) return;
     let b=null; try{ b=readBackup(await f.text()); }catch(e){ console.warn(e); }
     if(!b) return toast(t('buBad'), '', null, 5000);
-    const day=new Intl.DateTimeFormat(locale(), {day:'numeric', month:'long', year:'numeric'}).format(new Date(b.at));
+    const day=new Intl.DateTimeFormat(locale(), {day:'numeric', month:'long', year:'numeric'}).format(new Date(b.at||f.lastModified));
     if(!confirm(t('buAsk')(day, b.data.notes.length, b.data.tasks.length))) return;
     const was=S; closeSheet();
     S={...S, ...b.data, links:[], collapsed:{}, filters:{}, space:'all', tab:'home', stack:[{v:'home'}], hstack:[{v:'hub'}]};
@@ -4638,6 +4763,7 @@ if('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && lo
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
+asideTell();
 syncLauncherIcon(); // also brings the home-screen icon in line with an icon picked before it could follow
 window.splashDone?.();
 </script>
