@@ -13,11 +13,11 @@ for(const width of [320,390,430]){
  assertSize.deepEqual(await composer.boundingBox(),box);
 }
 await p.setViewportSize({width:390,height:844});
-await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
+await click('[data-act=menu]');await click('[data-act=new-chat]');await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
 const assert=require('node:assert/strict'),state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
 assert.equal((await state()).tasks.length,2);
-await click('[data-check]');await p.reload();assert((await state()).tasks[0].done);
-await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
+await click('[data-check]');await p.reload();assert((await state()).tasks[0].done);await click('[data-act=menu]');await click('[data-chat]');await p.waitForSelector('.bubble');
+await click('[data-act=menu]');await click('[data-dest=home]');await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
 const session=await p.context().newCDPSession(p);
 async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
 await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await swipe(60,50);await p.waitForSelector('.drawer[open]');await shot('studio-sidebar');
@@ -25,14 +25,11 @@ await click('[data-dest=tasks]');assert.equal(await p.locator('#list .row').coun
 await click('[data-act=menu]');await click('[data-dest=projects]');assert.equal(await p.locator('#list .row').count(),1);
 await click('[data-act=menu]');await click('[data-dest=focus]');await click('[data-minutes="30"]');await shot('studio-focus');
 await p.fill('#minutes','40');await click('[data-act=run]');await p.waitForTimeout(1100);
-await click('[data-act=chat]');await p.waitForSelector('.ongoing');await p.reload();await click('.ongoing');
+await click('[data-act=menu]');await click('[data-dest=home]');await p.waitForSelector('.ongoing');await p.reload();await click('.ongoing');
 assert.match(await p.locator('.dial strong').innerText(),/^39:/);
 await click('[data-act=run]');await click('[data-act=reset]');assert.equal(await p.locator('.dial strong').innerText(),'40:00');
-await click('[data-act=recorder]');await click('[data-act=record]');await p.waitForSelector('[data-act=stop]');
-await p.waitForTimeout(1300);await click('[data-act=stop]');await p.waitForSelector('.clip audio');await shot('studio-recorder');
-await p.reload();await click('[data-act=recorder]');await p.waitForSelector('.clip audio');
-await p.locator('.clip audio').evaluate(el=>el.play());await p.waitForTimeout(250);assert(await p.locator('.clip audio').evaluate(el=>el.currentTime>0));
-p.once('dialog',d=>d.accept());await click('[data-act=removeClip]');await p.waitForSelector('.clip',{state:'detached'});
+await click('[data-act=menu]');await click('.drawer summary');await click('[data-act=recorder]');await p.waitForSelector('#clips');
+assert.equal(await p.locator('[data-act=record]').count(),0);
 await click('[data-act=menu]');await click('[data-dest=notes]');
 await p.fill('section input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
 await click('[data-act=pin]');assert((await state()).notes[0].pinned);
@@ -51,7 +48,7 @@ await p.context().route('https://ru.wikipedia.org/**',r=>r.fulfill({json:{query:
 await click('[data-act=ask]');await p.fill('#wiki input','Пример');await click('#wiki button');await click('#results button');assert((await state()).notes[0].text.includes('Тестовый текст'));
 }
 await click('[data-act=back]');
-await click('[data-act=chat]');
+await click('[data-act=menu]');await click('[data-act=new-chat]');
 await p.fill('#chat textarea','Задача: Тест');await p.press('#chat textarea','Enter');
 await p.locator('section .row').last().click();await click('[data-act=trash]');await click('[data-act=confirmTrash]');
 assert.equal((await state()).tasks.length,2);
