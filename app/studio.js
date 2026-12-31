@@ -77,7 +77,7 @@ function finishAssistantSetup(){
  S.assistant={...assistantState(value,S.lang),setupComplete:true};
  if(!save(true)){S.assistant=previous;message(t('assistantSaveError'));return}
  assistantSetup=null;
- if(initial){activeChat=null;draft='';navigate('chat')}
+ if(initial){activeChat=null;draft='';navigate('home')}
  else draw();
 }
 function assistantBack(){
@@ -86,7 +86,7 @@ function assistantBack(){
  else window.Capacitor?.Plugins?.App?.exitApp();
 }
 const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes'],pins:['Избранное','pin']};
-let tab='chat',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
+let tab='home',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
 if(current)tab='library';
 const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
 const find=id=>records().find(r=>r.x.id===id);
@@ -135,9 +135,56 @@ function conversations(){
  return [...chats.values()].reverse();
 }
 function composer(){return `<form id="chat">${btn('new','Создать','plus')}<textarea rows="1" placeholder="${tab==='chat'?'Сообщение…':'Задача или заметка…'}" aria-label="Сообщение">${esc(draft)}</textarea>${btn('voice','Диктовка','mic')}<button type="submit" class="green" aria-label="Отправить">${icon('send')}</button></form>`}
+let greetingIndex=0, homeMessage='', awayAt=0;
+function greeting(){
+ const hour=new Date().getHours();
+ const hello=hour<5?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер';
+ return homeMessage||[hello+'!', 'С чего начнём?', 'Что на уме?', 'Что запишем?', 'Какие планы?'][greetingIndex%5];
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){awayAt=Date.now();stopDictation();return}
+ if(awayAt&&Date.now()-awayAt>=900000){
+  homeMessage='С возвращением!';
+  if($('.dashboard'))draw();
+ }
+});
 function home(){
- const tiles=['tasks','projects','notes','pins'];
- return `<header>${btn('menu','Меню','menu')}<h2>Cloud 9</h2>${btn('search','Поиск','search')}</header><main><div class="day"><div><small>Сегодня</small><h1>Мой день</h1></div>${assistantButton(true)}</div><div class="home-grid">${tiles.map(k=>`<button class="${k}" data-dest="${k}"><span>${icon(groups[k][1])}<small>${records().filter(r=>k==='pins'?r.x.pinned:r.kind===k).length}</small></span>${groups[k][0]}</button>`).join('')}</div>${list()}</main>`;
+ const today=dayISO(0);
+ const due=x=>['today','evening'].includes(x.when)?today:isDate(x.when)?x.when:'9999';
+ const tasks=S.tasks.filter(x=>!x.done).sort((a,b)=>due(a).localeCompare(due(b)));
+ const [first,...rest]=tasks;
+ const project=first&&S.projects.find(p=>p.id===first.projectId);
+ const set=project?children(project.id):S.tasks;
+ const done=set.filter(x=>x.done).length;
+ const recent=conversations()[0];
+ const date=new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});
+ const when=x=>x.when==='evening'?'Сегодня вечером':due(x)==='9999'?'Без даты':due(x)===today?'Сегодня':due(x)===dayISO(1)?'Завтра':due(x).split('-').reverse().join('.');
+ const homeTask=x=>taskLine({...x,when:x.when?when(x):''});
+ const folder=project?esc(tr(project.title)):first?'На очереди':'Мой день';
+ const caption=first?when(first):S.tasks.length?'Все задачи выполнены':'Добавь задачу или надиктуй планы';
+ return `<header>${btn('menu','Меню','menu')}<h2>Cloud 9</h2>${btn('search','Поиск','search')}</header>
+ <main class="dashboard">
+ <div class="orbit-art"><svg class="sky" viewBox="0 0 390 136">
+<path d="M-25 76 C60 174 96 10 119 58 S39 117 113 99 S252 10 282 60 S301 136 418 31" fill="none" stroke="currentColor" stroke-dasharray="3.5 5" stroke-linecap="round"/>
+<g class="stars" fill="currentColor"><path d="M65 27q1 10 10 10-9 1-10 10-1-9-10-10 9 0 10-10M325 92q1 8 8 8-7 1-8 8-1-7-8-8 7 0 8-8"/><circle cx="98" cy="116" r="1.7"/><circle cx="302" cy="22" r="2"/><circle cx="27" cy="63" r="1.5"/><circle cx="261" cy="112" r="2"/></g>
+<circle fill="#aa96e5" cx="326" cy="80" r="4"/><circle fill="#a5cb76" cx="36" cy="99" r="5"/>
+<g class="space"><ellipse transform="rotate(-16 196 70)" cx="196" cy="70" rx="152" ry="33" stroke="#ada2e3" opacity=".55" fill="none"/><circle cx="335" cy="26" r="3" fill="#e1d5ff"/><circle fill="#f3edfe" cx="101" cy="15" r="1.6"/><circle fill="#e1d5ff" cx="19" cy="27" r="1"/><circle fill="#c7ed98" cx="67" cy="119" r="2.7"/></g>
+</svg>${assistantButton()}</div>
+ <h1>${esc(greeting())}</h1>
+ <p class="home-date">${date} · ${tasks.length?'Осталось дел: '+tasks.length:'На связи '+esc(S.assistant.name)}</p>
+ <button class="dictate" data-act="voice">${icon('wave')}Диктовать</button>
+ <div class="next-card">
+ <button class="folder-tab" ${project?'data-open="'+esc(project.id)+'"':'data-dest="tasks"'}>${icon('folder')}<span>${folder}</span></button>
+ <div class="next-body">
+ ${first?homeTask(first):`<button class="first-task" data-kind="tasks">${icon('plus')}${S.tasks.length?'Новая задача':'Добавить задачу'}</button>`}
+ <small>${caption}</small>
+ <div class="home-actions"><button data-act="focus">${icon('focus')}Фокус · ${clock.minutes} мин</button>
+ ${set.length?`<div>${done} из ${set.length}<progress max="${set.length}" value="${done}" aria-label="Выполнено"></progress></div>`:''}</div>
+ </div></div>
+ <div class="home-heading"><h2>${rest.length?'Дальше':'Быстрый доступ'}</h2><button data-dest="tasks">Все дела ${icon('right')}</button></div>
+ ${rest.length?rest.slice(0,2).map(homeTask).join(''):`<div class="shortcuts"><button data-dest="projects">${icon('folder')}Проекты</button><button data-dest="notes">${icon('notes')}Заметки</button></div>`}
+ <button class="last-chat" ${recent?'data-chat="'+esc(recent.id)+'"':'data-act="new-chat"'}>${icon('chat')}<span><small>${recent?'Продолжить чат':esc(S.assistant.name)}</small>${recent?esc(recent.title):'Начать чат'}</span>${icon('right')}</button>
+ </main>`;
 }
 function chat(){
  const history=chatHistory().filter(m=>chatKey(m)===activeChat);
@@ -203,6 +250,8 @@ function openStudioSettings(){
  sheet.showModal();
 }
 function draw(){
+ if(recognizer)stopDictation();
+ page.classList.toggle('home-screen',tab==='home'&&!current&&!locked&&!assistantSetup&&S.assistant.setupComplete);
  syncStudioTheme();
  if(locked){
  page.classList.remove('assistant-setup');
@@ -261,6 +310,8 @@ function create(text){
  if(!raw.trim())return message('Напишите текст заметки');
  x={...base,id:'n'+uid(),text:raw,html:plainToHtml(raw.split('\n').slice(1).join('\n'))};S.notes.push(x);
  }
+ if(tab==='home'&&!current){tab='chat';activeChat=null}
+ homeMessage='';greetingIndex++;
  const chatId=tab==='chat'?(activeChat||=uid()):uid();
  S.studioChat=[...chatHistory(),{text,id:x.id,chatId}];
  if(commit()){draft='';if(tab!=='chat'||current)message('Сохранено');}draw();
@@ -353,19 +404,100 @@ function ask(r){
  finally{form.querySelector('button').disabled=false}
  };
 }
+let meter;
+function clearMeter(){
+ if(meter){
+  cancelAnimationFrame(meter.frame);
+  meter.stream?.getTracks().forEach(track=>track.stop());
+  meter.ctx?.close().catch(()=>{});
+  meter=null;
+ }
+ const button=$('.dictate');
+ if(button){
+  button.innerHTML=icon('wave')+'Диктовать';
+  button.removeAttribute('aria-label');
+ }
+ $('#chat [data-act=voice]')?.classList.remove('listening');
+}
+function stopDictation(){
+ const rec=recognizer;
+ recognizer=null;
+ clearMeter();
+ rec?.abort();
+}
+async function showWave(rec){
+ const button=$('.dictate');
+ if(!button)return;
+ button.setAttribute('aria-label','Остановить диктовку');
+ button.innerHTML='<svg class="soundwave" viewBox="0 0 148 30"><path d="M2 15H146"/></svg><i></i>';
+ const line=button.querySelector('path');
+ const state=meter={};
+ let volume=0,previous=performance.now(),phase=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function paint(time){
+  if(meter!==state)return;
+  const dt=Math.min(60,time-previous);
+  previous=time;
+  let level=rec.speaking ? .52 : 0;
+  if(state.samples){
+   state.analyser.getFloatTimeDomainData(state.samples);
+   let sum=0;
+   for(const sample of state.samples)sum+=sample*sample;
+   level=Math.min(1,Math.sqrt(Math.max(0,Math.sqrt(sum/state.samples.length)-.003)*8));
+  }
+  volume+=(level-volume)*(1-Math.exp(-dt/(level>volume?50:165)));
+  if(!reduced)phase+=dt*(.0018+.006*volume);
+  let d='';
+  for(let i=0;i<=72;i++){
+   const u=i/72;
+   const y=15+(1.1+12*volume)*Math.sin(Math.PI*u)**1.4*Math.sin(6*Math.PI*u-phase);
+   d+=(i?'L':'M')+(2+i*2)+' '+y.toFixed(2);
+  }
+  line.setAttribute('d',d);
+  state.frame=requestAnimationFrame(paint);
+ }
+ state.frame=requestAnimationFrame(paint);
+ try{
+  state.ctx=new AudioContext();
+  await state.ctx.resume();
+  if(meter!==state)return;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(meter!==state){stream.getTracks().forEach(t=>t.stop());return}
+  state.stream=stream;
+  state.analyser=state.ctx.createAnalyser();
+  state.ctx.createMediaStreamSource(stream).connect(state.analyser);
+  state.samples=new Float32Array(state.analyser.fftSize);
+ }catch{
+  // Speech events still drive the wave if Web Audio is unavailable.
+  state.stream?.getTracks().forEach(t=>t.stop());
+ }
+}
+window.addEventListener('pagehide',stopDictation);
 function voice(){
- if(recognizer){recognizer.stop();return}
+ if(recognizer){recognizer.stop();clearMeter();return}
  const API=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!API)return message('Используйте микрофон экранной клавиатуры');
  const rec=new API();rec.lang='ru-RU';
- rec.onresult=e=>{draft=(draft+' '+e.results[0][0].transcript).trim();draw()};
- rec.onerror=()=>message('Диктовка недоступна. Используйте микрофон клавиатуры.');
- rec.onend=()=>{recognizer=null;$('[data-act=voice]')?.classList.remove('listening')};
- try{rec.start();recognizer=rec;$('[data-act=voice]').classList.add('listening')}catch{message('Не удалось включить микрофон')}
+ rec.onspeechstart=()=>rec.speaking=true;
+ rec.onspeechend=()=>rec.speaking=false;
+ rec.onresult=e=>{
+  if(rec!==recognizer)return;
+  draft=(draft+' '+e.results[0][0].transcript).trim();
+  $('#chat textarea').value=draft;fitDraft();
+ };
+ rec.onerror=e=>{
+  if(rec===recognizer&&e.error!=='aborted')message('Диктовка недоступна. Используйте микрофон клавиатуры.');
+ };
+ rec.onend=()=>{if(rec===recognizer){recognizer=null;clearMeter()}};
+ try{
+  rec.start();recognizer=rec;
+  $('#chat [data-act=voice]')?.classList.add('listening');
+  showWave(rec);
+ }catch{message('Не удалось включить микрофон')}
 }
 function navigate(to){
  if(sheet.open)closeSheet();
- recognizer?.abort();
+ if(to==='home'&&tab!=='home'){homeMessage='';greetingIndex++}
  parentView=null;tab=groups[to]?'library':to;current=null;query='';group=groups[to]?to:'';if(to!=='chat')activeChat=null;draw()
 }
 let parentView=null;
@@ -374,7 +506,7 @@ function back(){
  if(assistantSetup)return assistantBack();
  if(current){current=parentView;parentView=null}
  else if(query)query='';
- else if(tab!=='chat'||activeChat!==null){activeChat=null;return navigate('chat')}
+ else if(tab!=='home')return navigate('home')
  else return window.Capacitor?.Plugins?.App?.exitApp();
  draw();
 }
@@ -387,7 +519,10 @@ root.addEventListener('input',e=>{
 root.addEventListener('change',e=>{
  if(e.target.dataset.check){
  const x=find(e.target.dataset.check).x;
- x.done=e.target.checked;x.doneAt=x.done?Date.now():null;x.updated=Date.now();commit();draw();
+ x.done=e.target.checked;x.doneAt=x.done?Date.now():null;x.updated=Date.now();
+ if(x.done===true)homeMessage=S.tasks.some(task=>!task.done)?'Готово! Что дальше?':'Все дела сделаны!';
+ else homeMessage='';
+ commit();draw();
  }
 });
 root.addEventListener('keydown',e=>{
@@ -410,6 +545,7 @@ root.addEventListener('submit',e=>{
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset,r=current&&find(current);
+ if(recognizer&&d.act!=='voice')stopDictation();
  if(assistantSetup&&!locked){
   if(d.assistantName!==undefined){$('#assistant-name-input').value=d.assistantName;updateAssistantName(d.assistantName)}
   else if(d.assistantCharacter!==undefined){assistantSetup.value.character=d.assistantCharacter;updateAssistantAppearance()}
@@ -500,7 +636,7 @@ function settleDrawer(target){
 }
 stage.addEventListener('pointerdown',e=>{
  suppressDrawerClick=false;
- if(!e.isPrimary||e.button!==0||assistantSetup||current||(sheet.open&&!drawerOpen())||e.target.closest('input,textarea,audio'))return;
+ if(!e.isPrimary||e.button!==0||assistantSetup||current||(sheet.open&&!drawerOpen())||e.target.closest('input:not([data-check]),textarea,audio'))return;
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,initial:drawerProgress,moving:false,menu:drawerOpen()};
 });
 stage.addEventListener('pointermove',e=>{
@@ -526,7 +662,7 @@ function endSwipe(e){
   const flick=e.type!=='pointercancel'&&Math.abs(dx)>18&&Math.abs(dx)/Math.max(1,e.timeStamp-gesture.time)>.45;
   settleDrawer(flick?Number(dx>0):Number(drawerProgress>.5));
  }else if(e.type!=='pointercancel'&&Math.abs(dx)>Math.max(48,Math.abs(dy)*1.5)){
-  if(dx>0)navigate('chat');
+  if(dx>0)navigate('home');
   else if(tab==='chat'||tab==='home')navigate('notes');
  }
 }
