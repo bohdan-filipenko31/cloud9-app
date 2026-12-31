@@ -1,12 +1,12 @@
 # Cloud 9
 
-[**Открыть Cloud 9 в браузере**](https://bohdan-filipenko31.github.io/cloud9-app/) · [**Скачать тестовый APK в ZIP**](https://github.com/bohdan-filipenko31/cloud9-app/actions/runs/52959920303/artifacts/18328625353)
+[**Открыть Cloud 9 в браузере**](https://bohdan-filipenko31.github.io/cloud9-app/) · [**Скачать тестовый APK в ZIP**](https://github.com/bohdan-filipenko31/cloud9-app/actions/runs/52961278509/artifacts/18327944025)
 
 В Cloud 9 можно создать проект из сообщения, отмечать задачи, искать заметки и добавлять в них фрагменты статей со ссылками на Википедию. Попробуйте «Создать проект с задачами» в чате, отправьте пример и перейдите свайпом в «Заметки».
 
 Клауди разбирает команды по шаблонам. Диктовка зависит от браузера. Данные хранятся локально. Корзина и резервные копии доступны через меню чата.
 
-Для [тестовой сборки Android №72](https://github.com/bohdan-filipenko31/cloud9-app/actions/runs/52959920303) войдите в GitHub, скачайте архив и распакуйте его на телефоне. Откройте `Cloud9-1.3.0-test.72.apk`. Ссылка на архив временная. В разделе Releases пока доступна предыдущая стабильная версия.
+Для [тестовой сборки Android №74](https://github.com/bohdan-filipenko31/cloud9-app/actions/runs/52961278509) войдите в GitHub, скачайте архив и распакуйте его на телефоне. Откройте `Cloud9-1.3.0-test.74.apk`. Ссылка на архив временная. В разделе Releases пока доступна предыдущая стабильная версия.
 
 Один код на все платформы: веб-приложение в `app/`. На Android оно упаковано в APK с помощью [Capacitor](https://capacitorjs.com), на iPhone ставится как PWA прямо из Safari.
 
