@@ -991,7 +991,7 @@ function settleDrawer(target){
   paintDrawer(initial+(target-initial)*(1-(1-t)**3));
   if(t<1)drawerFrame=requestAnimationFrame(tickFrame);
   else if(target===0){closeSheet();page.querySelector('[data-act=menu]')?.focus({preventScroll:true})}
-  else {page.inert=true;shade.hidden=false;sheet.querySelector('[data-act=close]')?.focus({preventScroll:true})}
+  else {page.inert=true;shade.hidden=false;(sheet.querySelector('[aria-current=page]')||sheet.querySelector('.drawer-nav-item')).focus({preventScroll:true})}
  }
  drawerFrame=requestAnimationFrame(tickFrame);
 }
@@ -1050,7 +1050,7 @@ function sidebar(interactive=false){
   return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:''}</button>`;
  };
  sheet.className='drawer';
- sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
+ sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>Cloud 9</h2></header>
  <nav class="drawer-navigation" aria-label="Разделы">
  ${navItem('home')}
  <section><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
