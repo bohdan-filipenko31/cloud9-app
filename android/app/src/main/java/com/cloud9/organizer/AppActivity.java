@@ -31,6 +31,7 @@ public class AppActivity extends BridgeActivity {
 
         registerPlugin(AppIconPlugin.class);
         registerPlugin(ShareNotePlugin.class);
+        registerPlugin(ChatShortcutPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

@@ -18,7 +18,9 @@ const icons={
  folder:'M2 5h8l2 3h10v12H2Z M3 11h18',check:'M4 4h16v16H4Z M8 12l3 3 6-7',
  pin:'M6 3h12v18l-6-4-6 4Z',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',
- send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4',tick:'M5 12l4 4L19 6',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',screen:'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 16v4M8 20h8',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',right:'M9 5l7 7-7 7'
+ send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4',tick:'M5 12l4 4L19 6',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',screen:'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 16v4M8 20h8',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',right:'M9 5l7 7-7 7',
+ more:'M5 12h.01M12 12h.01M19 12h.01',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',tack:'M9 3h6l-1 7 4 4H6l4-4ZM12 14v7',untack:'M9 3h6l-1 7 4 4H6l4-4ZM12 14v7M4 4l16 16',
+ phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM12 8v6M9 11h6',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',save:'M12 3v12M8 11l4 4 4-4M4 20h16',load:'M12 15V3M8 7l4-4 4 4M4 20h16'
 };
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
@@ -132,8 +134,12 @@ function conversations(){
   const c=chats.get(id)||{id,title:id==='legacy'?'Предыдущие чаты':title||'Чат'};
   chats.delete(id);chats.set(id,c);
  }
- return [...chats.values()].reverse();
+ return [...chats.values()].reverse().map(c=>({...c,...chatInfo(c.id)})).sort((a,b)=>!!b.pinned-!!a.pinned);
 }
+// What the user has set for a chat: {pinned, projectId}. The messages themselves stay in S.studioChat.
+const chatInfo=id=>S.studioChats&&Object.hasOwn(S.studioChats,id)?S.studioChats[id]:{};
+function setChat(id,change){S.studioChats={...S.studioChats,[id]:{...chatInfo(id),...change}};return commit()}
+const chatRow=c=>`<button data-chat="${esc(c.id)}" aria-current="${tab==='chat'&&activeChat===c.id?'page':'false'}">${icon(c.pinned?'tack':'chat')}<span>${esc(c.title)}</span></button>`;
 function composer(){return `<form id="chat">${btn('new','Создать','plus')}<textarea rows="1" placeholder="${tab==='chat'?'Сообщение…':'Задача или заметка…'}" aria-label="Сообщение">${esc(draft)}</textarea>${btn('voice','Диктовка','mic')}<button type="submit" class="green" aria-label="Отправить">${icon('send')}</button></form>`}
 function home(){
  const tiles=['tasks','projects','notes','pins'];
@@ -141,17 +147,115 @@ function home(){
 }
 function chat(){
  const history=chatHistory().filter(m=>chatKey(m)===activeChat);
- const title=conversations().find(c=>c.id===activeChat)?.title||'Новый чат';
- return `<header>${btn('menu','Меню','menu')}<h2 class="chat-title">${esc(title)}</h2>${btn('search','Поиск','search')}</header><main>${history.length?history.map(m=>{
+ const title=conversations().find(c=>c.id===activeChat)?.title;
+ const more=btn('chat-menu','Действия с чатом','more','chat-more');
+ const header=!title?btn('menu','Меню','menu')+'<span></span>'+more:chatFind!==null?`<label class="search">${icon('search')}<input id="chat-find" type="text" enterkeyhint="search" autocomplete="off" placeholder="Найти в чате" aria-label="Найти в чате" value="${esc(chatFind)}"><small aria-live="polite"></small></label>${btn('find-prev','Предыдущее совпадение','up')}${btn('find-next','Следующее совпадение','down')}${btn('find-close','Закрыть поиск','close')}`:
+ `${btn('menu','Меню','menu')}<h2 class="chat-title">${esc(title)}</h2>${more}`;
+ return `<header class="${title&&chatFind!==null?'chat-find':''}">${header}</header><main>${history.length?history.map(m=>{
  const r=find(m.id);
  return `<div class="bubble">${esc(m.text)}</div><div class="reply">${cloud()}${unsavedStudio?'Есть несохранённые изменения':r?'Сохранено':'Запись недоступна'}</div>${r?row(r)+(r.kind==='projects'?children(r.x.id).map(taskLine).join(''):''):''}`;
  }).join(''):`<div class="welcome">${assistantButton()}<h1>${esc(t('assistantWelcome')(S.assistant.name))}</h1><p>${t('assistantHelp')}</p><button data-example="Проект «Новый сайт». Завтра подготовить макеты, а в пятницу в 15:00 созвониться с командой">${icon('folder')}Создать проект с задачами</button><button data-example="Задача: купить кофе завтра">${icon('check')}Добавить задачу</button></div>`}</main>`;
+}
+function projectChats(id){
+ const chats=conversations().filter(c=>c.projectId===id);
+ return chats.length?`<h2>Чаты</h2><div class="chat-history">${chats.map(chatRow).join('')}</div>`:'';
+}
+// A new chat has nothing to send, search or delete yet, but it can already be pinned or put in a project: that shows with its first message.
+const chatStarted=()=>chatHistory().some(m=>chatKey(m)===activeChat);
+function openChatMenu(){
+ const empty=chatStarted()?'':' disabled';
+ const {pinned,projectId}=chatInfo(activeChat);
+ if(sheet.open)closeSheet();
+ const item=(act,key,label,cls='',off='')=>`<button type="button" data-act="${act}" class="${cls}"${off}>${icon(key)}<span>${label}</span></button>`;
+ sheet.className='chat-menu';
+ sheet.innerHTML=item('chat-share','share','Поделиться','',empty)+item('chat-pin',pinned?'untack':'tack',pinned?'Открепить чат':'Закрепить чат')+
+ item('chat-project','folder',P(projectId)?'Изменить проект':'Добавить в проект')+item('chat-find','search','Найти в чате','',empty)+
+ item('chat-shortcut','phone','Добавить на главный экран','',empty)+'<hr>'+item('chat-delete','bin','Удалить','danger',empty);
+ sheet.showModal();
+}
+async function shareChat(){
+ const text=chatHistory().filter(m=>chatKey(m)===activeChat).map(m=>m.text).join('\n\n');
+ const title=conversations().find(c=>c.id===activeChat).title;
+ try{
+  if(window.Capacitor?.isNativePlatform?.())return await window.Capacitor.Plugins.ShareNote.share({title,text});
+  if(navigator.share)return await navigator.share({text});
+  await copyText(text);message('Чат скопирован');
+ }catch(e){if(e?.name!=='AbortError')message('Не удалось поделиться чатом')}
+}
+function pickChatProject(){
+ const at=P(chatInfo(activeChat).projectId)?.id;
+ modal(`<h2>Проект для чата</h2><div class="chat-projects">${S.projects.map(p=>`<button type="button" data-chat-project="${esc(p.id)}" aria-pressed="${p.id===at}">${icon('folder')}<span>${esc(tr(p.title))}</span>${p.id===at?icon('tick'):''}</button>`).join('')}</div>
+ ${at?'<button type="button" class="chat-unproject" data-chat-project="">Убрать из проекта</button>':''}
+ <form id="chat-project"><input required maxlength="120" placeholder="Новый проект" aria-label="Название нового проекта" autocomplete="off"><button class="green">Создать и добавить</button></form>`);
+}
+function putChatInProject(id){
+ closeSheet();
+ activeChat||=uid();
+ if(setChat(activeChat,{projectId:id||null}))message(id?`Чат в проекте «${tr(P(id).title)}»`:'Чат убран из проекта');
+}
+async function addChatShortcut(){
+ const plugin=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.ChatShortcut;
+ if(!plugin)return message('Ярлык чата можно добавить только в приложении для Android',null,null,5000);
+ try{await plugin.add({id:activeChat,title:conversations().find(c=>c.id===activeChat).title})}
+ catch{message('Этот телефон не разрешает добавлять ярлыки')}
+}
+// Only the conversation goes. The notes, tasks and projects made in it stay.
+function deleteChat(){
+ const id=activeChat,was=chatHistory(),info=S.studioChats;
+ S.studioChat=was.filter(m=>chatKey(m)!==id);
+ S.studioChats={...info};delete S.studioChats[id];
+ const saved=commit();
+ activeChat=null;navigate('chat');
+ if(saved)message('Чат удалён, записи остались','Отменить',()=>{
+  S.studioChat=[...was,...chatHistory().filter(m=>!was.some(w=>w.id===m.id))];
+  S.studioChats={...S.studioChats,...(info?.[id]&&{[id]:info[id]})};
+  commit();activeChat=id;navigate('chat');
+ },6000);
+}
+// Find in chat: the messages only, the cards under them repeat the same words. The matches are marked in the page that is already drawn, so the caret stays in the field.
+let chatFind=null,findAt=0;
+function markFound(){
+ const main=$('main');
+ main.querySelectorAll('mark').forEach(m=>m.replaceWith(m.textContent));
+ main.normalize();
+ const q=chatFind.trim();
+ if(q){
+  const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[её]/gi,'[её]'),'gi');
+  const texts=[],walk=document.createTreeWalker(main,NodeFilter.SHOW_TEXT);
+  while(walk.nextNode())if(walk.currentNode.parentElement.closest('.bubble'))texts.push(walk.currentNode);
+  for(const node of texts)for(const m of [...node.data.matchAll(re)].reverse()){
+   const hit=node.splitText(m.index);hit.splitText(m[0].length);
+   const mark=document.createElement('mark');hit.replaceWith(mark);mark.append(hit);
+  }
+ }
+ findAt=main.querySelectorAll('mark').length-1; // the latest message is the closest one
+ showFound(0);
+}
+function showFound(step){
+ const marks=[...page.querySelectorAll('main mark')],n=marks.length;
+ if(n)findAt=(findAt+step+n)%n;
+ marks.forEach((m,i)=>m.classList.toggle('on',i===findAt));
+ marks[findAt]?.scrollIntoView({block:'center'});
+ $('.chat-find small').textContent=chatFind.trim()?(n?`${findAt+1} из ${n}`:'Нет'):'';
+ root.querySelectorAll('[data-act=find-prev],[data-act=find-next]').forEach(b=>b.disabled=n<2);
+}
+function closeFind(){chatFind=null;draw()}
+// A chat opened from its shortcut on the phone's home screen: cloud9://chat/<id>
+function openChatLink(url){
+ const id=/^cloud9:\/\/chat\/([\w-]+)$/.exec(url||'')?.[1];
+ if(!id||locked||!S.assistant.setupComplete)return;
+ window.finishStudioNote?.();
+ if(window.finishStudioNote)return; // the open note could not be saved, so it stays
+ assistantSetup=null;
+ const found=conversations().some(c=>c.id===id);
+ activeChat=found?id:null;navigate('chat');
+ if(!found)message('Этого чата больше нет');
 }
 function detail(r){
  const {kind,x}=r;
  return `<header>${btn('back','Назад','back')}<span>${groups[kind][0]}</span>${btn('pin','Избранное','pin',x.pinned?'green':'')}${btn('edit','Изменить','edit')}</header>
  <main><h1>${esc(title(r))}</h1><small>${stamp(x)}</small><article>${esc(body(r))}</article>
- ${kind==='projects'?children(x.id).map(taskLine).join('')+'<button data-act="add">+ Добавить задачу</button>':''}
+ ${kind==='projects'?children(x.id).map(taskLine).join('')+'<button data-act="add">+ Добавить задачу</button>'+projectChats(x.id):''}
  ${kind==='tasks'?taskLine(x):''}
  ${kind!=='projects'?'<button data-act="trash">В корзину</button>':''}
  ${kind==='notes'?'<button data-act="format">Форматирование</button>':''}</main>
@@ -191,6 +295,21 @@ function studioThemePicker(){
  return `<div class="settings-row"><span class="settings-text">${t('theme')}<small class="theme-value"></small></span>
  <div class="theme-switch" role="group" aria-label="${t('theme')}">${STUDIO_THEMES.map(([mode,key])=>`<button type="button" data-studio-theme="${mode}" aria-label="${themeName(mode)}">${icon(key)}</button>`).join('')}</div></div>`;
 }
+// Everything about the user's data on a screen of its own inside the settings: copies, the bin and the old recordings.
+function openStudioData(){
+ if(sheet.open)closeSheet();
+ const row=(act,key,label,hint,side='')=>`<button type="button" class="settings-row" data-act="${act}">${icon(key)}<span class="settings-text">${label}<small>${hint}</small></span>${side}</button>`;
+ sheet.className='studio-settings studio-data';
+ sheet.innerHTML=`<header>${btn('studio-settings',t('back'),'back')}<h2 tabindex="-1" autofocus>${t('data')}</h2><i class="spacer"></i></header>
+ <main class="settings-content"><div class="settings-card settings-data">
+ ${row('backup','save',t('buSave'),t('buSaveHint'))}
+ ${row('import','load',t('buLoad'),t('buLoadHint'))}
+ ${asideText()?row('aside','save','Скачать непрочитанные данные','Файл, который приложение не смогло открыть'):''}
+ ${row('bin','bin','Корзина',t('trashHint'),(S.trash.length?`<small>${S.trash.length}</small>`:'')+icon('right'))}
+ ${row('recorder','wave','Сохранённые аудиозаписи','Только на этом устройстве, в копию не входят',icon('right'))}
+ </div></main>`;
+ sheet.showModal();
+}
 function openStudioSettings(){
  if(sheet.open)closeSheet();
  sheet.className='studio-settings';
@@ -198,6 +317,7 @@ function openStudioSettings(){
  <main class="settings-content"><div class="settings-card">
  ${studioThemePicker()}
  <button type="button" class="settings-row" data-act="assistant-settings"><span class="settings-text">${t('assistantSettings')}<small>${esc(S.assistant.name)}</small></span>${cloud()}${icon('right')}</button>
+ <button type="button" class="settings-row" data-act="studio-data"><span class="settings-text">${t('data')}<small>Копии, корзина и аудиозаписи</small></span>${icon('right')}</button>
  </div></main>`;
  syncStudioTheme();
  sheet.showModal();
@@ -221,14 +341,16 @@ function draw(){
  const r=current&&find(current);
  if(!r)current=null;
  releaseAudio();
+ const finding=!r&&tab==='chat'&&chatFind!==null&&conversations().some(c=>c.id===activeChat);
  page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='focus'?focusView():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
- (tab==='recorder'?'':composer());
+ (tab==='recorder'||finding?'':composer());
  if(tab==='recorder')loadClips();
  if(tab!=='focus'&&!r&&clock.end)$('main').insertAdjacentHTML('beforebegin','<button class="ongoing" data-act="focus">Фокус · <span data-clock></span></button>');
  tick();
  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
  fitDraft();
  if(tab==='chat'&&!r)$('main').scrollTop=$('main').scrollHeight;
+ if(finding)markFound();
 }
 
 function task(text,projectId=null){
@@ -294,9 +416,13 @@ function formatNote(x){
  };
  openNote(x.id);
 }
+// Opened from the data screen, and "back" returns there.
 function showTrash(){
- modal('<h2>Корзина</h2><p>Записи хранятся 30 дней.</p>'+(
-   S.trash.map(({kind,item},i)=>`<button class="row" data-restore="${i}"><span>${esc(kind==='note'?noteTitle(item):tr(item.title))}</span>Восстановить</button>`).join('')||'<p>Корзина пуста</p>'));
+ if(sheet.open)closeSheet();
+ sheet.className='studio-settings studio-trash';
+ sheet.innerHTML=`<header>${btn('studio-data',t('back'),'back')}<h2 tabindex="-1" autofocus>Корзина</h2><i class="spacer"></i></header>
+ <main class="settings-content"><p>${t('trashHint')}</p>${S.trash.map(({kind,item},i)=>`<button type="button" class="row" data-restore="${i}"><span>${esc(kind==='note'?noteTitle(item):tr(item.title))}</span>${t('restore')}</button>`).join('')||'<p>Корзина пуста</p>'}</main>`;
+ sheet.showModal();
 }
 function edit(kind,r,parent){
  const note=kind==='notes',x=r?.x;
@@ -366,13 +492,14 @@ function voice(){
 function navigate(to){
  if(sheet.open)closeSheet();
  recognizer?.abort();
- parentView=null;tab=groups[to]?'library':to;current=null;query='';group=groups[to]?to:'';if(to!=='chat')activeChat=null;draw()
+ chatFind=null;parentView=null;tab=groups[to]?'library':to;current=null;query='';group=groups[to]?to:'';if(to!=='chat')activeChat=null;draw()
 }
 let parentView=null;
 function back(){
- if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):closeSheet();
+ if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):sheet.classList.contains('studio-trash')?openStudioData():sheet.classList.contains('studio-data')?openStudioSettings():closeSheet();
  if(assistantSetup)return assistantBack();
  if(current){current=parentView;parentView=null}
+ else if(chatFind!==null)chatFind=null;
  else if(query)query='';
  else if(tab!=='chat'||activeChat!==null){activeChat=null;return navigate('chat')}
  else return window.Capacitor?.Plugins?.App?.exitApp();
@@ -381,6 +508,7 @@ function back(){
 window.cloudBack=back;
 root.addEventListener('input',e=>{
  if(e.target.id==='assistant-name-input')return updateAssistantName(e.target.value);
+ if(e.target.id==='chat-find'){chatFind=e.target.value;return markFound()}
  if(e.target.type==='search'){query=e.target.value;$('#list').innerHTML=list()}
  if(e.target.closest('#chat')){draft=e.target.value;fitDraft()}
 });
@@ -392,6 +520,7 @@ root.addEventListener('change',e=>{
 });
 root.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.closest('#chat')&&e.target.matches('textarea')&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chat').requestSubmit()}
+ if(e.key==='Enter'&&e.target.id==='chat-find'){e.preventDefault();showFound(-1)}
  if(e.key==='Escape'&&(!sheet.open||sheet.classList.contains('drawer'))){e.preventDefault();back()}
  e.stopPropagation();
 });
@@ -400,6 +529,12 @@ root.addEventListener('submit',e=>{
   e.preventDefault();
   const name=assistantSetup.value.name.trim();if(!name)return;
   assistantSetup.value.name=name.slice(0,ASSISTANT_NAME_LIMIT);assistantSetup.step=2;draw();return;
+ }
+ if(e.target.id==='chat-project'){
+  e.preventDefault();
+  const name=e.target.querySelector('input').value.trim();if(!name)return;
+  const p={id:'p'+uid(),title:name,notes:'',areaId:null,updated:Date.now(),spaceId:curSp()};
+  S.projects.push(p);return putChatInProject(p.id);
  }
  if(e.target.id!=='chat')return;
  e.preventDefault();
@@ -424,9 +559,11 @@ root.addEventListener('click',e=>{
  if(d.open){parentView=current;current=d.open;draw()}
  if(d.dest)return navigate(d.dest);
  if(d.chat){activeChat=d.chat;draft='';return navigate('chat');}
+ if(d.chatProject!==undefined)return putChatInProject(d.chatProject);
  if(d.kind){closeSheet();edit(d.kind)}
  switch(d.act){
  case 'studio-settings':openStudioSettings();break;
+ case 'studio-data':openStudioData();break;
  case 'assistant-settings':openAssistantSetup();break;
  case 'menu':
  sidebar();
@@ -443,6 +580,21 @@ root.addEventListener('click',e=>{
  case 'chat':case 'home':case 'recorder':case 'focus':navigate(d.act);break;
  case 'run':toggleFocus();break;
  case 'reset':clock.end=0;setMinutes(clock.minutes);break;
+ case 'chat-menu':openChatMenu();break;
+ case 'chat-share':closeSheet();shareChat();break;
+ case 'chat-pin':{
+  const pinned=!chatInfo(activeChat).pinned;closeSheet();
+  activeChat||=uid();
+  if(setChat(activeChat,{pinned}))message(pinned?chatStarted()?'Чат закреплён':'Чат закрепится после первого сообщения':'Чат откреплён');
+  break;
+ }
+ case 'chat-project':pickChatProject();break;
+ case 'chat-find':closeSheet();chatFind='';draw();$('#chat-find').focus();break;
+ case 'chat-shortcut':closeSheet();addChatShortcut();break;
+ case 'chat-delete':closeSheet();deleteChat();break;
+ case 'find-prev':showFound(-1);break;
+ case 'find-next':showFound(1);break;
+ case 'find-close':closeFind();break;
  case 'search':navigate('library');$('input[type=search]').focus();break;
  case 'back':back();break;
  case 'voice':
@@ -450,7 +602,7 @@ root.addEventListener('click',e=>{
  else voice();break;
  case 'listen':closeSheet();voice();break;
  case 'trash':
- modal('<p>Переместить запись в корзину? Её можно восстановить через меню чата в течение 30 дней.</p><button class="green" data-act="confirmTrash">В корзину</button>');break;
+ modal('<p>Переместить запись в корзину? Её можно восстановить в настройках в течение 30 дней.</p><button class="green" data-act="confirmTrash">В корзину</button>');break;
  case 'confirmTrash':
  toTrash(r.kind==='notes'?'note':'task',[r.x]);
  S[r.kind]=S[r.kind].filter(x=>x.id!==current);
@@ -553,9 +705,7 @@ function sidebar(interactive=false){
  <section aria-labelledby="organization-heading"><h3 id="organization-heading">Организация</h3><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
  <section aria-labelledby="personal-heading"><h3 id="personal-heading">Для себя</h3><div class="drawer-nav-group">${['focus','pins'].map(navItem).join('')}</div></section>
  </nav>
- <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(c=>`<button data-chat="${esc(c.id)}" aria-current="${tab==='chat'&&activeChat===c.id?'page':'false'}">${icon('chat')}<span>${esc(c.title)}</span></button>`).join('')}</div>
- <hr><button data-act="bin">${icon('bin')}Корзина</button>
- <details><summary>Резервные копии</summary><button data-act="backup">Сохранить копию</button><button data-act="import">Восстановить из копии</button>${asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''}<button data-act="recorder">${icon('wave')}Сохранённые аудиозаписи</button><small>Аудиозаписи хранятся отдельно на этом устройстве.</small></details></div>
+ <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(chatRow).join('')}</div></div>
  <footer class="drawer-footer"><button type="button" data-act="studio-settings">${IC.gear}<span>${t('settings')}</span></button></footer>`;
  sheet.show();stage.classList.add('drawer-active');paintDrawer(0);tick();
  if(!interactive)settleDrawer(1);
@@ -563,7 +713,7 @@ function sidebar(interactive=false){
 sheet.addEventListener('click',e=>{
  if(e.target!==sheet||drawerOpen())return;
  const box=sheet.getBoundingClientRect();
- if(e.clientX>box.right||e.clientX<box.left||e.clientY<box.top)closeSheet();
+ if(e.clientX>box.right||e.clientX<box.left||e.clientY<box.top||e.clientY>box.bottom)closeSheet();
 });
 const clockKey='cloud9.focus';
 let clock={minutes:25,left:1500,end:0};
@@ -678,6 +828,11 @@ function ready(){
  if(!S.assistant.setupComplete&&!locked)save(true);
  draw();
  document.fonts.ready.then(fitDraft);
+ const app=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.App;
+ if(app){
+  app.addListener('appUrlOpen',e=>openChatLink(e.url));
+  app.getLaunchUrl().then(e=>openChatLink(e?.url)).catch(()=>{});
+ }
 }
 styles.onerror=()=>{
  page.innerHTML='<p>Не удалось загрузить оформление Cloud 9.</p><button data-act="reload">Повторить</button>';

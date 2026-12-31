@@ -19,7 +19,7 @@ assertSize.deepEqual((await stored()).assistant,{name:'Нова',character:'cosm
 assertSize.match(await p.locator('.welcome h1').innerText(),/Нова/);
 await p.reload();await p.waitForSelector('.welcome');
 assertSize.equal(await p.locator('#assistant-name-input').count(),0);
-assertSize.equal(await p.locator('.chat-title').innerText(),'Новый чат');
+assertSize.equal(await p.locator('.chat-title').count(),0);assertSize.equal(await p.locator('[data-act=chat-menu]').count(),1);
 assertSize.match(await p.locator('.welcome h1').innerText(),/Нова/);
 await click('[data-act=menu]');assertSize.equal(await p.locator('[data-studio-theme]').count(),0);await click('[data-act=studio-settings]');await click('[data-studio-theme=dark]');
 assertSize.equal((await stored()).theme,'dark');
@@ -48,7 +48,13 @@ await p.setViewportSize({width:390,height:844});
 await click('[data-act=menu]');assertSize.equal(await p.locator('.drawer-nav-group').count(),2);assertSize.deepEqual(await p.locator('.drawer-navigation h3').allTextContents(),['Организация','Для себя']);await click('[data-act=new-chat]');await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
 const assert=require('node:assert/strict'),state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
 assert.equal((await state()).tasks.length,2);
-await click('[data-check]');await p.reload();await p.waitForSelector('.welcome');assert((await state()).tasks[0].done);assert.equal(await p.locator('.chat-title').innerText(),'Новый чат');await click('[data-act=menu]');await click('[data-chat]');await p.waitForSelector('.bubble');
+await click('[data-check]');await p.reload();await p.waitForSelector('.welcome');assert((await state()).tasks[0].done);assert.equal(await p.locator('.chat-title').count(),0);await click('[data-act=menu]');await click('[data-chat]');await p.waitForSelector('.bubble');
+await click('[data-act=chat-menu]');assert.deepEqual((await p.locator('.chat-menu button').allInnerTexts()).map(x=>x.trim()),['Поделиться','Закрепить чат','Добавить в проект','Найти в чате','Добавить на главный экран','Удалить']);
+await click('[data-act=chat-pin]');assert(Object.values((await state()).studioChats)[0].pinned);
+await click('[data-act=chat-menu]');await click('[data-act=chat-project]');await click('[data-chat-project]');assert.equal(Object.values((await state()).studioChats)[0].projectId,(await state()).projects[0].id);
+await click('[data-act=chat-menu]');await click('[data-act=chat-find]');await p.fill('#chat-find','макеты');assert(await p.locator('main mark').count()>0);await click('[data-act=find-close]');assert.equal(await p.locator('main mark').count(),0);
+await click('[data-act=chat-menu]');await click('[data-act=chat-delete]');assert.equal((await state()).studioChat.length,0);assert.equal((await state()).tasks.length,2);
+await click('[role=status] button');assert.equal((await state()).studioChat.length,1);await p.waitForSelector('.bubble');
 await click('[data-act=menu]');await click('[data-dest=home]');await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
 const session=await p.context().newCDPSession(p);
 async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
@@ -60,7 +66,7 @@ await p.fill('#minutes','40');await click('[data-act=run]');await p.waitForTimeo
 await click('[data-act=menu]');await click('[data-dest=home]');await p.waitForSelector('.ongoing');await p.reload();await click('.ongoing');
 assert.match(await p.locator('.dial strong').innerText(),/^39:/);
 await click('[data-act=run]');await click('[data-act=reset]');assert.equal(await p.locator('.dial strong').innerText(),'40:00');
-await click('[data-act=menu]');await click('.drawer summary');await click('[data-act=recorder]');await p.waitForSelector('#clips');
+await click('[data-act=menu]');assert.equal(await p.locator('.drawer [data-act=bin],.drawer details').count(),0);await click('[data-act=studio-settings]');await click('[data-act=studio-data]');await click('[data-act=recorder]');await p.waitForSelector('#clips');
 assert.equal(await p.locator('[data-act=record]').count(),0);
 await click('[data-act=menu]');await click('[data-dest=notes]');
 await p.fill('section input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
@@ -85,7 +91,7 @@ await p.fill('#chat textarea','Задача: Тест');await p.press('#chat tex
 await p.locator('section .row').last().click();await click('[data-act=trash]');await click('[data-act=confirmTrash]');
 assert.equal((await state()).tasks.length,2);
 await p.evaluate(()=>{let s=JSON.parse(localStorage.getItem('cloud9.v1'));s.notes[0].html='<p><b>Список</b></p>';localStorage.setItem('cloud9.v1',JSON.stringify(s))});
-await p.reload();await click('[data-act=menu]');await click('[data-act=bin]');await click('[data-restore]');
+await p.reload();await click('[data-act=menu]');await click('[data-act=studio-settings]');await click('[data-act=studio-data]');await click('[data-act=bin]');await click('[data-restore]');
 assert.equal((await state()).tasks.length,3);
 await click('i.notes');await click('[data-act=edit]');await p.waitForSelector('#view .note-ed b');
 assert.equal(await p.locator('#dock').isVisible(),false);

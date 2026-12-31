@@ -4,12 +4,12 @@
   position:fixed;inset:0;z-index:2147483646;background:var(--outer);color:var(--ink);font:16px/1.45 'Golos Text',sans-serif;color-scheme:light;
   --outer:#e9e9e9;--paper:#ffffff;--menu:#fafafa;--surface:#ffffff;--ink:#151515;--muted:#616161;
   --label:#767676;--line:#e6e6e6;--soft:#f2f2f2;--bubble:#ebebeb;--accent:#191919;--on-accent:#ffffff;
-  --ring:#777777;--selected:#e5e5e5;--shadow:rgba(0,0,0,.08);--stop:#ffcfbf;--stop-ink:#752d20;
+  --ring:#777777;--selected:#e5e5e5;--shadow:rgba(0,0,0,.08);--stop:#ffcfbf;--stop-ink:#752d20;--danger:#b3382a;
 }
 :host([data-theme="dark"]){
   color-scheme:dark;--outer:#090909;--paper:#101010;--menu:#171717;--surface:#1f1f1f;--ink:#f9f9f9;--muted:#b5b5b5;
   --label:#a6a6a6;--line:#333333;--soft:#292929;--bubble:#303030;--accent:#ffffff;--on-accent:#101010;
-  --ring:#b2b2b2;--selected:#3b3b3b;--shadow:rgba(0,0,0,.35);--stop:#743c32;--stop-ink:#ffd9cf;
+  --ring:#b2b2b2;--selected:#3b3b3b;--shadow:rgba(0,0,0,.35);--stop:#743c32;--stop-ink:#ffd9cf;--danger:#ff9a8a;
 }
 *{box-sizing:border-box}
 section,dialog{width:min(100%,560px);margin:auto;background:var(--paper);color:inherit;border:0}
@@ -67,13 +67,10 @@ dialog .green{margin-top:10px}
 .drawer[open]{position:absolute;inset:0 auto 0 0;width:min(80%,338px);height:100%;max-height:100%;padding:max(20px,var(--sat)) 18px max(24px,var(--sab));border-radius:0;touch-action:pan-y;background:var(--menu);transform:translateX(var(--drawer-offset,0px));z-index:0}
 .drawer header{margin-bottom:26px}
 .drawer header h2{text-align:left}
-.drawer-scroll>button,.drawer details button{width:100%;min-height:54px;padding:0 18px;gap:16px;justify-content:start;font-size:16px;margin:3px 0;border-radius:17px}
+.drawer-scroll>button{width:100%;min-height:54px;padding:0 18px;gap:16px;justify-content:start;font-size:16px;margin:3px 0;border-radius:17px}
 .drawer button[aria-current=page]{background:var(--selected)}
 .drawer small{margin-left:auto;white-space:normal}
 .drawer hr{border:0;border-top:1px solid var(--line);margin:22px 10px 12px}
-.drawer summary{cursor:pointer;padding:14px 18px;color:var(--muted)}
-.drawer details button{font-size:14px;min-height:40px}
-.drawer details small{padding:10px 18px}
 .studio-stage{position:relative;width:min(100%,560px);height:100%;margin:auto;overflow:hidden;isolation:isolate;background:var(--menu);touch-action:pan-y}
 .studio-stage>section{position:relative;z-index:1;transform-origin:right center}
 .drawer-active>section,.drawer-active>.drawer-shade{transform:translateX(var(--drawer-x,0px)) scale(var(--drawer-scale,1));border-radius:var(--drawer-radius,0px);will-change:transform}
@@ -126,7 +123,7 @@ audio{width:100%;height:45px}
 }
 .drawer-navigation section{width:100%;height:auto;padding:0;margin:0;background:transparent;box-shadow:none}
 .drawer-navigation .drawer-nav-item{text-align:left}
-.drawer button:focus-visible,.drawer summary:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.drawer button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
 .drawer-navigation h3,.drawer .chat-section-title{
   margin:5px 10px 5px;
   color:var(--label);
@@ -271,6 +268,12 @@ audio{width:100%;height:45px}
 .settings-text small{display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .settings-row .cloud{width:40px}
 .settings-row>svg{width:18px;margin-right:5px;color:var(--muted)}
+.settings-data .settings-row{padding-block:11px}
+.settings-data .settings-text small{white-space:normal;line-height:1.35}
+.settings-data .settings-row>svg:first-child{width:21px;margin:0 3px 0 0;color:var(--ink)}
+.settings-data .settings-row>small{flex:none}
+.studio-trash .row{font-size:14px;color:var(--muted)}
+.studio-trash .row span{color:var(--ink);font-size:15px}
 /* Theme: a plain three-way switch. The buttons are 44px tall, the visible track is slimmer. */
 .theme-switch{position:relative;display:flex;flex:none;padding:0 3px;isolation:isolate}
 .theme-switch::before{content:"";position:absolute;z-index:-2;inset:3px 0;border-radius:19px;background:var(--soft)}
@@ -282,3 +285,36 @@ audio{width:100%;height:45px}
 @media(prefers-reduced-motion:reduce){.theme-switch::after{transition:none}}
 .studio-settings button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 #chat textarea::placeholder,.assistant-composer input::placeholder,.search input::placeholder{color:var(--muted)}
+
+/* Actions for the open chat: a small card under the button in the top right corner. */
+.chat-more svg{stroke-width:2.8}
+.chat-menu[open]{
+  inset:calc(max(14px,var(--sat)) + 54px) max(14px,calc(50vw - 266px)) auto auto;margin:0;width:max-content;max-width:calc(100vw - 28px);
+  padding:7px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 10px 34px var(--shadow);
+  transform-origin:top right;animation:chat-menu .16s ease-out;
+}
+.chat-menu::backdrop{background:transparent}
+.chat-menu button{width:100%;min-height:46px;justify-content:flex-start;gap:13px;padding:0 18px 0 12px;border-radius:15px;text-align:left}
+.chat-menu button:enabled:active{background:var(--soft)}
+@media(hover:hover){.chat-menu button:enabled:hover{background:var(--soft)}}
+.chat-menu button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.chat-menu button:disabled{opacity:.38}
+.chat-menu svg{width:20px;height:20px}
+.chat-menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}
+.danger{color:var(--danger)}
+@keyframes chat-menu{from{opacity:0;transform:scale(.94)}}
+@media(prefers-reduced-motion:reduce){.chat-menu[open]{animation:none}}
+
+.chat-projects button{width:100%;justify-content:flex-start;gap:12px;padding:0 12px;text-align:left;border-radius:12px}
+.chat-projects span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chat-projects button[aria-pressed=true]{background:var(--selected)}
+.chat-unproject{color:var(--muted);padding:0 12px}
+#chat-project{margin-top:12px}
+
+.chat-find{gap:2px}
+.chat-find .search{flex:1;min-width:0;min-height:46px;padding:0 13px;margin-right:4px}
+.chat-find .search svg{width:18px;height:18px;color:var(--muted)}
+.chat-find small{flex:none}
+.chat-find button{flex:none;min-width:40px}
+mark{background:#ffe08a;color:#151515;border-radius:3px}
+mark.on{background:#ff9f45}
