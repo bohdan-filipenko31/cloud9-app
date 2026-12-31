@@ -1,6 +1,6 @@
 // Cloud 9 service worker: keeps the app working offline.
 // Bump VERSION on every release so phones pick up the new files.
-const VERSION = 'cloud9-1.3.0-studio25';
+const VERSION = 'cloud9-1.3.0-studio26';
 // The text reader for scanned pages (ocr/, 12 MB) is not fetched with the app but on the first scan, and it stays
 // through updates. Bump this only when the engine or its languages change; read.js itself goes with the app.
 const READER = 'cloud9-reader-1';
@@ -9,6 +9,8 @@ const CORE = [
   './',
   './index.html',
   './studio.js',
+  './orbit.html',
+  './orbit.js',
   './studio.css',
   './icons/orbit.svg',
   './icons/mascot-moon.svg',
@@ -63,7 +65,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') {
+  // The Orbit iframe has its own cached document and must never replace the app shell.
+  if (req.mode === 'navigate' && req.url !== new URL('./orbit.html', self.location.href).href) {
     e.respondWith(
       fetch(req)
         .then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('./index.html', copy)); return res; })

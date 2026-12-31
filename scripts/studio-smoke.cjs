@@ -2,19 +2,13 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 await p.goto(process.env.STUDIO_URL||'http://127.0.0.1:5173/');await p.waitForTimeout(500);
 const assertSize=require('node:assert/strict');
 const stored=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
-assertSize.equal(await p.locator('.assistant-header [data-act]').count(),0);
-await p.locator('#assistant-name-input').focus();
-assertSize.equal(await p.locator('#assistant-name-input').evaluate(el=>getComputedStyle(el).outlineStyle),'none');
-await p.fill('#assistant-name-input','Нова');
-await p.press('#assistant-name-input','Enter');
-assertSize.equal(await p.locator('.assistant-header [data-act]').count(),0);
-await click('[data-assistant-character="cosmicCat"]');
-await click('[data-assistant-color="mint"]');
-await click('[data-act=assistant-back]');
-assertSize.equal(await p.locator('#assistant-name-input').inputValue(),'Нова');
-await p.press('#assistant-name-input','Enter');
-assertSize.equal(await p.locator('[data-assistant-character="cosmicCat"]').getAttribute('aria-pressed'),'true');
-await click('[data-act=assistant-done]');await shot('home-empty');
+const editor=p.frameLocator('iframe[title="Настройка маскота"]');
+await editor.getByText('Настрой маскота').waitFor({timeout:10000});
+await editor.locator('.rename input').fill('Нова');
+await editor.getByText('Цвет',{exact:true}).first().click();
+await editor.getByRole('button',{name:'Мята'}).click();
+await editor.locator('.save').click();
+await p.waitForSelector('.dashboard');await shot('home-empty');
 await click('.first-task');await p.waitForSelector('#edit');await click('dialog [data-act=close]');
 // Exercise the speech UI without sending audio to a recognition provider.
 await p.evaluate(()=>{
@@ -36,11 +30,14 @@ await click('.dictate');
 assertSize.equal(await p.evaluate(()=>window.testTrack.readyState),'ended');
 assertSize.equal(await p.locator('#chat textarea').inputValue(),'Тест диктовки');
 await p.fill('#chat textarea','');
-assertSize.deepEqual((await stored()).assistant,{name:'Нова',character:'cosmicCat',color:'mint',setupComplete:true});
+const assistant=(await stored()).assistant;
+assertSize.equal(assistant.name,'Нова');
+assertSize.equal(assistant.orbit.profile.color,1);
+assertSize.match(assistant.orbit.portrait,/^data:image\/png/);
 assertSize.match(await p.locator('.home-date').innerText(),/Нова/);
 await p.reload();await p.waitForSelector('.dashboard');
-assertSize.equal(await p.locator('#assistant-name-input').count(),0);
-assertSize.equal(await p.locator('.home-screen header h2').innerText(),'Cloud 9');
+assertSize.equal(await p.locator('iframe[title="Настройка маскота"]').count(),0);
+assertSize.equal(await p.locator('.home-screen header h2').innerText(),'Нова');
 assertSize.match(await p.locator('.home-date').innerText(),/Нова/);
 await click('[data-act=menu]');assertSize.equal(await p.locator('[data-studio-theme]').count(),0);await click('[data-act=studio-settings]');await click('[data-studio-theme=dark]');
 assertSize.equal((await stored()).theme,'dark');
@@ -51,8 +48,12 @@ await click('[data-act=menu]');await click('[data-act=studio-settings]');await c
 assertSize.equal((await stored()).theme,'light');
 await click('[data-act=close]');await p.locator('.studio-settings').waitFor({state:'hidden'});
 assertSize.equal(await p.locator('.studio-stage>section').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(248, 248, 255)');
-await click('.dashboard [data-act=assistant-settings]');await p.fill('#assistant-name-input','Пикси');
-await click('[data-act=assistant-cancel]');
+await click('.dashboard [data-act=assistant-settings]');
+await editor.locator('.exit').waitFor({timeout:10000});
+assertSize.equal(await editor.locator('.rename input').inputValue(),'Нова');
+await editor.locator('.rename input').fill('Пикси');
+await editor.locator('.exit').click();
+await p.locator('iframe[title="Настройка маскота"]').waitFor({state:'detached'});
 assertSize.equal((await stored()).assistant.name,'Нова');
 const composer=p.locator('#chat');
 for(const width of [320,390,430]){
@@ -69,13 +70,13 @@ await p.setViewportSize({width:390,height:844});
 await click('[data-act=menu]');assertSize.equal(await p.locator('.drawer-nav-group').count(),1);assertSize.equal(await p.locator('.drawer-navigation h3').count(),0);await click('.drawer [data-act=new-chat]');assertSize.equal(await p.locator('.chat-title').count(),0);assertSize.equal(await p.locator('[data-act=chat-menu]').count(),1);assertSize.match(await p.locator('.welcome h1').innerText(),/Нова/);await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
 const assert=require('node:assert/strict'),state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
 assert.equal((await state()).tasks.length,2);
-await click('[data-check]');await p.reload();await p.waitForSelector('.dashboard');await shot('home-project');assert((await state()).tasks[0].done);assert.equal(await p.locator('.home-screen header h2').innerText(),'Cloud 9');await click('[data-act=menu]');await click('.drawer [data-chat]');await p.waitForSelector('.bubble');
+await click('[data-check]');await p.reload();await p.waitForSelector('.dashboard');await shot('home-project');assert((await state()).tasks[0].done);assert.equal(await p.locator('.home-screen header h2').innerText(),'Нова');await click('[data-act=menu]');await click('.drawer [data-chat]');await p.waitForSelector('.bubble');
 await click('[data-act=chat-menu]');assert.deepEqual((await p.locator('.chat-menu button').allInnerTexts()).map(x=>x.trim()),['Поделиться','Закрепить чат','Добавить в проект','Найти в чате','Добавить на главный экран','Удалить']);
 await click('[data-act=chat-pin]');assert(Object.values((await state()).studioChats)[0].pinned);
 await click('[data-act=chat-menu]');await click('[data-act=chat-project]');await click('[data-chat-project]');assert.equal(Object.values((await state()).studioChats)[0].projectId,(await state()).projects[0].id);
 await click('[data-act=chat-menu]');await click('[data-act=chat-find]');await p.fill('#chat-find','макеты');assert(await p.locator('main mark').count()>0);await click('[data-act=find-close]');assert.equal(await p.locator('main mark').count(),0);
 await click('[data-act=chat-menu]');await click('[data-act=chat-delete]');assert.equal((await state()).studioChat.length,0);assert.equal((await state()).tasks.length,2);
-await click('[role=status] button');assert.equal((await state()).studioChat.length,1);await p.waitForSelector('.bubble');
+await click('[role=status] button:visible');assert.equal((await state()).studioChat.length,1);await p.waitForSelector('.bubble');
 await click('[data-act=menu]');await click('.drawer [data-dest=home]');await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
 const session=await p.context().newCDPSession(p);
 async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
@@ -94,7 +95,7 @@ await click('[data-act=notes-view]');await click('[data-notes-view=cards]');awai
 await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,1);assert.equal(await p.locator('.note-group').first().innerText(),'Закреплённые');
 await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,0);
 await pull(-25);await click('[data-note-paper=green]');assert.equal((await state()).notes.filter(n=>n.bg==='green').length,1);await shot('notes-cards');
-{const count=(await state()).notes.length;await click('[data-note-bin]');assert.equal((await state()).notes.length,count-1);await click('[role=status] button');assert.equal((await state()).notes.length,count)}
+{const count=(await state()).notes.length;await click('[data-note-bin]');assert.equal((await state()).notes.length,count-1);await click('[role=status] button:visible');assert.equal((await state()).notes.length,count)}
 await click('[data-act=notes-view]');await click('[data-notes-view=blocks]');
 assert.equal(await p.locator('.note-body').first().innerText(),'Купить кофе');
 await p.fill('section input[type=search]','кофе');await click('#list .note');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');

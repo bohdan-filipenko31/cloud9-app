@@ -1,0 +1,66 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cloud 9 · Орбита</title>
+<style>
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/golos-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/golos-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/golos-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Golos Text';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/golos-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/sourceserif-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/sourceserif-cyrillic.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/sourceserif-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/sourceserif-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+*{box-sizing:border-box}body{margin:0;background:#e6e5ec;color:#232033;font:15px 'Golos Text',sans-serif}
+button,input{color:inherit;font:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:active{scale:.97}button:focus-visible,input:focus-visible{outline:2px solid #9390fe;outline-offset:2px}button:hover{filter:brightness(.95)}
+main{display:flex;justify-content:center;gap:32px;margin:20px auto}
+figure{margin:0;width:392px}
+figcaption{text-align:center;font-size:16px;margin:0 0 14px;font-weight:500}
+section{height:814px;border-radius:35px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 14px 36px #30203314}
+#studio{background:radial-gradient(ellipse 75% 46% at 20% 39%,#896ee289,transparent),radial-gradient(ellipse 85% 40% at 90% 44%,#4bb1cd65,transparent),linear-gradient(165deg,#1d193a,#343461 53%,#141727 76%);color:#fafaff}
+header,.bar,.row,footer,.rename,.pages,.track{display:flex;align-items:center;justify-content:space-between}
+header{margin:16px 19px 0;height:44px;font-weight:500;z-index:1}
+.icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{display:flex;align-items:center;justify-content:center;gap:7px}
+.round{width:42px;height:42px;border-radius:50%;background:#ffffff14}
+.save{color:#1e1b34;background:#e1dbff;padding:11px 16px;border-radius:30px;font-size:14px}
+.stage{display:grid;place-items:center;position:relative;flex:1}
+.stage:before,.stage:after{content:'';position:absolute;pointer-events:none;border:1px solid #e8defc42;width:115%;height:34%;border-radius:100%;rotate:-18deg}
+.stage:after{rotate:22deg;border-style:dashed;opacity:.5;width:103%}
+.starfield{position:absolute;inset:0;pointer-events:none}
+.starfield i{position:absolute;color:#ffefb9;font-style:normal}
+.pet{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.happy,.talk{display:none}.gear,.prop{filter:drop-shadow(1px 3px 2px #25163445)}.charm{stroke:none}
+.hero{z-index:1;width:90%;height:94%;position:absolute}
+.hero .pet{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -6px}}
+.eyes{transform-origin:100px 100px}
+.blink .eyes{animation:blink .17s ease}
+@keyframes blink{50%{transform:scaleY(.04)}}
+@media(prefers-reduced-motion:reduce){.hero .pet,.blink .eyes{animation:none}}
+.rename{position:relative;justify-content:center;gap:8px;margin:-6px auto 23px;max-width:90%}
+.rename input{font:400 33px 'Source Serif 4',serif;field-sizing:content;min-width:50px;max-width:260px;cursor:text;text-align:center;letter-spacing:-.7px}
+.rename svg{width:16px;opacity:.78}
+.sheet{background:#171729fa;border-radius:30px 30px 0 0;padding:14px 0 18px;position:relative;border:1px solid #ffffff1a}
+.handle{height:4px;width:38px;border-radius:3px;background:#ffffff42;margin:0 auto 13px}
+.bar{margin:0 21px 13px}.bar strong{font-size:18px;font-weight:500}
+.bar small{font-size:13px;color:#b9b6d2}
+.strip{display:flex;gap:10px;padding:2px 20px 10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:20px}
+.strip button{flex-direction:column;flex:0 0 91px;scroll-snap-align:start;height:111px;border-radius:20px;font-size:12px;background:#272739;gap:2px}
+.strip button[aria-pressed=true]{background:#494166;box-shadow:inset 0 0 0 2px #c7b9ff}
+.strip .thumb{width:80px;height:73px;display:grid;place-items:center}
+.strip span{max-width:90px;font-size:11px}
+.thumb i{display:block;width:48px;height:48px;border-radius:50%;box-shadow:inset 0 -7px 10px #34274325}
+.row{margin:8px 11px 0;border-top:1px solid #ffffff15;padding-top:12px}
+.row button{flex:1;flex-direction:column;font-size:11px;color:#aaa9c4;gap:4px}
+.row b{display:grid;place-items:center;width:40px;height:34px;border-radius:14px}
+.row button[aria-pressed=true]{color:#e2d9ff}
+.row button[aria-pressed=true] b{color:#19172c;background:#cfc2ff}
+[hidden]{display:none!important}.save:disabled{opacity:.55}body{background:#121321}main{align-items:center;margin:auto;min-height:100dvh;padding:0;zoom:1}figure{width:min(100%,430px)}section{height:clamp(640px,100dvh,920px)}figcaption{display:none}.stage{min-height:0}.hero{inset:0;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none}.hero:active{cursor:grabbing}.front{position:absolute;bottom:6px;right:16px;z-index:2}.hint{position:absolute;bottom:14px;font-size:12px;color:#e3ddff;pointer-events:none;z-index:2}@media(max-width:430px){section{border-radius:0}}@media(max-height:710px){.hint{display:none}}.exit{font-size:22px}.studio-heading{flex:1}.exit:not([hidden])+.orbit-heading{flex:1;text-align:center}.random{order:2}.save{order:3}header{gap:7px}section{height:max(610px,100dvh)}body{overscroll-behavior:contain}.hero-fallback{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.hero-fallback svg{max-width:90%;max-height:90%}@media(max-width:360px){header{margin-inline:9px;font-size:13px}.row button{font-size:10px}.rename input{max-width:215px}}
+</style>
+<body><svg style="position:absolute;width:0;height:0"><defs id="defs"></defs></svg>
+
+<main><figure><figcaption>А · Орбита</figcaption><section id="studio">
+<header><button class="round random" aria-label="Случайный образ"></button><button class="round exit" aria-label="Назад" hidden>←</button><span class="orbit-heading">Мой маскот</span><button class="save">Готово</button></header>
+<div class="stage"><div class="starfield"></div><canvas class="hero" tabindex="0" aria-label="Вращайте маскота пальцем или стрелками"></canvas><span class="hint">Проведи пальцем, чтобы повернуть</span><button class="round front" aria-label="Вид спереди" title="Вид спереди"><svg class="icon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><path d="M10 11v2m4-2v2"/></svg></button></div>
+<label class="rename"><input maxlength="24" aria-label="Имя маскота" placeholder="Имя"></label>
+<div class="sheet"><div class="handle"></div><div class="bar"><strong></strong><small></small></div><div class="strip"></div><div class="row"></div></div></section></figure>
+</main><script src="orbit.js"></script></body></html>

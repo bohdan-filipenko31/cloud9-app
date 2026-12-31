@@ -1505,11 +1505,15 @@ const ASSISTANT_CHARACTERS={orbit:'icons/orbit.svg', moon:'icons/mascot-moon.svg
 const ASSISTANT_LEGACY_CHARACTERS={robot:'orbit',cat:'cosmicCat',sprout:'cloud'};
 const ASSISTANT_COLORS={lavender:'#e7e2f8', mint:'#dcebd0', sky:'#dce7f3', peach:'#f2ddd0', honey:'#f3e7c7'};
 const ASSISTANT_NAME_LIMIT=24;
+function validOrbitPortrait(src){
+  return typeof src==='string' && src.length<400000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(src);
+}
 function assistantState(value, lang, complete=true){
   const name=typeof value?.name==='string' ? value.name.trim().slice(0,ASSISTANT_NAME_LIMIT).trim() : '';
   const previous=typeof value?.character==='string' ? value.character : '';
   const character=Object.hasOwn(ASSISTANT_LEGACY_CHARACTERS,previous) ? ASSISTANT_LEGACY_CHARACTERS[previous] : previous;
   return {
+    ...(validOrbitPortrait(value?.orbit?.portrait) && {orbit:value.orbit}),
     name:name || I18N[lang]?.assistantDefault || I18N.en.assistantDefault,
     character:Object.hasOwn(ASSISTANT_CHARACTERS,character) ? character : 'orbit',
     color:typeof value?.color==='string' && Object.hasOwn(ASSISTANT_COLORS,value.color) ? value.color : 'lavender',

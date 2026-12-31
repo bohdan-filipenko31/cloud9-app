@@ -27,69 +27,73 @@ const icons={
 };
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
-const cloud=(assistant=S.assistant)=>`<span class="cloud" style="--assistant-bg:${ASSISTANT_COLORS[assistant.color]}" aria-hidden="true"><img src="${ASSISTANT_CHARACTERS[assistant.character]}" alt="" width="52" height="52"></span>`;
+const cloud=(assistant=S.assistant)=>`<span class="cloud" style="--assistant-bg:${ASSISTANT_COLORS[assistant.color]}" aria-hidden="true"><img src="${orbitAvatar(assistant)}" alt="" width="52" height="52"></span>`;
 function assistantButton(showName=false){
  return `<button type="button" class="assistant-trigger" data-act="assistant-settings" aria-label="${t('assistantSettings')}">${cloud()}<span class="assistant-edit">${icon('edit')}</span>${showName?`<span class="assistant-label">${esc(S.assistant.name)}</span>`:''}</button>`;
 }
-const assistantLabel=id=>t('assistant'+id[0].toUpperCase()+id.slice(1));
-let assistantSetup=null;
-function openAssistantSetup(){
- if(sheet.open)closeSheet();
- assistantSetup={initial:false,step:1,value:{...S.assistant}};
- draw();
+function orbitAvatar(assistant) {
+  return assistant.orbit?.portrait || ASSISTANT_CHARACTERS[assistant.character];
 }
-function assistantSetupView(){
- const {initial,step,value}=assistantSetup;
- const name=esc(value.name);
- const choices=[t('assistantDefault'),t('assistantNova'),t('assistantPixie')];
- const message=html=>`<div class="assistant-message">${cloud(value)}<div class="assistant-bubble">${html}</div></div>`;
- const header=`<header class="assistant-header">${cloud(value)}<div class="assistant-meta"><h2 class="${step===1&&initial?'assistant-intro-title':''}">${step===1&&initial?t('assistantNew'):name}</h2><small>${t('assistantStep')(step)}</small></div>${initial?'':`<button type="button" class="assistant-cancel" data-act="assistant-cancel">${t('assistantCancel')}</button>`}</header>`;
- const hint=`<small class="assistant-hint">${t('assistantChangeHint')}</small>`;
- if(step===1){
-  return `${header}<main class="assistant-messages"><div class="assistant-hero">${cloud(value)}<h1>${t(initial?'assistantHello':'assistantSettings')}</h1><p>${t('assistantIntro')}</p></div>
-  ${message(`<p>${t('assistantGreeting')}</p><strong>${t('assistantQuestion')}</strong>`)}
-  <div class="assistant-names" role="group" aria-label="${t('assistantName')}">${choices.map(n=>`<button type="button" data-assistant-name="${esc(n)}" aria-pressed="${value.name===n}">${n}</button>`).join('')}</div></main>
-  <footer class="assistant-footer"><form id="assistant-name"><label for="assistant-name-input">${t('assistantName')}</label><div class="assistant-composer"><input id="assistant-name-input" type="text" autocomplete="off" enterkeyhint="send" maxlength="${ASSISTANT_NAME_LIMIT}" value="${name}" placeholder="${t('assistantNamePlaceholder')}" required><button type="submit" class="green" aria-label="${t('assistantSendName')}" ${value.name.trim()?'':'disabled'}>${icon('send')}</button></div></form>${hint}</footer>`;
- }
- return `${header}<main class="assistant-messages">${message(t('assistantQuestion'))}<div class="bubble assistant-answer">${name}</div>${message(`<strong>${esc(t('assistantNamed')(value.name))}</strong> ${t('assistantLook')}`)}
- <div class="assistant-card"><div class="assistant-preview" style="--assistant-bg:${ASSISTANT_COLORS[value.color]}">${cloud(value)}<div><h2>${name}</h2><small>${t('assistantYour')}</small></div></div>
- <div><h3>${t('assistantCharacter')}</h3><div class="assistant-characters" role="group" aria-label="${t('assistantCharacter')}">${Object.entries(ASSISTANT_CHARACTERS).map(([id,src])=>`<button type="button" data-assistant-character="${id}" aria-pressed="${value.character===id}"><img src="${src}" alt=""><span>${assistantLabel(id)}</span><span class="assistant-selected">${icon('tick')}</span></button>`).join('')}</div></div>
- <div><h3>${t('assistantBackground')}</h3><div class="assistant-colors" role="group" aria-label="${t('assistantBackground')}">${Object.entries(ASSISTANT_COLORS).map(([id,color])=>`<button type="button" data-assistant-color="${id}" style="--choice:${color}" aria-label="${assistantLabel(id)}" aria-pressed="${value.color===id}"><span>${icon('tick')}</span></button>`).join('')}</div></div></div></main>
- <footer class="assistant-footer"><div class="assistant-actions">${btn('assistant-back',t('back'),'back','assistant-back')}<button type="button" class="green" data-act="assistant-done">${t('assistantDone')} ${icon('tick')}</button></div>${hint}</footer>`;
+
+let orbitDialog;
+function showOrbitEditor(firstRun = false) {
+  if (orbitDialog?.open) return;
+  if (sheet.open) closeSheet();
+
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-label', 'Настройка маскота');
+  dialog.style.cssText = 'box-sizing:border-box;width:min(100%,430px);height:min(100dvh,920px);max-width:none;max-height:none;padding:var(--sat,0px) 0 var(--sab,0px);border:0;border-radius:20px;background:#1d193a;overflow:hidden';
+  const frame = document.createElement('iframe');
+  frame.title = 'Настройка маскота';
+  frame.style.cssText = 'display:block;width:100%;height:100%;border:0';
+  frame.src = 'orbit.html';
+  dialog.append(frame);
+  document.body.append(dialog);
+  orbitDialog = dialog;
+
+  function receive(event) {
+    if (!dialog.open || event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    const data = event.data;
+    if (data?.type === 'orbit-ready') {
+      frame.contentWindow.postMessage({
+        type: 'orbit-profile',
+        profile: S.assistant.orbit?.profile,
+        name: firstRun ? '' : S.assistant.name,
+        firstRun,
+      }, location.origin);
+    }
+    if (data?.type === 'orbit-cancel' && !firstRun) dialog.close();
+    if (data?.type !== 'orbit-save' || typeof data.profile?.name !== 'string') return;
+
+    if (!data.profile.name.trim() || !validOrbitPortrait(data.portrait)) return;
+    const previous = S.assistant;
+    S.assistant = {
+      ...assistantState({...previous, name: data.profile.name, character: 'orbit'}, S.lang),
+      setupComplete: true,
+      orbit: {profile: data.profile, portrait: data.portrait},
+    };
+    if (!save(true)) {
+      S.assistant = previous;
+      frame.contentWindow.postMessage({type: 'orbit-save-failed'}, location.origin);
+      return;
+    }
+    dialog.close();
+    if (firstRun) navigate('home');
+    else draw();
+  }
+
+  window.addEventListener('message', receive);
+  dialog.addEventListener('cancel', event => {
+    if (firstRun) event.preventDefault();
+  });
+  dialog.addEventListener('close', () => {
+    window.removeEventListener('message', receive);
+    dialog.remove();
+    if (orbitDialog === dialog) orbitDialog = null;
+  }, {once: true});
+  dialog.showModal();
 }
-function updateAssistantName(name){
- assistantSetup.value.name=name;
- $('#assistant-name button[type=submit]').disabled=!name.trim();
- root.querySelectorAll('[data-assistant-name]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantName===name)));
-}
-function updateAssistantAppearance(){
- const {value}=assistantSetup;
- page.querySelectorAll('.cloud').forEach(el=>{
-  el.style.setProperty('--assistant-bg',ASSISTANT_COLORS[value.color]);
-  el.querySelector('img').src=ASSISTANT_CHARACTERS[value.character];
- });
- $('.assistant-preview').style.setProperty('--assistant-bg',ASSISTANT_COLORS[value.color]);
- page.querySelectorAll('[data-assistant-character]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantCharacter===value.character)));
- page.querySelectorAll('[data-assistant-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantColor===value.color)));
-}
-function cancelAssistantSetup(){
- if(assistantSetup.initial)return;
- assistantSetup=null;
- draw();
-}
-function finishAssistantSetup(){
- const previous=S.assistant,{initial,value}=assistantSetup;
- S.assistant={...assistantState(value,S.lang),setupComplete:true};
- if(!save(true)){S.assistant=previous;message(t('assistantSaveError'));return}
- assistantSetup=null;
- if(initial){activeChat=null;draft='';navigate('home')}
- else draw();
-}
-function assistantBack(){
- if(assistantSetup.step===2){assistantSetup.step=1;draw()}
- else if(!assistantSetup.initial)cancelAssistantSetup();
- else window.Capacitor?.Plugins?.App?.exitApp();
-}
+
 const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes']};
 let tab='home',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
 if(current)tab='library';
@@ -374,7 +378,7 @@ function home(){
  const homeTask=x=>taskLine({...x,when:x.when?when(x):''});
  const folder=project?esc(tr(project.title)):first?'На очереди':'Мой день';
  const caption=first?when(first):S.tasks.length?'Все задачи выполнены':'Добавь задачу или надиктуй планы';
- return `<header>${btn('menu','Меню','menu')}<h2>Cloud 9</h2>${btn('search','Поиск','search')}</header>
+ return `<header>${btn('menu','Меню','menu')}<h2>${esc(S.assistant.name)}</h2>${btn('search','Поиск','search')}</header>
  <main class="dashboard">
  <div class="orbit-art"><svg class="sky" viewBox="0 0 390 136">
 <path d="M-25 76 C60 174 96 10 119 58 S39 117 113 99 S252 10 282 60 S301 136 418 31" fill="none" stroke="currentColor" stroke-dasharray="3.5 5" stroke-linecap="round"/>
@@ -498,7 +502,7 @@ function openChatLink(url){
  if(!id||locked||!S.assistant.setupComplete)return;
  window.finishStudioNote?.();
  if(window.finishStudioNote)return; // the open note could not be saved, so it stays
- assistantSetup=null;
+ orbitDialog?.close();
  const found=conversations().some(c=>c.id===id);
  activeChat=found?id:null;navigate('chat');
  if(!found)message('Этого чата больше нет');
@@ -577,22 +581,14 @@ function openStudioSettings(){
 }
 function draw(){
  if(recognizer)stopDictation();
- page.classList.toggle('home-screen',tab==='home'&&!current&&!locked&&!assistantSetup&&S.assistant.setupComplete);
+ page.classList.toggle('home-screen',tab==='home'&&!current&&!locked&&S.assistant.setupComplete);
  syncStudioTheme();
  if(locked){
- page.classList.remove('assistant-setup');
+ orbitDialog?.close();
  page.innerHTML='<main><h1>Восстановление данных</h1><p>Хранилище недоступно для записи. Сохраните исходные данные и освободите место.</p><button data-act="aside">Скачать исходные данные</button><button data-act="reload">Повторить</button></main>';
  return;
  }
- if(!S.assistant.setupComplete&&!assistantSetup)assistantSetup={initial:true,step:1,value:{...S.assistant}};
- if(assistantSetup?.initial&&S.assistant.setupComplete)assistantSetup=null;
- page.classList.toggle('assistant-setup',!!assistantSetup);
- if(assistantSetup){
-  page.innerHTML=assistantSetupView();
-  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
-  if(assistantSetup.step===2){const messages=$('.assistant-messages');messages.scrollTop=messages.scrollHeight;}
-  return;
- }
+ if(!S.assistant.setupComplete){showOrbitEditor(true);return}
  const r=current&&find(current);
  if(!r)current=null;
  releaseAudio();
@@ -835,7 +831,7 @@ function navigate(to){
 let parentView=null;
 function back(){
  if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):sheet.classList.contains('studio-trash')?openStudioData():sheet.classList.contains('studio-data')?openStudioSettings():closeSheet();
- if(assistantSetup)return assistantBack();
+ if(orbitDialog?.open)return S.assistant.setupComplete?orbitDialog.close():window.Capacitor?.Plugins?.App?.exitApp();
  if(current){current=parentView;parentView=null}
  else if(chatFind!==null)chatFind=null;
  else if(query)query='';
@@ -845,7 +841,6 @@ function back(){
 }
 window.cloudBack=back;
 root.addEventListener('input',e=>{
- if(e.target.id==='assistant-name-input')return updateAssistantName(e.target.value);
  if(e.target.id==='chat-find'){chatFind=e.target.value;return markFound()}
  if(e.target.type==='search'){query=e.target.value;$('#list').innerHTML=list();packNotes()}
  if(e.target.closest('#chat')){draft=e.target.value;fitDraft()}
@@ -866,11 +861,6 @@ root.addEventListener('keydown',e=>{
  e.stopPropagation();
 });
 root.addEventListener('submit',e=>{
- if(e.target.id==='assistant-name'){
-  e.preventDefault();
-  const name=assistantSetup.value.name.trim();if(!name)return;
-  assistantSetup.value.name=name.slice(0,ASSISTANT_NAME_LIMIT);assistantSetup.step=2;draw();return;
- }
  if(e.target.id==='chat-project'){
   e.preventDefault();
   const name=e.target.querySelector('input').value.trim();if(!name)return;
@@ -887,15 +877,6 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset,r=current&&find(current);
  if(recognizer&&d.act!=='voice')stopDictation();
- if(assistantSetup&&!locked){
-  if(d.assistantName!==undefined){$('#assistant-name-input').value=d.assistantName;updateAssistantName(d.assistantName)}
-  else if(d.assistantCharacter!==undefined){assistantSetup.value.character=d.assistantCharacter;updateAssistantAppearance()}
-  else if(d.assistantColor!==undefined){assistantSetup.value.color=d.assistantColor;updateAssistantAppearance()}
-  else if(d.act==='assistant-back')assistantBack();
-  else if(d.act==='assistant-cancel')cancelAssistantSetup();
-  else if(d.act==='assistant-done')finishAssistantSetup();
-  return;
- }
  if(d.studioTheme)return selectStudioTheme(d.studioTheme);
  if(d.example){draft=d.example;$('#chat textarea').value=draft;fitDraft();$('#chat textarea').focus()}
  if(d.open&&pulled?.contains(b))return pullNote(pulled,0);
@@ -911,7 +892,7 @@ root.addEventListener('click',e=>{
  switch(d.act){
  case 'studio-settings':openStudioSettings();break;
  case 'studio-data':openStudioData();break;
- case 'assistant-settings':openAssistantSetup();break;
+ case 'assistant-settings':showOrbitEditor();break;
  case 'menu':
  sidebar();
  break;
@@ -999,7 +980,7 @@ stage.addEventListener('pointerdown',e=>{
  suppressDrawerClick=false;
  if(pulled&&!pulled.contains(e.target))pullNote(pulled,0);
  if(e.target.closest('.note-actions'))return;
- if(!e.isPrimary||e.button!==0||assistantSetup||current||(sheet.open&&!drawerOpen())||e.target.closest('input:not([data-check]),textarea,audio'))return;
+ if(!e.isPrimary||e.button!==0||orbitDialog?.open||current||(sheet.open&&!drawerOpen())||e.target.closest('input:not([data-check]),textarea,audio'))return;
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,initial:drawerProgress,moving:false,menu:drawerOpen()};
  const note=!drag.menu&&notesView()!=='blocks'&&e.target.closest('.note-face')?.parentElement;
  if(note)Object.assign(drag,{note,from:note===pulled?-NOTE_PULL:0});
@@ -1050,7 +1031,7 @@ function sidebar(interactive=false){
   return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:''}</button>`;
  };
  sheet.className='drawer';
- sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>Cloud 9</h2></header>
+ sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>${esc(S.assistant.name)}</h2></header>
  <nav class="drawer-navigation" aria-label="Разделы">
  ${navItem('home')}
  <section><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
