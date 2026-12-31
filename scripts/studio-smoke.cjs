@@ -85,7 +85,19 @@ await click('[data-act=menu]');await click('.drawer [data-dest=projects]');asser
 await click('[data-act=menu]');assert.equal(await p.locator('.drawer [data-act=bin],.drawer details').count(),0);await click('[data-act=studio-settings]');await click('[data-act=studio-data]');await click('[data-act=recorder]');await p.waitForSelector('#clips');
 assert.equal(await p.locator('[data-act=record]').count(),0);
 await click('[data-act=menu]');await click('.drawer [data-dest=notes]');
-await p.fill('section input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
+assert.equal(await p.locator('header [data-act=new]').count(),0);assert.equal(await p.locator('.notes-grid').getAttribute('data-view'),'blocks');
+await click('[data-act=notes-view]');assert.deepEqual((await p.locator('.view-menu button').allInnerTexts()).map(x=>x.trim()),['Блоки','Карточки','Строки']);await click('[data-notes-view=lines]');
+assert.equal((await state()).notesView,'lines');assert.equal(await p.locator('.notes-grid').getAttribute('data-view'),'lines');await shot('notes-lines');
+async function pull(dx){const b=await p.locator('.note-face').first().boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(500)}
+await p.waitForTimeout(500);await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,1);await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,0);
+await click('[data-act=notes-view]');await click('[data-notes-view=cards]');await p.waitForTimeout(500);
+await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,1);assert.equal(await p.locator('.note-group').first().innerText(),'Закреплённые');
+await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,0);
+await pull(-25);await click('[data-note-paper=green]');assert.equal((await state()).notes.filter(n=>n.bg==='green').length,1);await shot('notes-cards');
+{const count=(await state()).notes.length;await click('[data-note-bin]');assert.equal((await state()).notes.length,count-1);await click('[role=status] button');assert.equal((await state()).notes.length,count)}
+await click('[data-act=notes-view]');await click('[data-notes-view=blocks]');
+assert.equal(await p.locator('.note-body').first().innerText(),'Купить кофе');
+await p.fill('section input[type=search]','кофе');await click('#list .note');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
 assert.equal(await p.locator('[data-act=pin],[data-act=focus]').count(),0);
 await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});
 if(await p.locator('#results article').count())await shot('mvp-wiki');console.log('Live results',await p.locator('#results article').count());

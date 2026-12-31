@@ -10,6 +10,9 @@ const root=host.attachShadow({mode:'open'});
 root.innerHTML='<link rel="stylesheet" href="studio.css"><div class="studio-stage"><section></section><dialog></dialog><button class="drawer-shade" aria-label="Закрыть меню" hidden></button></div><div role="status"></div>';
 const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog'), stage=$('.studio-stage'), shade=$('.drawer-shade');
 const icons={
+ blocks:'M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4ZM12 3.5v17M3.5 14.5H12M12 9h8.5',
+ cards:'M5.7 3.5h12.6a2.2 2.2 0 0 1 2.2 2.2v3.1a2.2 2.2 0 0 1-2.2 2.2h-12.6a2.2 2.2 0 0 1-2.2-2.2v-3.1a2.2 2.2 0 0 1 2.2-2.2ZM5.7 13.5h12.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2h-12.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2Z',
+ lines:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',page:'M7.5 3.5H14l4.5 4.5v10.500a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM13.5 3.8V8.5h4.700M9 13h6M9 16.5h3.500',
  home:'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',
  wave:'M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4',
  bin:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
@@ -92,7 +95,9 @@ let tab='home',activeChat=null,group='',query='',current=new URLSearchParams(loc
 if(current)tab='library';
 const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
 const find=id=>records().find(r=>r.x.id===id);
-const title=r=>r.kind==='notes'?noteTitle(r.x):tr(r.x.title);
+// A note with nothing but a picture is named after it
+const noteName=x=>noteText(x).trim()||!NOTE_PHOTO.test(x.html||'')?noteTitle(x):x.html.includes('class="draw"')?'Рисунок':'Фото';
+const title=r=>r.kind==='notes'?noteName(r.x):tr(r.x.title);
 const body=r=>r.kind==='notes'?noteSplit(r.x)[1]:tr(r.x.notes);
 const children=id=>S.tasks.filter(t=>t.projectId===id);
 const norm=s=>String(s).toLowerCase().replaceAll('ё','е');
@@ -119,8 +124,209 @@ function row(r){
  const {kind,x}=r;
  return `<button class="row" data-open="${esc(x.id)}"><i class="${kind}">${icon(groups[kind][1])}</i><span>${esc(title(r))}<small>${esc(kind==='tasks'&&x.done?'Выполнено':body(r)||groups[kind][0])}</small></span><small>${stamp(x)}</small></button>`;
 }
+// How the notes look: blocks unless the user picks another view. The button in the corner shows the current one.
+const NOTE_VIEWS={blocks:'Блоки',cards:'Карточки',lines:'Строки'};
+const notesView=()=>Object.hasOwn(NOTE_VIEWS,S.notesView)?S.notesView:'blocks';
+const viewLabel=()=>'Вид заметок: '+NOTE_VIEWS[notesView()];
+function openNotesView(){
+ if(sheet.open)closeSheet();
+ sheet.className='chat-menu view-menu';
+ sheet.innerHTML=Object.entries(NOTE_VIEWS).map(([v,label])=>`<button type="button" data-notes-view="${v}" aria-pressed="${v===notesView()}">${icon(v)}<span>${label}</span>${icon('tick')}</button>`).join('');
+ sheet.showModal();
+}
+function setNotesView(v){
+ closeSheet();
+ if(v===notesView())return;
+ const before=S.notesView;
+ S.notesView=v;
+ if(!commit()){S.notesView=before;return}
+ const button=$('.view-button');
+ button.setAttribute('aria-label',viewLabel());
+ button.innerHTML=icon(v);
+ moveNotes(()=>{const grid=$('.notes-grid');if(grid){grid.dataset.view=v;packNotes()}});
+}
+// Every view has the same markup. An emoji at the start of the title becomes the icon, the first photo becomes the cover.
+const NOTE_EMOJI=/^(?:\p{RI}{2}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)\p{EMod}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{EMod}?)*)/u;
+const NOTE_PHOTO=/<img[^>]*?\ssrc="(data:image\/(?:png|jpe?g|webp|gif);base64,[\w+/=]+)"/i;
+function noteDay(x){
+ if(!x.updated)return '';
+ const day=new Date(x.updated).toDateString(),yesterday=new Date();
+ yesterday.setDate(yesterday.getDate()-1);
+ return day===new Date().toDateString()?'Сегодня':day===yesterday.toDateString()?'Вчера':stamp(x);
+}
+// The blocks view shows what is in the note itself: checklists, lists, tables, quotes and text, about eight lines of it.
+// The cards view tells how much of the checklist is done and what is left.
+// Only text leaves the note's HTML, and the photos are cut out before parsing because they are heavy.
+const noteLines=new WeakMap();
+function noteBody(x){
+ const source=x.html??plainToHtml(noteSplit(x)[1]),name=noteTitle(x),known=noteLines.get(x);
+ if(known?.source===source&&known.name===name)return known;
+ const doc=new DOMParser().parseFromString(source.replace(/\ssrc="data:[^"]*"/gi,''),'text/html');
+ const ticks=[...doc.querySelectorAll('ul.chk > li')],text=el=>esc(el.textContent.replace(/\s+/g,' ').trim());
+ let room=8,out='',first=!noteSplit(x)[0].trim();
+ const more=n=>n>0?`<small>Ещё ${n}</small>`:'';
+ const paragraph=(el,cls)=>{
+  const words=text(el);if(!words)return;
+  // A note without a title is named by its first line, which must not be said twice
+  if(first){first=false;if(words===esc(name.replace(/\s+/g,' ')))return}
+  const lines=Math.min(room,5,Math.ceil(words.length/20));
+  room-=lines;out+=`<p class="${cls}" style="-webkit-line-clamp:${lines}">${words}</p>`;
+ };
+ (function walk(parent){
+  for(const el of parent.childNodes){
+   if(room<1)return;
+   const tag=el.nodeName;
+   if(tag==='UL'||tag==='OL'){
+    const items=[...el.children].filter(li=>li.textContent.trim()),shown=items.slice(0,room);
+    room-=shown.length;
+    if(!shown.length)continue;
+    out+=el.classList.contains('chk')?`<div>${shown.map(li=>`<button type="button" class="note-check" data-tick="${ticks.indexOf(li)}" data-note="${esc(x.id)}" aria-pressed="${li.classList.contains('done')}"><i>${icon('tick')}</i><span>${text(li)}</span></button>`).join('')}${more(items.length-shown.length)}</div>`:
+    `<${tag.toLowerCase()}>${shown.map(li=>`<li>${text(li)}</li>`).join('')}</${tag.toLowerCase()}>${more(items.length-shown.length)}`;
+   }else if(tag==='TABLE'){
+    const rows=[...el.rows].filter(r=>!r.classList.contains('tot')&&r.textContent.trim()),shown=rows.slice(0,Math.min(4,room));
+    room-=shown.length;
+    if(shown.length)out+=`<div class="note-table">${shown.map(r=>`<div>${[...r.cells].slice(0,2).map(c=>`<span>${text(c)}</span>`).join('')}</div>`).join('')}</div>${more(rows.length-shown.length)}`;
+   }else if(tag==='DIV'&&el.querySelector('p,ul,ol,table,blockquote,h2,h3,div'))walk(el);
+   else if(tag!=='FIGURE'&&tag!=='#comment')paragraph(el,tag==='BLOCKQUOTE'?'quote':/^H\d$/.test(tag)?'heading':'');
+  }
+ })(doc.body);
+ const left=ticks.filter(li=>!li.classList.contains('done')&&text(li));
+ const info={source,name,out,total:ticks.length,done:ticks.filter(li=>li.classList.contains('done')).length,left:left.slice(0,6).map(text).join(', ')};
+ noteLines.set(x,info);
+ return info;
+}
+// Ticks a checklist line without opening the note. Its date stays, so the card does not jump away from under the finger.
+function tickNote(button){
+ const x=find(button.dataset.note)?.x;if(!x)return;
+ const doc=new DOMParser().parseFromString(x.html,'text/html'),li=doc.querySelectorAll('ul.chk > li')[button.dataset.tick];
+ if(!li)return;
+ const before=x.html,done=li.classList.toggle('done');
+ if(!li.className)li.removeAttribute('class');
+ x.html=doc.body.innerHTML;
+ if(!commit()){x.html=before;return}
+ button.setAttribute('aria-pressed',String(done));
+ const note=button.closest('.note'),info=noteBody(x),ring=note.querySelector('.note-ring');
+ if(ring)ring.outerHTML=noteRing(info);
+ note.querySelector('.note-text').innerHTML=noteLine(x,info);
+}
+const noteRing=({done,total})=>`<span class="note-ring" style="--done:${done/total*100}%"><i>${done}/${total}</i></span>`;
+const noteLine=(x,{total,left})=>total?left?'Осталось: '+left:'Всё готово':esc(noteSnip(x));
+// The paper colour picked for the note, with an ink that can be read on it
+function dressNote(note,x){
+ const paper=paperOf(x);
+ note.classList.toggle('has-paper',!!paper.css);
+ note.style.setProperty('--note-paper',paper.css||'var(--soft)');
+ note.style.setProperty('--note-ink',paper.own?darkInk(paper.bg)?'#151515':'#f9f9f9':'inherit');
+}
+function noteCard({x}){
+ const full=noteName(x),emoji=full.match(NOTE_EMOJI)?.[0]||'',name=full.slice(emoji.length).trim()||full;
+ const photo=x.html?.match(NOTE_PHOTO)?.[1],photos=photo?x.html.match(/<img\b/gi).length:0,info=noteBody(x),line=noteLine(x,info);
+ const sign=emoji&&name!==full?`<span class="note-emoji" aria-hidden="true">${emoji}</span>`:`<span class="note-glyph">${icon('page')}</span>`;
+ const shell=document.createElement('div');
+ // A bare thought, only a line or two, takes the colour of its paper in the blocks view too
+ shell.className='note'+(photo?' has-cover':info.total?' has-ticks':'')+(photo||info.out?'':' bare');
+ dressNote(shell,x);
+ shell.innerHTML=`<div class="note-face"><button type="button" class="note-open" data-open="${esc(x.id)}" aria-label="${esc(name)}"></button>${
+ photo?`<span class="note-photo${photos>1?' many':''}"><img class="note-cover" src="${photo}" alt="" decoding="async" draggable="false">${photos>1?`<i>${photos}</i>`:''}</span>`:`<span class="note-thumb">${info.total?noteRing(info):sign}</span>`}<div class="note-in"><div class="note-head">${sign}<b>${esc(name)}</b>${
+ x.pinned?`<span class="note-pin" role="img" aria-label="Закреплена">${icon('tack')}</span>`:''}</div>${info.out?`<div class="note-body">${info.out}</div>`:''}<span class="note-text">${line}</span><time>${noteDay(x)}</time></div></div>`;
+ return shell.outerHTML;
+}
+function noteGroups(matches){
+ const pinned=matches.filter(r=>r.x.pinned),rest=matches.filter(r=>!r.x.pinned),part=(name,list)=>list.length?`<h2 class="note-group">${name}</h2>${list.map(noteCard).join('')}`:'';
+ return pinned.length?part('Закреплённые',pinned)+part('Остальные',rest):rest.map(noteCard).join('');
+}
+// The grid has rows of 1 px, so each note takes exactly its height and the next one goes under the shorter column.
+function packNotes(){
+ const notes=[...root.querySelectorAll('.note,.note-group')],gap=notesView()==='lines'?8:10;
+ const heights=notes.map(n=>n.offsetHeight);
+ notes.forEach((n,i)=>n.style.gridRowEnd='span '+(heights[i]+gap));
+}
+let notesWidth=0;
+const notesResize=new ResizeObserver(([e])=>{if(e.contentRect.width!==notesWidth){notesWidth=e.contentRect.width;packNotes()}});
+document.fonts?.addEventListener('loadingdone',packNotes);
+// Notes fly from their old places into the new ones and change size on the way.
+function moveNotes(change){
+ const notes=[...root.querySelectorAll('.note')],box=n=>n.getBoundingClientRect();
+ const from=notes.map(box);
+ notes.forEach(n=>n.getAnimations({subtree:true}).forEach(a=>{if(a.id==='view')a.cancel()}));
+ change();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const to=notes.map(box),seen=r=>r.bottom>-100&&r.top<innerHeight+100;
+ notes.forEach((n,i)=>{
+  const a=from[i],b=to[i];
+  if(!seen(a)&&!seen(b))return;
+  const timing={duration:420,easing:'cubic-bezier(.2,.85,.25,1)',id:'view'};
+  n.animate([
+   {transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,width:a.width+'px',height:a.height+'px',marginRight:b.width-a.width+'px'},
+   {transform:'none',width:b.width+'px',height:b.height+'px',marginRight:'0px'}
+  ],timing);
+  n.querySelector('.note-in').animate([{opacity:.15},{opacity:1}],{...timing,easing:'ease-out'});
+ });
+}
+// Draws the list anew after a note was pinned or thrown away: the others slide to their new places.
+function redrawNotes(){
+ const each=f=>root.querySelectorAll('.note').forEach(n=>f(n,n.querySelector('.note-open').dataset.open)),from=new Map();
+ each((n,id)=>from.set(id,n.getBoundingClientRect()));
+ $('#list').innerHTML=list();packNotes();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ each((n,id)=>{
+  const a=from.get(id),b=n.getBoundingClientRect(),timing={duration:380,easing:'cubic-bezier(.2,.85,.25,1)',id:'view'};
+  if(!a)n.animate([{opacity:0},{opacity:1}],timing);
+  else if(a.top!==b.top||a.left!==b.left)n.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],timing);
+ });
+}
+// Cards and lines are pulled aside: to the right to pin the note, to the left for its colour and the bin.
+const NOTE_PULL=276;
+let pulled=null;
+function pullNote(note,x,settle=true){
+ const face=note.querySelector('.note-face');
+ if(x&&!note.querySelector('.note-actions')){
+  const n=find(note.querySelector('.note-open').dataset.open).x,paper=paperOf(n);
+  note.insertAdjacentHTML('afterbegin',`<div class="note-tack" aria-hidden="true">${icon(n.pinned?'untack':'tack')}${n.pinned?'Открепить':'Закрепить'}</div><div class="note-actions" role="group" aria-label="Цвет и удаление">${
+  PAPERS.map(k=>`<button type="button" data-note-paper="${k}" aria-label="${esc(t('bg_'+k))}" aria-pressed="${!paper.own&&paper.bg===k}"><i style="background:${k?`var(--p-${k})`:'var(--soft)'}"></i></button>`).join('')}<button type="button" data-note-bin aria-label="В корзину">${icon('bin')}</button></div>`);
+  face.getBoundingClientRect(); // so that the first move is animated too
+ }
+ note.classList.toggle('pulling',!settle);
+ note.classList.toggle('to-right',x>0);
+ face.style.transform=x?`translateX(${x}px)`:'';
+ if(!settle)return;
+ pulled=x?note:pulled===note?null:pulled;
+ if(!x)setTimeout(()=>{if(pulled!==note&&!note.classList.contains('pulling'))note.querySelectorAll('.note-tack,.note-actions').forEach(el=>el.remove())},350);
+}
+function dragNote(gesture,dx){
+ const x=gesture.from+dx,soft=(over)=>over*.25;
+ gesture.at=x>96?96+soft(x-96):x<-NOTE_PULL?-NOTE_PULL+soft(x+NOTE_PULL):x;
+ pullNote(gesture.note,gesture.at,false);
+}
+function dropNote({note,from,at},cancelled){
+ if(cancelled)return pullNote(note,from);
+ if(!from&&at>70){pullNote(note,0);return pinNote(find(note.querySelector('.note-open').dataset.open).x)}
+ pullNote(note,at<(from?50-NOTE_PULL:-60)?-NOTE_PULL:0);
+}
+function pinNote(x){
+ x.pinned=!x.pinned;
+ if(!commit()){x.pinned=!x.pinned;return}
+ redrawNotes();message(x.pinned?'Заметка закреплена':'Заметка откреплена');
+}
+function paperNote(button){
+ const note=button.closest('.note'),x=find(note.querySelector('.note-open').dataset.open).x,before=x.bg;
+ x.bg=button.dataset.notePaper;
+ if(!commit()){x.bg=before;return}
+ dressNote(note,x);
+ note.querySelectorAll('[data-note-paper]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+}
+function binNote(x){
+ const at=S.notes.indexOf(x);
+ const restore=()=>{outOfTrash([x]);S.notes.splice(at,0,x)};
+ S.notes.splice(at,1);toTrash('note',[x]);
+ if(!commit())return restore();
+ redrawNotes();
+ message('Заметка в корзине','Отменить',()=>{restore();commit();if(group==='notes'&&!current&&$('#list'))redrawNotes()},6000);
+}
 function list(){
- const all=records(), matches=all.filter(r=>(!group||r.kind===group)&&norm(title(r)+' '+body(r)).includes(norm(query.trim()))).sort((a,b)=>(b.x.updated||0)-(a.x.updated||0));
+ const all=records(), matches=all.filter(r=>(!group||r.kind===group)&&norm(title(r)+' '+body(r)).includes(norm(query.trim()))).sort((a,b)=>(group==='notes'&&!!b.x.pinned-!!a.x.pinned)||(b.x.updated||0)-(a.x.updated||0));
+ if(group==='notes')return (matches.length?`<div class="notes-grid" data-view="${notesView()}">${noteGroups(matches)}</div>`:`<p>${query?'Ничего не найдено':'Здесь пока пусто.'}</p>`)+
+ (query?'':`<button type="button" class="note-new" data-act="new">${icon('plus')}Новая заметка</button>`);
  return (!query&&!group?'<h2>Недавние</h2>':'')+
  (matches.map(row).join('')||`<p>${query?'Ничего не найдено':'Здесь пока пусто. Нажмите «+», чтобы добавить запись.'}</p>`);
 }
@@ -299,8 +505,9 @@ function openChatLink(url){
 }
 function detail(r){
  const {kind,x}=r;
+ const photos=kind==='notes'?[...(x.html||'').matchAll(new RegExp(NOTE_PHOTO,'gi'))].map(m=>`<img class="note-shot" src="${m[1]}" alt="Изображение из заметки" decoding="async">`).join(''):'';
  return `<header>${btn('back','Назад','back')}<span>${groups[kind][0]}</span>${btn('edit','Изменить','edit')}</header>
- <main><h1>${esc(title(r))}</h1><small>${stamp(x)}</small><article>${esc(body(r))}</article>
+ <main><h1>${esc(title(r))}</h1><small>${stamp(x)}</small>${photos}<article>${esc(body(r))}</article>
  ${kind==='projects'?children(x.id).map(taskLine).join('')+'<button data-act="add">+ Добавить задачу</button>'+projectChats(x.id):''}
  ${kind==='tasks'?taskLine(x):''}
  ${kind!=='projects'?'<button data-act="trash">В корзину</button>':''}
@@ -390,10 +597,12 @@ function draw(){
  if(!r)current=null;
  releaseAudio();
  const finding=!r&&tab==='chat'&&chatFind!==null&&conversations().some(c=>c.id===activeChat);
- page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
+ page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}${group==='notes'?`<span></span><button type="button" class="view-button" data-act="notes-view" aria-haspopup="dialog" aria-label="${viewLabel()}">${icon(notesView())}</button>`:`<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}`}</header><main>${group==='notes'?'<h1 class="list-title">Заметки</h1>':''}<label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
  (tab==='recorder'||finding?'':composer());
  if(tab==='recorder')loadClips();
  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
+ notesResize.disconnect();notesWidth=0;
+ if($('.notes-grid')){packNotes();notesResize.observe($('#list'))}
  fitDraft();
  if(tab==='chat'&&!r)$('main').scrollTop=$('main').scrollHeight;
  if(finding)markFound();
@@ -638,7 +847,7 @@ window.cloudBack=back;
 root.addEventListener('input',e=>{
  if(e.target.id==='assistant-name-input')return updateAssistantName(e.target.value);
  if(e.target.id==='chat-find'){chatFind=e.target.value;return markFound()}
- if(e.target.type==='search'){query=e.target.value;$('#list').innerHTML=list()}
+ if(e.target.type==='search'){query=e.target.value;$('#list').innerHTML=list();packNotes()}
  if(e.target.closest('#chat')){draft=e.target.value;fitDraft()}
 });
 root.addEventListener('change',e=>{
@@ -689,10 +898,15 @@ root.addEventListener('click',e=>{
  }
  if(d.studioTheme)return selectStudioTheme(d.studioTheme);
  if(d.example){draft=d.example;$('#chat textarea').value=draft;fitDraft();$('#chat textarea').focus()}
+ if(d.open&&pulled?.contains(b))return pullNote(pulled,0);
  if(d.open){parentView=current;current=d.open;draw()}
  if(d.dest)return navigate(d.dest);
  if(d.chat){activeChat=d.chat;draft='';return navigate('chat');}
  if(d.chatProject!==undefined)return putChatInProject(d.chatProject);
+ if(d.notesView)return setNotesView(d.notesView);
+ if(d.tick)return tickNote(b);
+ if(d.notePaper!==undefined)return paperNote(b);
+ if(d.noteBin!==undefined)return binNote(find(b.closest('.note').querySelector('.note-open').dataset.open).x);
  if(d.kind){closeSheet();edit(d.kind)}
  switch(d.act){
  case 'studio-settings':openStudioSettings();break;
@@ -711,6 +925,7 @@ root.addEventListener('click',e=>{
  case 'new':if(group)edit(group);else modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
  case 'new-chat':activeChat=null;draft='';navigate('chat');break;
  case 'chat':case 'home':case 'recorder':navigate(d.act);break;
+ case 'notes-view':openNotesView();break;
  case 'chat-menu':openChatMenu();break;
  case 'chat-share':closeSheet();shareChat();break;
  case 'chat-pin':{
@@ -782,8 +997,12 @@ function settleDrawer(target){
 }
 stage.addEventListener('pointerdown',e=>{
  suppressDrawerClick=false;
+ if(pulled&&!pulled.contains(e.target))pullNote(pulled,0);
+ if(e.target.closest('.note-actions'))return;
  if(!e.isPrimary||e.button!==0||assistantSetup||current||(sheet.open&&!drawerOpen())||e.target.closest('input:not([data-check]),textarea,audio'))return;
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,initial:drawerProgress,moving:false,menu:drawerOpen()};
+ const note=!drag.menu&&notesView()!=='blocks'&&e.target.closest('.note-face')?.parentElement;
+ if(note)Object.assign(drag,{note,from:note===pulled?-NOTE_PULL:0});
 });
 stage.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
@@ -796,6 +1015,7 @@ stage.addEventListener('pointermove',e=>{
   stage.setPointerCapture(e.pointerId);
   if(!drag.menu&&dx>0&&(tab==='chat'||tab==='home')){sidebar(true);drag.menu=true}
  }
+ if(drag.note)return dragNote(drag,dx);
  if(drag.menu)paintDrawer(drag.initial+dx/sheet.offsetWidth);
 });
 function endSwipe(e){
@@ -803,6 +1023,7 @@ function endSwipe(e){
  const gesture=drag;drag=null;
  if(!gesture.moving)return;
  suppressDrawerClick=true;
+ if(gesture.note)return dropNote(gesture,e.type==='pointercancel');
  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
  if(gesture.menu){
   const flick=e.type!=='pointercancel'&&Math.abs(dx)>18&&Math.abs(dx)/Math.max(1,e.timeStamp-gesture.time)>.45;
