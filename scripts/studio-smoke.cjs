@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});try{const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,locale:'ru'});p.setDefaultTimeout(2500);p.on('pageerror',e=>{throw e});const click=s=>p.locator(s).first().click(),shot=async name=>process.env.STUDIO_SHOTS?p.screenshot({path:'preview/chat/'+name+'.png'}):null;await p.route('**/studio.css', async route=>{await new Promise(r=>setTimeout(r,350));await route.continue()});
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'msedge',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,locale:'ru'});p.setDefaultTimeout(2500);p.on('pageerror',e=>{throw e});const click=s=>p.locator(s).first().click(),shot=async name=>process.env.STUDIO_SHOTS?p.screenshot({path:'preview/chat/'+name+'.png'}):null;await p.route('**/studio.css', async route=>{await new Promise(r=>setTimeout(r,350));await route.continue()});
 await p.goto(process.env.STUDIO_URL||'http://127.0.0.1:5173/');await p.waitForTimeout(500);
 const composer=p.locator('#chat');
 const assertSize=require('node:assert/strict');
@@ -20,7 +20,20 @@ await click('[data-check]');await p.reload();assert((await state()).tasks[0].don
 await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
 const session=await p.context().newCDPSession(p);
 async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
-await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await click('[data-act=library]');
+await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await swipe(60,50);await p.waitForSelector('.drawer[open]');await shot('studio-sidebar');
+await click('[data-dest=tasks]');assert.equal(await p.locator('#list .row').count(),2);
+await click('[data-act=menu]');await click('[data-dest=projects]');assert.equal(await p.locator('#list .row').count(),1);
+await click('[data-act=menu]');await click('[data-dest=focus]');await click('[data-minutes="30"]');await shot('studio-focus');
+await p.fill('#minutes','40');await click('[data-act=run]');await p.waitForTimeout(1100);
+await click('[data-act=chat]');await p.waitForSelector('.ongoing');await p.reload();await click('.ongoing');
+assert.match(await p.locator('.dial strong').innerText(),/^39:/);
+await click('[data-act=run]');await click('[data-act=reset]');assert.equal(await p.locator('.dial strong').innerText(),'40:00');
+await click('[data-act=recorder]');await click('[data-act=record]');await p.waitForSelector('[data-act=stop]');
+await p.waitForTimeout(1300);await click('[data-act=stop]');await p.waitForSelector('.clip audio');await shot('studio-recorder');
+await p.reload();await click('[data-act=recorder]');await p.waitForSelector('.clip audio');
+await p.locator('.clip audio').evaluate(el=>el.play());await p.waitForTimeout(250);assert(await p.locator('.clip audio').evaluate(el=>el.currentTime>0));
+p.once('dialog',d=>d.accept());await click('[data-act=removeClip]');await p.waitForSelector('.clip',{state:'detached'});
+await click('[data-act=menu]');await click('[data-dest=notes]');
 await p.fill('section input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
 await click('[data-act=pin]');assert((await state()).notes[0].pinned);
 await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});

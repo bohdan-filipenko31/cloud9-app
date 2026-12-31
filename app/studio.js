@@ -10,6 +10,9 @@ const root=host.attachShadow({mode:'open'});
 root.innerHTML='<link rel="stylesheet" href="studio.css"><section></section><dialog></dialog><div role="status"></div>';
 const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog');
 const icons={
+ home:'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',focus:'M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 13l3-4M18 7l2-2',
+ wave:'M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4',
+ bin:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
  chat:'M4 4h16v13H9l-5 4Z M8 9h8 M8 13h5',notes:'M5 3h14v13l-5 5H5Z M14 21v-5h5 M9 8h6 M9 12h3',
  plus:'M4 12h16 M12 4v16',back:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18L18 6',
  folder:'M2 5h8l2 3h10v12H2Z M3 11h18',check:'M4 4h16v16H4Z M8 12l3 3 6-7',
@@ -20,7 +23,7 @@ const icons={
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const cloud='<img class="cloud" src="icons/orbit.svg" alt="" width="52" height="52">';
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
-const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Все заметки','notes'],pins:['Избранное','pin']};
+const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes'],pins:['Избранное','pin']};
 let tab='chat',group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
 if(current)tab='library';
 const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
@@ -54,7 +57,7 @@ function row(r){
 }
 function list(){
  const all=records(), matches=all.filter(r=>(!group||(group==='pins'?r.x.pinned:r.kind===group))&&norm(title(r)+' '+body(r)).includes(norm(query.trim()))).sort((a,b)=>(b.x.updated||0)-(a.x.updated||0));
- return (!query&&!group?`<div class="grid">${Object.entries(groups).map(([k,[name,i]])=>`<button class="${k}" data-group="${k}">${icon(i)}<small>${all.filter(r=>k==='pins'?r.x.pinned:r.kind===k).length}</small>${name}</button>`).join('')}</div><h2>Недавние</h2>`:'')+
+ return (!query&&!group?'<h2>Недавние</h2>':'')+
  (matches.map(row).join('')||`<p>${query?'Ничего не найдено':'Здесь пока пусто. Нажмите «+», чтобы добавить запись.'}</p>`);
 }
 function chat(){
@@ -82,14 +85,19 @@ function fitDraft(){
  if(el.value)el.style.height=el.scrollHeight+'px';
 }
 function draw(){
+ if(recording||requesting)return;
  if(locked){
  page.innerHTML='<main><h1>Восстановление данных</h1><p>Хранилище недоступно для записи. Сохраните исходные данные и освободите место.</p><button data-act="aside">Скачать исходные данные</button><button data-act="reload">Повторить</button></main>';
  return;
  }
  const r=current&&find(current);
  if(!r)current=null;
- page.innerHTML=(r?detail(r):tab==='chat'?chat():`<header>${group?btn('back','Назад','back'):''}<h1>${group?groups[group][0]:'Заметки'}</h1>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
- (r?'':`<nav><button data-act="chat" class="${tab==='chat'?'dark':''}">${icon('chat')}Чат</button><button data-act="library" class="${tab==='library'?'dark':''}">${icon('notes')}Заметки</button></nav>`);
+ releaseAudio();
+ page.innerHTML=(r?detail(r):tab==='chat'?chat():tab==='focus'?focusView():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
+ (r?'':`<nav><button data-act="chat" class="${tab==='chat'?'dark':''}">${icon('chat')}Чат</button><button data-act="recorder" class="${tab==='recorder'?'dark':''}">${icon('wave')}Диктофон</button></nav>`);
+ if(tab==='recorder')loadClips();
+ if(tab!=='focus'&&!r&&clock.end)$('main').insertAdjacentHTML('beforebegin','<button class="ongoing" data-act="focus">Фокус · <span data-clock></span></button>');
+ tick();
  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
  fitDraft();
  if($('#chat'))$('main').scrollTop=$('main').scrollHeight;
@@ -129,6 +137,7 @@ function create(text){
  if(commit())draft='';draw();
 }
 function modal(html){
+ sheet.className='';
  sheet.innerHTML=`<header>${cloud}<strong>Клауди</strong>${btn('close','Закрыть','close')}</header>`+html;
  sheet.showModal();
 }
@@ -225,13 +234,18 @@ function voice(){
  rec.onend=()=>{recognizer=null;$('[data-act=voice]')?.classList.remove('listening')};
  try{rec.start();recognizer=rec;$('[data-act=voice]').classList.add('listening')}catch{message('Не удалось включить микрофон')}
 }
-function navigate(to){parentView=null;tab=to;current=null;query=group='';draw()}
+function navigate(to){
+ if(recording||requesting){message('Сначала завершите запись');return}
+ if(sheet.open)sheet.close();
+ recognizer?.abort();
+ parentView=null;tab=groups[to]?'library':to;current=null;query='';group=groups[to]?to:'';draw()
+}
 let parentView=null;
 function back(){
  if(sheet.open)return sheet.close();
  if(current){current=parentView;parentView=null}
- else if(group||query)group=query='';
- else if(tab==='library')tab='chat';
+ else if(query)query='';
+ else if(tab!=='chat')return navigate('chat');
  else return window.Capacitor?.Plugins?.App?.exitApp();
  draw();
 }
@@ -263,11 +277,11 @@ root.addEventListener('click',e=>{
  const d=b.dataset,r=current&&find(current);
  if(d.example){draft=d.example;$('#chat textarea').value=draft;fitDraft();$('#chat textarea').focus()}
  if(d.open){parentView=current;current=d.open;draw()}
- if(d.group){group=d.group;draw()}
+ if(d.dest)return navigate(d.dest);
  if(d.kind){sheet.close();edit(d.kind)}
  switch(d.act){
  case 'menu':
- modal('<p>Сообщения сохраняются как заметки. Начните с «Задача», «Проект» или «Найди».</p><button data-act="bin">Корзина</button><button data-act="backup">Сохранить резервную копию</button><button data-act="import">Восстановить из копии</button>'+(asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''));
+ sidebar();
  break;
  case 'format':formatNote(r.x);break;
  case 'bin':showTrash();break;
@@ -276,8 +290,12 @@ root.addEventListener('click',e=>{
  case 'reload':location.reload();break;
  case 'import':sheet.close();pickBackup();break;
  case 'close':sheet.close();break;
- case 'new':modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
- case 'chat':case 'library':navigate(d.act);break;
+ case 'new':if(group&&group!=='pins')edit(group);else modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
+ case 'chat':case 'recorder':case 'focus':navigate(d.act);break;
+ case 'record':recordAudio();break;
+ case 'stop':if(recording?.state==='recording')recording.stop();break;
+ case 'run':toggleFocus();break;
+ case 'reset':clock.end=0;setMinutes(clock.minutes);break;
  case 'search':navigate('library');$('input[type=search]').focus();break;
  case 'back':back();break;
  case 'voice':
@@ -304,17 +322,177 @@ root.addEventListener('click',e=>{
 let start;
 page.onpointerdown=e=>{
  start=null;
- if(current||!e.isPrimary||e.target.closest('input,textarea'))return;
+ if(current||recording||requesting||!e.isPrimary||e.target.closest('input,textarea,audio'))return;
  start=[e.clientX,e.clientY];if(e.pointerType==='mouse')e.target.setPointerCapture(e.pointerId);
 };
 page.onpointercancel=()=>start=null;
 page.onpointerup=e=>{
  if(!start)return;
  const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
- if(Math.abs(dx)>Math.max(48,Math.abs(dy)*1.5)&&((dx<0)===(tab==='chat'))){
- navigate(dx<0?'library':'chat');
- }
+ if(Math.abs(dx)<=Math.max(48,Math.abs(dy)*1.5))return;
+ if(dx>0&&tab==='chat')sidebar();
+ else if(dx>0)navigate('chat');
+ else if(tab==='chat')navigate('notes');
 };
+function sidebar(){
+ if(recording||requesting)return message('Сначала завершите запись');
+ const links={chat:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects,focus:['Фокус','focus'],pins:groups.pins};
+ sheet.className='drawer';
+ sheet.innerHTML=`<header>${cloud}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
+ ${Object.entries(links).map(([id,[label,key]])=>`<button data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}${label}${id==='focus'&&clock.end?'<small data-clock></small>':''}</button>`).join('')}
+ <hr><button data-act="bin">${icon('bin')}Корзина</button>
+ <details><summary>Резервные копии</summary><button data-act="backup">Сохранить копию</button><button data-act="import">Восстановить из копии</button>${asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''}<small>Аудиозаписи хранятся отдельно на этом устройстве.</small></details>`;
+ sheet.showModal();tick();
+}
+sheet.addEventListener('click',e=>{
+ if(e.target!==sheet)return;
+ const box=sheet.getBoundingClientRect();
+ if(e.clientX>box.right||e.clientX<box.left||e.clientY<box.top)sheet.close();
+});
+let edge;
+sheet.onpointerdown=e=>{edge=e.clientX};
+sheet.onpointerup=e=>{if(sheet.className==='drawer'&&edge-e.clientX>60)sheet.close()};
+const clockKey='cloud9.focus';
+let clock={minutes:25,left:1500,end:0};
+try{
+ const saved=JSON.parse(localStorage.getItem(clockKey));
+ if(saved?.minutes>=1&&saved.minutes<=180&&Number.isFinite(saved.left)&&Number.isFinite(saved.end))clock=saved;
+}catch{}
+function saveClock(){
+ try{localStorage.setItem(clockKey,JSON.stringify(clock))}catch{message('Таймер работает только до перезагрузки')}
+}
+const timeLabel=seconds=>[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+function remaining(){return clock.end?Math.max(0,Math.ceil((clock.end-Date.now())/1000)):clock.left}
+function setMinutes(minutes){
+ if(clock.end||!Number.isInteger(minutes)||minutes<1||minutes>180)return;
+ clock={minutes,left:minutes*60,end:0};saveClock();draw();
+}
+function toggleFocus(){
+ if(clock.end){clock.left=remaining();clock.end=0}
+ else clock.end=Date.now()+(clock.left||clock.minutes*60)*1000;
+ saveClock();draw();
+}
+function tick(){
+ const left=remaining();
+ if(clock.end&&!left){
+  clock.end=clock.left=0;saveClock();
+  if(tab==='focus')draw();
+  $('.ongoing')?.remove();
+  message('Фокус завершён. Время отдохнуть!');
+ }
+ root.querySelectorAll('[data-clock]').forEach(el=>el.textContent=timeLabel(left));
+ const dial=$('.dial');
+ if(dial)dial.style.setProperty('--arc',left/(clock.minutes*60)*360+'deg');
+}
+function focusView(){
+ const paused=clock.left>0&&clock.left<clock.minutes*60;
+ return `<header>${btn('menu','Меню','menu')}<h2>Фокус</h2><i class="spacer"></i></header>
+ <main class="focus"><div class="dial"><div>${cloud}<strong data-clock></strong><small>${clock.end?'Время для себя':paused?'На паузе':clock.left?'До начала сеанса':'Сеанс завершён'}</small></div></div>
+ <div class="durations">${[15,25,30,45,60].map(m=>`<button data-minutes="${m}" class="${clock.minutes===m?'dark':''}" ${clock.end?'disabled':''}>${m}</button>`).join('')}</div>
+ <label>Своё время <input type="number" required min="1" max="180" inputmode="numeric" id="minutes" value="${clock.minutes}" ${clock.end?'disabled':''}> мин</label>
+ <div class="controls"><button class="green" data-act="run">${clock.end?'Пауза':paused?'Продолжить':'Начать'}</button><button data-act="reset">Сбросить</button></div></main>`;
+}
+root.addEventListener('click',e=>{
+ const mins=e.target.closest('[data-minutes]');
+ if(mins)setMinutes(Number(mins.dataset.minutes));
+});
+root.addEventListener('input',e=>{
+ if(e.target.id!=='minutes'||clock.end)return;
+ const value=e.target.valueAsNumber;
+ $('[data-act=run]').disabled=!(value>=1&&value<=180&&Number.isInteger(value));
+ if($('[data-act=run]').disabled)return;
+ clock={minutes:value,left:value*60,end:0};saveClock();tick();
+ $('[data-act=run]').textContent='Начать';
+ $('.dial small').textContent='До начала сеанса';
+ root.querySelectorAll('[data-minutes]').forEach(b=>b.classList.toggle('dark',Number(b.dataset.minutes)===value));
+});
+setInterval(()=>{if(clock.end)tick()},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+let recording,requesting=false,clipUrls=[],database;
+function recorderView(){
+ return `<header>${btn('menu','Меню','menu')}<h2>Диктофон</h2><i class="spacer"></i></header>
+ <main class="recorder"><div class="capture"><strong id="elapsed">00:00</strong>
+ <button data-act="record" class="dark">${icon('mic')}Начать запись</button>
+ <small>Записи остаются на устройстве</small></div>
+ <h2>Мои записи</h2><div id="clips"></div></main>`;
+}
+function releaseAudio(){
+ for(const url of clipUrls)URL.revokeObjectURL(url);
+ clipUrls=[];
+}
+async function clips(method,value){
+ if(!database)database=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('cloud9.recorder',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('audio',{keyPath:'id'});
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+ const db=await database;
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('audio',['getAll','count'].includes(method)?'readonly':'readwrite');
+  const req=tx.objectStore('audio')[method](value);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+async function loadClips(){
+ const list=$('#clips');if(!list)return;
+ try{
+  const items=await clips('getAll');
+  if(!list.isConnected)return;
+  releaseAudio();list.replaceChildren();
+  if(!items.length)list.textContent='Здесь появится первая запись';
+  for(const item of items.reverse()){
+   const url=URL.createObjectURL(item.blob);clipUrls.push(url);
+   const card=document.createElement('div');
+   card.className='clip';
+   card.innerHTML=`<div><b>${new Date(item.id).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><a href="${url}" download="Cloud9-${item.id}.${item.blob.type.includes('mp4')?'m4a':item.blob.type.includes('ogg')?'ogg':'webm'}">Скачать</a>${btn('removeClip','Удалить запись','bin')}</div><audio controls preload="metadata" src="${url}"></audio>`;
+   if(item.seconds)card.querySelector('b').append(' · '+timeLabel(item.seconds));
+   card.querySelector('button').onclick=async()=>{
+    if(!confirm('Удалить аудиозапись с устройства?'))return;
+    try{await clips('delete',item.id);loadClips()}catch{message('Не удалось удалить запись')}
+   };
+   list.append(card);
+  }
+ }catch{list.textContent='Хранилище записей недоступно'}
+}
+async function recordAudio(){
+ if(recording||requesting)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return message('В этом браузере нет доступа к диктофону');
+ requesting=true;
+ const button=$('[data-act=record]');button.disabled=true;
+ let stream;
+ try{
+  await clips('count');
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const rec=new MediaRecorder(stream),chunks=[];
+  const started=Date.now();
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onerror=()=>message('Ошибка записи. Проверьте микрофон');
+  rec.start(1000);
+  recording=rec;
+  button.disabled=false;button.dataset.act='stop';button.className='stop';button.textContent='■   Завершить и сохранить';
+  const elapsed=$('#elapsed');
+  const counter=setInterval(()=>elapsed.textContent=timeLabel(Math.floor((Date.now()-started)/1000)),500);
+  rec.onstop=async()=>{
+   clearInterval(counter);stream.getTracks().forEach(t=>t.stop());
+   button.disabled=true;
+   const blob=new Blob(chunks,{type:rec.mimeType||chunks[0]?.type});
+   try{
+    if(!blob.size)message('Нет звука. Попробуйте ещё раз');
+    else await clips('put',{id:started,blob,seconds:Math.max(1,Math.round((Date.now()-started)/1000))});
+   }catch{
+    const url=URL.createObjectURL(blob);
+    message('Не удалось сохранить на устройстве','Скачать запись',()=>{const a=document.createElement('a');a.href=url;a.download='Cloud9-recording';a.click()},60000);
+   }finally{recording=null;draw()}
+  };
+ }catch(e){
+  stream?.getTracks().forEach(t=>t.stop());button.disabled=false;
+  message(e.name==='NotAllowedError'?'Разрешите доступ к микрофону в настройках':'Не удалось начать запись');
+ }finally{requesting=false}
+}
+
 const styles=$('link');
 function ready(){
  document.querySelector('#studio-fallback').remove();

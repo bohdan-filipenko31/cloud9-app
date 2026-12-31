@@ -28,11 +28,9 @@ p,small,a{color:#62695f}p{font-size:15px;line-height:1.55;margin:6px 0 20px}
 .welcome button{background:#eeeee5;padding:0 18px;margin:4px;font-size:14px}
 .search,.row,dialog input,dialog textarea{background:var(--white);border-radius:16px;padding:14px}
 .search input{flex:1}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:20px}
-.grid button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:18px;padding:18px;border-radius:20px;font-size:17px}
-.grid button,i{background:var(--white)}
-.grid .projects,.projects{background:#e3defa}
-.grid .tasks,.tasks{background:#ddedc9}
+i{background:var(--white)}
+.projects{background:#e3defa}
+.tasks{background:#ddedc9}
 .row{width:100%;gap:13px;margin:8px 0;text-align:left}
 .row span,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row span{flex:1}small{font-size:13px;font-weight:400}
@@ -52,3 +50,39 @@ dialog form{display:grid}dialog input,dialog textarea,dialog .green,dialog butto
 dialog button[data-kind]{justify-content:start}
 dialog .green{margin-top:10px}
 [role=status]:not(:empty){position:absolute;bottom:25%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:14px;border-radius:16px;width:min(320px,90%);text-align:center}
+
+.drawer[open]{inset:0 auto 0 max(0px,calc(50vw - 280px));width:min(84vw,338px);height:100%;max-height:100%;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));border-radius:0 28px 28px 0;touch-action:pan-y;box-shadow:14px 0 52px #17271720}
+.drawer header{margin-bottom:26px}
+.drawer header h2{text-align:left}
+.drawer>button,.drawer details button{width:100%;min-height:54px;padding:0 18px;gap:16px;justify-content:start;font-size:16px;margin:3px 0;border-radius:17px}
+.drawer button[aria-current=page]{background:#dfefcb}
+.drawer small{margin-left:auto;white-space:normal}
+.drawer hr{border:0;border-top:1px solid #deded5;margin:22px 10px 12px}
+.drawer summary{cursor:pointer;padding:14px 18px;color:#62695f}
+.drawer details button{font-size:14px;min-height:40px}
+.drawer details small{padding:10px 18px}
+@media(prefers-reduced-motion:no-preference){.drawer[open]{animation:enter .2s ease-out}@keyframes enter{from{transform:translateX(-100%)}}}
+.spacer{width:44px;background:transparent}
+.focus,.capture,.dial,.dial div{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.focus{justify-content:safe center;gap:24px}
+.dial{width:min(72vw,32dvh,290px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#9ac36a var(--arc),#e3e3da 0);padding:7px;flex:none}
+.dial div{width:100%;height:100%;border-radius:50%;background:var(--paper);gap:5px}
+.dial strong,.capture strong{font:500 clamp(32px,10vw,50px)/1.2 'Golos Text',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.durations,.controls,.clip div{display:flex;align-items:center;gap:8px}
+.durations button:not(.dark),.controls button:not(.green){background:#eaeae1}
+.focus label{font-size:15px;color:#62695f}
+.focus input{background:white;border-radius:12px;width:72px;text-align:center;padding:11px;color:var(--ink);margin:0 6px}
+.focus input:focus{outline:2px solid #96bc72}
+.focus input:invalid{outline:2px solid #c27155}
+.focus label:has(input:invalid)::after{content:"От 1 до 180 минут";display:block;text-align:center;margin-top:8px;font-size:13px}
+.controls button{padding:0 20px;min-height:50px}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+.ongoing{align-self:center;background:#e2efd2;min-height:34px;padding:0 14px;font-size:14px;font-variant-numeric:tabular-nums}
+.capture{padding:36px 8px;gap:20px;background:#e7e2f8;border-radius:26px}
+.capture button{padding:0 22px;min-height:52px}
+.stop{background:#ffcfbf;color:#752d20}
+#clips{font-size:14px;color:#646959}
+.clip{padding:10px 14px 14px;background:white;border-radius:18px;margin:10px 0}
+.clip b{flex:1;color:var(--ink)}
+audio{width:100%;height:45px}
+@media(max-height:550px){.dial{width:178px}.focus{gap:12px}.dial .cloud{display:none}}
