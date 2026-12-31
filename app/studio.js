@@ -1,11 +1,11 @@
 // Studio uses the existing Cloud 9 records. Rich notes stay in the original editor.
 (()=>{
-if(location.search.includes('classic') || locked) return;
+const phone=document.querySelector('#phone');
 const host=document.createElement('div');
 // Keep the composer out of layout until its Shadow DOM styles are applied.
 host.style.cssText='position:fixed;inset:0;background:#f6f5ee;z-index:2147483646';
 document.body.append(host);
-document.querySelector('#phone').inert=true;
+phone.inert=true;
 const root=host.attachShadow({mode:'open'});
 root.innerHTML='<link rel="stylesheet" href="studio.css"><section></section><dialog></dialog><div role="status"></div>';
 const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog');
@@ -21,7 +21,8 @@ const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"
 const cloud='<img class="cloud" src="icons/orbit.svg" alt="" width="52" height="52">';
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
 const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Все заметки','notes'],pins:['Избранное','pin']};
-let tab='chat',group='',query='',current=null,draft='',timer,recognizer;
+let tab='chat',group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
+if(current)tab='library';
 const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
 const find=id=>records().find(r=>r.x.id===id);
 const title=r=>r.kind==='notes'?noteTitle(r.x):tr(r.x.title);
@@ -29,8 +30,14 @@ const body=r=>r.kind==='notes'?noteSplit(r.x)[1]:tr(r.x.notes);
 const children=id=>S.tasks.filter(t=>t.projectId===id);
 const norm=s=>String(s).toLowerCase().replaceAll('ё','е');
 const stamp=x=>x.updated?new Date(x.updated).toLocaleDateString('ru',{day:'numeric',month:'short'}):'';
-function message(s){
- const el=$('[role=status]');el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',3600);
+function message(s,label,action,ms=3600){
+ const el=$('[role=status]');el.textContent=s;
+ if(label&&action){
+   const button=document.createElement('button');
+   button.textContent=label;button.onclick=()=>{el.textContent='';action()};
+   el.append(button);
+ }
+ clearTimeout(timer);timer=setTimeout(()=>el.textContent='',ms);
 }
 let unsavedStudio=false;
 function commit(){
@@ -65,7 +72,7 @@ function detail(r){
  ${kind==='projects'?children(x.id).map(taskLine).join('')+'<button data-act="add">+ Добавить задачу</button>':''}
  ${kind==='tasks'?taskLine(x):''}
  ${kind!=='projects'?'<button data-act="trash">В корзину</button>':''}
- ${kind==='notes'?'<a href="?classic&note='+encodeURIComponent(x.id)+'">Открыть в полном редакторе</a>':''}</main>
+ ${kind==='notes'?'<button data-act="format">Форматирование</button>':''}</main>
  <button class="ask" data-act="ask">${cloud}Спросить Клауди ${icon('search')}</button>`;
 }
 function fitDraft(){
@@ -75,6 +82,10 @@ function fitDraft(){
  if(el.value)el.style.height=el.scrollHeight+'px';
 }
 function draw(){
+ if(locked){
+ page.innerHTML='<main><h1>Восстановление данных</h1><p>Хранилище недоступно для записи. Сохраните исходные данные и освободите место.</p><button data-act="aside">Скачать исходные данные</button><button data-act="reload">Повторить</button></main>';
+ return;
+ }
  const r=current&&find(current);
  if(!r)current=null;
  page.innerHTML=(r?detail(r):tab==='chat'?chat():`<header>${group?btn('back','Назад','back'):''}<h1>${group?groups[group][0]:'Заметки'}</h1>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
@@ -112,7 +123,7 @@ function create(text){
  x=task(raw);S.tasks.push(x);
  }else{
  if(!raw.trim())return message('Напишите текст заметки');
- x={...base,id:'n'+uid(),text:raw,html:plainToHtml(raw)};S.notes.push(x);
+ x={...base,id:'n'+uid(),text:raw,html:plainToHtml(raw.split('\n').slice(1).join('\n'))};S.notes.push(x);
  }
  S.studioChat=[...(Array.isArray(S.studioChat)?S.studioChat:[]),{text,id:x.id}].slice(-60);
  if(commit())draft='';draw();
@@ -121,11 +132,37 @@ function modal(html){
  sheet.innerHTML=`<header>${cloud}<strong>Клауди</strong>${btn('close','Закрыть','close')}</header>`+html;
  sheet.showModal();
 }
+// Older Studio records included the title in html. The rich editor keeps it separately.
+function plainNote(x){
+ return !x.html||x.html===plainToHtml(noteText(x))||x.html===plainToHtml(noteSplit(x)[1]);
+}
+function formatNote(x){
+ if(plainNote(x))x.html=plainToHtml(noteSplit(x)[1]);
+ phone.inert=false;
+ phone.classList.add('studio-editor');
+ host.style.display='none';
+ S.tab='home';S.hstack=[{v:'hub'}];
+ window.finishStudioNote=()=>{
+   document.activeElement?.blur();
+   if(!commit()){document.querySelector('#topbar span').textContent='Не удалось сохранить';return}
+   delete window.finishStudioNote;
+   phone.classList.remove('studio-editor');
+   phone.inert=true;
+   document.querySelector('#view').replaceChildren();
+   S.hstack=[{v:'hub'}];
+   host.style.display='';
+   barColour('#f6f5ee',false);
+   draw();
+ };
+ openNote(x.id);
+}
+function showTrash(){
+ modal('<h2>Корзина</h2><p>Записи хранятся 30 дней.</p>'+(
+   S.trash.map(({kind,item},i)=>`<button class="row" data-restore="${i}"><span>${esc(kind==='note'?noteTitle(item):tr(item.title))}</span>Восстановить</button>`).join('')||'<p>Корзина пуста</p>'));
+}
 function edit(kind,r,parent){
  const note=kind==='notes',x=r?.x;
- if(note&&x?.html&&x.html!==plainToHtml(noteText(x))){
- location.href='?classic&note='+encodeURIComponent(x.id);return;
- }
+ if(note&&x&&!plainNote(x))return formatNote(x);
  modal(`<form id="edit"><h2>${({notes:'Заметка',projects:'Проект',tasks:'Задача'})[kind]}</h2>
  <input required placeholder="Название" value="${x?esc(title(r)):''}">
  <textarea rows="5" placeholder="Описание">${x?esc(body(r)):''}</textarea>
@@ -137,7 +174,7 @@ function edit(kind,r,parent){
  const name=form.querySelector('input').value.trim(),desc=form.querySelector('textarea').value;
  if(!name)return;
  const item=x||(kind==='tasks'?task(name,parent):{id:kind[0]+uid(),areaId:null,spaceId:curSp()});
- if(note){item.text=name+(desc?'\n'+desc:'');item.html=plainToHtml(item.text)}
+ if(note){item.text=name+(desc?'\n'+desc:'');item.html=plainToHtml(desc)}
  else{item.title=name;item.notes=desc}
  if(kind==='tasks')item.when=form.querySelector('[type=date]').value||null;
  item.updated=Date.now();
@@ -168,7 +205,7 @@ function ask(r){
  card.innerHTML=`<strong>${esc(v.title)}</strong><p>${esc(v.extract)}</p><a target="_blank" rel="noopener noreferrer" href="${url}">Источник · Википедия</a><button class="green">Добавить в запись</button>`;
  card.querySelector('button').onclick=()=>{
  const x=r.x,extra='\n\n'+v.title+'\n'+v.extract+'\n'+url;
- if(r.kind==='notes'){x.html=(x.html||plainToHtml(noteText(x)))+plainToHtml(extra);x.text=noteText(x)+extra}
+ if(r.kind==='notes'){x.html=plainNote(x)?plainToHtml(noteSplit(x)[1]+extra):x.html+plainToHtml(extra);x.text=noteText(x)+extra}
  else x.notes=body(r)+extra;
  x.updated=Date.now();commit();sheet.close();draw();
  };
@@ -229,7 +266,15 @@ root.addEventListener('click',e=>{
  if(d.group){group=d.group;draw()}
  if(d.kind){sheet.close();edit(d.kind)}
  switch(d.act){
- case 'menu':modal('<p>Сообщения сохраняются как заметки. Начните с «Задача», «Проект» или «Найди». Разбор команд работает локально.</p><a href="?classic">Открыть классический Cloud 9</a>');break;
+ case 'menu':
+ modal('<p>Сообщения сохраняются как заметки. Начните с «Задача», «Проект» или «Найди».</p><button data-act="bin">Корзина</button><button data-act="backup">Сохранить резервную копию</button><button data-act="import">Восстановить из копии</button>'+(asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''));
+ break;
+ case 'format':formatNote(r.x);break;
+ case 'bin':showTrash();break;
+ case 'backup':sheet.close();saveBackup();break;
+ case 'aside':saveAside();break;
+ case 'reload':location.reload();break;
+ case 'import':sheet.close();pickBackup();break;
  case 'close':sheet.close();break;
  case 'new':modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
  case 'chat':case 'library':navigate(d.act);break;
@@ -240,7 +285,7 @@ root.addEventListener('click',e=>{
  else voice();break;
  case 'listen':sheet.close();voice();break;
  case 'trash':
- modal('<p>Переместить запись в корзину? Восстановить её можно в классическом Cloud 9.</p><button class="green" data-act="confirmTrash">В корзину</button>');break;
+ modal('<p>Переместить запись в корзину? Её можно восстановить через меню чата в течение 30 дней.</p><button class="green" data-act="confirmTrash">В корзину</button>');break;
  case 'confirmTrash':
  toTrash(r.kind==='notes'?'note':'task',[r.x]);
  S[r.kind]=S[r.kind].filter(x=>x.id!==current);
@@ -250,6 +295,10 @@ root.addEventListener('click',e=>{
  case 'add':edit('tasks',null,current);break;
  case 'edit':edit(r.kind,r);break;
  case 'ask':ask(r);break;
+ }
+ if(d.restore!==undefined){
+ const entry=S.trash[Number(d.restore)];
+ if(entry){restoreTrash(entry);sheet.close();navigate('library');message('Запись восстановлена')}
  }
 });
 let start;
@@ -268,14 +317,16 @@ page.onpointerup=e=>{
 };
 const styles=$('link');
 function ready(){
+ document.querySelector('#studio-fallback').remove();
+ window.refreshStudio=draw;
+ window.studioMessage=message;
+ barColour('#f6f5ee',false);
  host.removeAttribute('style');
  draw();
  document.fonts.ready.then(fitDraft);
 }
 styles.onerror=()=>{
- host.remove();
- document.querySelector('#phone').inert=false;
- delete window.cloudBack;
+ page.innerHTML='<p>Не удалось загрузить оформление Cloud 9.</p><button data-act="reload">Повторить</button>';
 };
 if(styles.sheet)ready();
 else styles.onload=ready;

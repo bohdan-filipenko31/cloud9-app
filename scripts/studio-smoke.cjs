@@ -21,7 +21,7 @@ await p.fill('#chat textarea','Заметка: Список\nКупить коф
 const session=await p.context().newCDPSession(p);
 async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
 await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await click('[data-act=library]');
-await p.fill('input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
+await p.fill('section input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
 await click('[data-act=pin]');assert((await state()).notes[0].pinned);
 await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});
 if(await p.locator('#results article').count())await shot('mvp-wiki');console.log('Live results',await p.locator('#results article').count());
@@ -43,5 +43,15 @@ await p.fill('#chat textarea','Задача: Тест');await p.press('#chat tex
 await p.locator('section .row').last().click();await click('[data-act=trash]');await click('[data-act=confirmTrash]');
 assert.equal((await state()).tasks.length,2);
 await p.evaluate(()=>{let s=JSON.parse(localStorage.getItem('cloud9.v1'));s.notes[0].html='<p><b>Список</b></p>';localStorage.setItem('cloud9.v1',JSON.stringify(s))});
-await p.reload();await click('[data-act=library]');await click('i.notes');await click('[data-act=edit]');await p.waitForSelector('#view .note-ed b');console.log('PASS');
+await p.reload();await click('[data-act=menu]');await click('[data-act=bin]');await click('[data-restore]');
+assert.equal((await state()).tasks.length,3);
+await click('i.notes');await click('[data-act=edit]');await p.waitForSelector('#view .note-ed b');
+assert.equal(await p.locator('#dock').isVisible(),false);
+await p.fill('#view .note-title','Новый заголовок');await click('#topbar [data-a=back]');
+await p.waitForSelector('[data-act=ask]');
+assert((await state()).notes[0].html.includes('<b>Список</b>'));
+assert((await state()).notes[0].text.startsWith('Новый заголовок'));
+await p.goto(new URL('?classic',p.url()).href);
+await p.waitForSelector('#chat');assert.equal(await p.locator('#phone').isVisible(),false);
+console.log('PASS');
 }finally{await b.close()}})()
