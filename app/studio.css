@@ -97,7 +97,7 @@ audio{width:100%;height:45px}
 @media(max-height:550px){.dial{width:178px}.focus{gap:12px}.dial .cloud{display:none}}
 
 /* Home and the shared quick-entry bar. */
-.day{display:flex;align-items:center;justify-content:space-between;margin:9px 0 24px}.day h1{margin:4px 0;font-size:30px}.day .cloud{width:72px}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}.home-grid button{display:flex;align-items:start;justify-content:space-between;flex-direction:column;background:var(--white);text-align:left;padding:15px 16px;min-height:100px;border-radius:22px;font-size:16px}.home-grid button.projects{background:#e3defa}.home-grid button.tasks{background:#ddedc9}.home-grid button span{display:flex;width:100%;align-items:center;justify-content:space-between}.home-grid + h2{margin-top:0}.chat-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drawer[open]{overflow:auto;scrollbar-width:none}.drawer header{margin-bottom:13px}.drawer>button{min-height:44px;margin:0}.drawer hr{margin:12px 9px}.chat-section-title{font:600 19px/1.3 'Golos Text',sans-serif;color:var(--ink);margin:8px 12px 10px}.drawer .new-chat{background:transparent;border-radius:15px;font-weight:600}.chat-history{display:grid;gap:2px;margin-top:8px}.chat-history button{width:100%;justify-content:start;padding:0 12px;font-size:15px;font-weight:400;text-align:left;border-radius:12px}.chat-history button span{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chat-history svg{width:18px;height:18px;color:#62695f}.chat-history button[aria-current=page]{background:#eceeeb}.ask{margin-bottom:8px}
+.day{display:flex;align-items:center;justify-content:space-between;margin:9px 0 24px}.day h1{margin:4px 0;font-size:30px}.day .cloud{width:72px}.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}.home-grid button{display:flex;align-items:start;justify-content:space-between;flex-direction:column;background:var(--white);text-align:left;padding:15px 16px;min-height:100px;border-radius:22px;font-size:16px}.home-grid button.projects{background:#e3defa}.home-grid button.tasks{background:#ddedc9}.home-grid button span{display:flex;width:100%;align-items:center;justify-content:space-between}.home-grid + h2{margin-top:0}.chat-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drawer[open]{overflow:auto;scrollbar-width:none}.drawer header{margin-bottom:13px}.drawer>button{min-height:44px;margin:0}.drawer hr{margin:12px 9px}.chat-history{display:grid;gap:2px;margin-top:8px}.chat-history button{width:100%;justify-content:start;padding:0 12px;font-size:15px;font-weight:400;text-align:left;border-radius:12px}.chat-history button span{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chat-history svg{width:18px;height:18px;color:#62695f}.chat-history button[aria-current=page]{background:#eceeeb}.ask{margin-bottom:8px}
 
 /* Grouped navigation in the sidebar. */
 .drawer .drawer-navigation{
@@ -115,7 +115,7 @@ audio{width:100%;height:45px}
 .drawer-navigation section{width:100%;height:auto;padding:0;margin:0;background:transparent;box-shadow:none}
 .drawer-navigation .drawer-nav-item{text-align:left}
 .drawer button:focus-visible,.drawer summary:focus-visible{outline:2px solid #8e928c;outline-offset:2px}
-.drawer-navigation h3{
+.drawer-navigation h3,.drawer .chat-section-title{
   margin:5px 10px 5px;
   color:#757975;
   font-size:12px;
@@ -128,7 +128,7 @@ audio{width:100%;height:45px}
   overflow:hidden;
 }
 .drawer-navigation section:last-child .drawer-nav-group{border-bottom:0}
-.drawer-navigation .drawer-nav-item{
+.drawer-navigation .drawer-nav-item,.drawer .new-chat{
   width:100%;
   min-height:45px;
   padding:0 13px;
@@ -139,6 +139,7 @@ audio{width:100%;height:45px}
   font-size:15px;
   font-weight:500;
 }
+.drawer .new-chat{border-radius:12px;text-align:left}
 .drawer-navigation .drawer-nav-item[data-dest="home"]{
   min-height:47px;
   border-radius:12px;
@@ -147,7 +148,7 @@ audio{width:100%;height:45px}
   background:#eceeeb;
   border-radius:12px;
 }
-.drawer-navigation .drawer-nav-item svg{width:20px;height:20px}
+.drawer-navigation .drawer-nav-item svg,.drawer .new-chat svg{width:20px;height:20px}
 .drawer-navigation .drawer-nav-item span{flex:1;min-width:0}
 .drawer-navigation .drawer-nav-item small{font-size:12px;color:#62695f}
 
