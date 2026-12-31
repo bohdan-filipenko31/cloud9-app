@@ -25,9 +25,18 @@ await p.fill('input[type=search]','кофе');await click('#list .row');await cl
 await click('[data-act=pin]');assert((await state()).notes[0].pinned);
 await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});
 if(await p.locator('#results article').count())await shot('mvp-wiki');console.log('Live results',await p.locator('#results article').count());
+if(process.env.STUDIO_LIVE){
+ const result=p.locator('#results article').first();
+ const extract=await result.locator('p').innerText();
+ const url=await result.locator('a').getAttribute('href');
+ await result.locator('button').click();
+ const saved=(await state()).notes[0].text;
+ assert(saved.includes(extract) && saved.includes(url));
+}else{
 await click('[data-act=close]');
-await p.route('https://ru.wikipedia.org/**',r=>r.fulfill({json:{query:{pages:{1:{pageid:1,title:'Пример',extract:'Тестовый текст'}}}}}));
+await p.context().route('https://ru.wikipedia.org/**',r=>r.fulfill({json:{query:{pages:{1:{pageid:1,title:'Пример',extract:'Тестовый текст'}}}}}));
 await click('[data-act=ask]');await p.fill('#wiki input','Пример');await click('#wiki button');await click('#results button');assert((await state()).notes[0].text.includes('Тестовый текст'));
+}
 await click('[data-act=back]');
 await click('[data-act=chat]');
 await p.fill('#chat textarea','Задача: Тест');await p.press('#chat textarea','Enter');
