@@ -4221,7 +4221,7 @@ function noteOpts(anchor){
   const main=()=>{ const p=paperOf(n);
     return `<div class="np-row">${PAPERS.map(k=>`<button data-o="bg:${k}" class="${!p.own && p.bg===k?'on':''}" aria-label="${esc(t('bg_'+k))}" aria-pressed="${!p.own && p.bg===k}"><i style="--c:${k?`var(--p-${k})`:'var(--linen)'}"></i></button>`).join('')}<button data-o="own" class="np-own${p.own?' on':''}" aria-label="${esc(t('bgOwn'))}" aria-pressed="${!!p.own}"><i${p.own?` style="--c:${p.bg}"`:''}></i></button></div>
       <div class="np-seg">${PATTERNS.map(k=>`<button data-o="pat:${k}" class="${p.pat===k?'on':''}" aria-pressed="${p.pat===k}" aria-label="${esc(t('p_'+k))}">${IC['p_'+k]}</button>`).join('')}</div>`
-      + row('page:share', IC.share, t('share'), off) + row('pin', IC.pin, t(n.pinned?'unpin':'pin'), off)
+      + row('page:share', IC.share, t('share'), off)
       + (S.spaces.length ? row('page:move', IC.folder, t('toProject'), off) : '') + row('dup', IC.nDup, t('dup'), off)
       + '<hr>' + row('del', IC.trash, t('delete'), '', 'danger'); };
   const PAGES={ '':main,
@@ -4256,8 +4256,7 @@ function noteOpts(anchor){
     if(d==='bg'){ n.bg=v; paint(); return show(''); }
     if(d==='pat'){ n.pat=v; paint(); return show(''); }
     closeMenu();
-    if(d==='pin'){ n.pinned=!n.pinned; save(); toast(t(n.pinned?'pinnedN':'unpinnedN')); }
-    else if(d==='move'){ const was=n.spaceId; if((was||'')===v) return; n.spaceId=v||null; save();
+    if(d==='move'){ const was=n.spaceId; if((was||'')===v) return; n.spaceId=v||null; save();
       const to=S.spaces.find(q=>q.id===v)?.name || t('all');
       toast(`${t('noteMoved')}: ${to.length>16 ? to.slice(0,15)+'…' : to}`, t('undo'), ()=>{ n.spaceId=was; save(); }); }
     else if(d==='dup'){ dupNote(n); save(); }

@@ -81,21 +81,10 @@ dialog .green{margin-top:10px}
 .drawer-shade:active{transform:translateX(var(--drawer-x,0px)) scale(var(--drawer-scale,1))}
 
 .spacer{width:44px;background:transparent}
-.focus,.capture,.dial,.dial div{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.focus{justify-content:safe center;gap:24px}
-.dial{width:min(72vw,32dvh,290px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) var(--arc),var(--line) 0);padding:7px;flex:none}
-.dial div{width:100%;height:100%;border-radius:50%;background:var(--paper);gap:5px}
-.dial strong,.capture strong{font:500 clamp(32px,10vw,50px)/1.2 'Golos Text',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
-.durations,.controls,.clip div{display:flex;align-items:center;gap:8px}
-.durations button:not(.dark),.controls button:not(.green){background:var(--soft)}
-.focus label{font-size:15px;color:var(--muted)}
-.focus input{background:var(--surface);border-radius:12px;width:72px;text-align:center;padding:11px;color:var(--ink);margin:0 6px}
-.focus input:focus{outline:2px solid var(--ring)}
-.focus input:invalid{outline:2px solid #c27155}
-.focus label:has(input:invalid)::after{content:"От 1 до 180 минут";display:block;text-align:center;margin-top:8px;font-size:13px}
-.controls button{padding:0 20px;min-height:50px}
+.capture{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.capture strong{font:500 clamp(32px,10vw,50px)/1.2 'Golos Text',sans-serif;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.clip div{display:flex;align-items:center;gap:8px}
 button:disabled,input:disabled{opacity:.55;cursor:default}
-.ongoing{align-self:center;background:var(--bubble);min-height:34px;padding:0 14px;font-size:14px;font-variant-numeric:tabular-nums}
 .capture{padding:36px 8px;gap:20px;background:var(--soft);border-radius:26px}
 .capture button{padding:0 22px;min-height:52px}
 .stop{background:var(--stop);color:var(--stop-ink)}
@@ -103,7 +92,6 @@ button:disabled,input:disabled{opacity:.55;cursor:default}
 .clip{padding:10px 14px 14px;background:var(--surface);border-radius:18px;margin:10px 0}
 .clip b{flex:1;color:var(--ink)}
 audio{width:100%;height:45px}
-@media(max-height:550px){.dial{width:178px}.focus{gap:12px}.dial .cloud{display:none}}
 
 /* Home and the shared quick-entry bar. */
 .chat-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drawer[open]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(12px,var(--sab))}.drawer-scroll{min-height:0;flex:1;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding:2px}.drawer header{margin-bottom:13px}.drawer-scroll>button{min-height:44px;margin:0}.drawer hr{margin:12px 9px}.chat-history{display:grid;gap:2px;margin-top:8px}.chat-history button{width:100%;justify-content:start;padding:0 12px;font-size:15px;font-weight:400;text-align:left;border-radius:12px}.chat-history button span{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chat-history svg{width:18px;height:18px;color:var(--muted)}.chat-history button[aria-current=page]{background:var(--selected)}.ask{margin-bottom:8px}
@@ -124,7 +112,7 @@ audio{width:100%;height:45px}
 .drawer-navigation section{width:100%;height:auto;padding:0;margin:0;background:transparent;box-shadow:none}
 .drawer-navigation .drawer-nav-item{text-align:left}
 .drawer button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
-.drawer-navigation h3,.drawer .chat-section-title{
+.drawer .chat-section-title{
   margin:5px 10px 5px;
   color:var(--label);
   font-size:12px;
@@ -345,7 +333,7 @@ mark.on{background:#ff9f45}
 .dashboard h1{text-align:center;font-size:clamp(24px,6.6vw,29px);margin:5px 0}
 .home-date{color:var(--muted);text-align:center;font-size:13px;margin:0;overflow-wrap:anywhere}
 .home-date::first-letter{text-transform:uppercase}
-.dictate,.home-actions button{background:var(--action);color:white;padding:0 18px;font-size:14px}
+.dictate{background:var(--action);color:white;padding:0 18px;font-size:14px}
 .dictate{margin:17px auto 22px}
 :host([data-theme=dark]) .dictate{background:#343349;border:1px solid #55536b}
 .dictate svg{color:var(--glow)}
@@ -365,12 +353,11 @@ mark.on{background:#ff9f45}
 .next-body .line button,.first-task{font:400 clamp(20px,5.8vw,25px)/1.16 'Source Serif 4',Georgia;letter-spacing:-.6px}
 .next-body .line small{display:none}
 .next-body>small{color:inherit;opacity:.8}
-.home-actions,.home-heading,.shortcuts{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.home-actions{margin-top:14px;font-size:12px;text-align:right}
-.home-actions button{padding:0 13px;gap:6px;min-height:40px}
-.home-actions progress{display:block;width:clamp(56px,22vw,98px);height:5px;margin-top:5px;accent-color:var(--action);border-radius:6px;overflow:hidden}
-.home-actions progress::-webkit-progress-bar{background:#24254130}
-.home-actions progress::-webkit-progress-value{background:var(--action)}
+.home-heading,.shortcuts{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-progress{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:12px}
+.home-progress progress{flex:1;min-width:0;height:5px;accent-color:var(--action);border-radius:6px;overflow:hidden}
+.home-progress progress::-webkit-progress-bar{background:#24254130}
+.home-progress progress::-webkit-progress-value{background:var(--action)}
 .home-heading{margin:14px 0 2px}
 .home-heading h2{margin:0;font-size:22px}
 .home-heading button{font-size:13px;color:var(--muted);gap:3px}

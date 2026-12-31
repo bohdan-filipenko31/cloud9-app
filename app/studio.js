@@ -10,13 +10,13 @@ const root=host.attachShadow({mode:'open'});
 root.innerHTML='<link rel="stylesheet" href="studio.css"><div class="studio-stage"><section></section><dialog></dialog><button class="drawer-shade" aria-label="Закрыть меню" hidden></button></div><div role="status"></div>';
 const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog'), stage=$('.studio-stage'), shade=$('.drawer-shade');
 const icons={
- home:'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',focus:'M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 13l3-4M18 7l2-2',
+ home:'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',
  wave:'M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4',
  bin:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
  chat:'M4 4h16v13H9l-5 4Z M8 9h8 M8 13h5',notes:'M5 3h14v13l-5 5H5Z M14 21v-5h5 M9 8h6 M9 12h3',
  plus:'M4 12h16 M12 4v16',back:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18L18 6',
  folder:'M2 5h8l2 3h10v12H2Z M3 11h18',check:'M4 4h16v16H4Z M8 12l3 3 6-7',
- pin:'M6 3h12v18l-6-4-6 4Z',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+ search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',
  send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4',tick:'M5 12l4 4L19 6',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',screen:'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 16v4M8 20h8',moon:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',right:'M9 5l7 7-7 7',
  more:'M5 12h.01M12 12h.01M19 12h.01',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',tack:'M9 3h6l-1 7 4 4H6l4-4ZM12 14v7',untack:'M9 3h6l-1 7 4 4H6l4-4ZM12 14v7M4 4l16 16',
@@ -87,7 +87,7 @@ function assistantBack(){
  else if(!assistantSetup.initial)cancelAssistantSetup();
  else window.Capacitor?.Plugins?.App?.exitApp();
 }
-const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes'],pins:['Избранное','pin']};
+const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes']};
 let tab='home',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
 if(current)tab='library';
 const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
@@ -120,7 +120,7 @@ function row(r){
  return `<button class="row" data-open="${esc(x.id)}"><i class="${kind}">${icon(groups[kind][1])}</i><span>${esc(title(r))}<small>${esc(kind==='tasks'&&x.done?'Выполнено':body(r)||groups[kind][0])}</small></span><small>${stamp(x)}</small></button>`;
 }
 function list(){
- const all=records(), matches=all.filter(r=>(!group||(group==='pins'?r.x.pinned:r.kind===group))&&norm(title(r)+' '+body(r)).includes(norm(query.trim()))).sort((a,b)=>(b.x.updated||0)-(a.x.updated||0));
+ const all=records(), matches=all.filter(r=>(!group||r.kind===group)&&norm(title(r)+' '+body(r)).includes(norm(query.trim()))).sort((a,b)=>(b.x.updated||0)-(a.x.updated||0));
  return (!query&&!group?'<h2>Недавние</h2>':'')+
  (matches.map(row).join('')||`<p>${query?'Ничего не найдено':'Здесь пока пусто. Нажмите «+», чтобы добавить запись.'}</p>`);
 }
@@ -184,8 +184,7 @@ function home(){
  <div class="next-body">
  ${first?homeTask(first):`<button class="first-task" data-kind="tasks">${icon('plus')}${S.tasks.length?'Новая задача':'Добавить задачу'}</button>`}
  <small>${caption}</small>
- <div class="home-actions"><button data-act="focus">${icon('focus')}Фокус · ${clock.minutes} мин</button>
- ${set.length?`<div>${done} из ${set.length}<progress max="${set.length}" value="${done}" aria-label="Выполнено"></progress></div>`:''}</div>
+ ${set.length?`<div class="home-progress"><progress max="${set.length}" value="${done}" aria-label="Выполнено"></progress>${done} из ${set.length}</div>`:''}
  </div></div>
  <div class="home-heading"><h2>${rest.length?'Дальше':'Быстрый доступ'}</h2><button data-dest="tasks">Все дела ${icon('right')}</button></div>
  ${rest.length?rest.slice(0,2).map(homeTask).join(''):`<div class="shortcuts"><button data-dest="projects">${icon('folder')}Проекты</button><button data-dest="notes">${icon('notes')}Заметки</button></div>`}
@@ -300,7 +299,7 @@ function openChatLink(url){
 }
 function detail(r){
  const {kind,x}=r;
- return `<header>${btn('back','Назад','back')}<span>${groups[kind][0]}</span>${btn('pin','Избранное','pin',x.pinned?'green':'')}${btn('edit','Изменить','edit')}</header>
+ return `<header>${btn('back','Назад','back')}<span>${groups[kind][0]}</span>${btn('edit','Изменить','edit')}</header>
  <main><h1>${esc(title(r))}</h1><small>${stamp(x)}</small><article>${esc(body(r))}</article>
  ${kind==='projects'?children(x.id).map(taskLine).join('')+'<button data-act="add">+ Добавить задачу</button>'+projectChats(x.id):''}
  ${kind==='tasks'?taskLine(x):''}
@@ -391,11 +390,9 @@ function draw(){
  if(!r)current=null;
  releaseAudio();
  const finding=!r&&tab==='chat'&&chatFind!==null&&conversations().some(c=>c.id===activeChat);
- page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='focus'?focusView():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
+ page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}</header><main><label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
  (tab==='recorder'||finding?'':composer());
  if(tab==='recorder')loadClips();
- if(tab!=='focus'&&!r&&clock.end)$('main').insertAdjacentHTML('beforebegin','<button class="ongoing" data-act="focus">Фокус · <span data-clock></span></button>');
- tick();
  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
  fitDraft();
  if(tab==='chat'&&!r)$('main').scrollTop=$('main').scrollHeight;
@@ -711,11 +708,9 @@ root.addEventListener('click',e=>{
  case 'reload':location.reload();break;
  case 'import':closeSheet();pickBackup();break;
  case 'close':if(sheet.classList.contains('drawer'))settleDrawer(0);else closeSheet();break;
- case 'new':if(group&&group!=='pins')edit(group);else modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
+ case 'new':if(group)edit(group);else modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
  case 'new-chat':activeChat=null;draft='';navigate('chat');break;
- case 'chat':case 'home':case 'recorder':case 'focus':navigate(d.act);break;
- case 'run':toggleFocus();break;
- case 'reset':clock.end=0;setMinutes(clock.minutes);break;
+ case 'chat':case 'home':case 'recorder':navigate(d.act);break;
  case 'chat-menu':openChatMenu();break;
  case 'chat-share':closeSheet();shareChat();break;
  case 'chat-pin':{
@@ -743,7 +738,6 @@ root.addEventListener('click',e=>{
  toTrash(r.kind==='notes'?'note':'task',[r.x]);
  S[r.kind]=S[r.kind].filter(x=>x.id!==current);
  commit();closeSheet();back();break;
- case 'pin':r.x.pinned=!r.x.pinned;commit();draw();break;
  case 'add':edit('tasks',null,current);break;
  case 'edit':edit(r.kind,r);break;
  case 'ask':ask(r);break;
@@ -827,23 +821,22 @@ shade.onclick=()=>settleDrawer(0);
 window.addEventListener('resize',()=>{if(drawerOpen())paintDrawer(drawerProgress)});
 function sidebar(interactive=false){
  if(drawerOpen()){if(!interactive)settleDrawer(1);return}
- const links={home:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects,focus:['Фокус','focus'],pins:groups.pins};
+ const links={home:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects};
  const all=records();
  const navItem=id=>{
   const [label,key]=links[id];
-  const count=groups[id]?all.filter(r=>id==='pins'?r.x.pinned:r.kind===id).length:null;
-  return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:id==='focus'&&clock.end?'<small data-clock></small>':''}</button>`;
+  const count=groups[id]?all.filter(r=>r.kind===id).length:null;
+  return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:''}</button>`;
  };
  sheet.className='drawer';
  sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
  <nav class="drawer-navigation" aria-label="Разделы">
  ${navItem('home')}
- <section aria-labelledby="organization-heading"><h3 id="organization-heading">Организация</h3><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
- <section aria-labelledby="personal-heading"><h3 id="personal-heading">Для себя</h3><div class="drawer-nav-group">${['focus','pins'].map(navItem).join('')}</div></section>
+ <section><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
  </nav>
  <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(chatRow).join('')}</div></div>
  <footer class="drawer-footer"><button type="button" data-act="studio-settings">${IC.gear}<span>${t('settings')}</span></button></footer>`;
- sheet.show();stage.classList.add('drawer-active');paintDrawer(0);tick();
+ sheet.show();stage.classList.add('drawer-active');paintDrawer(0);
  if(!interactive)settleDrawer(1);
 }
 sheet.addEventListener('click',e=>{
@@ -851,63 +844,8 @@ sheet.addEventListener('click',e=>{
  const box=sheet.getBoundingClientRect();
  if(e.clientX>box.right||e.clientX<box.left||e.clientY<box.top||e.clientY>box.bottom)closeSheet();
 });
-const clockKey='cloud9.focus';
-let clock={minutes:25,left:1500,end:0};
-try{
- const saved=JSON.parse(localStorage.getItem(clockKey));
- if(saved?.minutes>=1&&saved.minutes<=180&&Number.isFinite(saved.left)&&Number.isFinite(saved.end))clock=saved;
-}catch{}
-function saveClock(){
- try{localStorage.setItem(clockKey,JSON.stringify(clock))}catch{message('Таймер работает только до перезагрузки')}
-}
+try{localStorage.removeItem('cloud9.focus')}catch{} // left by the focus timer, which is gone
 const timeLabel=seconds=>[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
-function remaining(){return clock.end?Math.max(0,Math.ceil((clock.end-Date.now())/1000)):clock.left}
-function setMinutes(minutes){
- if(clock.end||!Number.isInteger(minutes)||minutes<1||minutes>180)return;
- clock={minutes,left:minutes*60,end:0};saveClock();draw();
-}
-function toggleFocus(){
- if(clock.end){clock.left=remaining();clock.end=0}
- else clock.end=Date.now()+(clock.left||clock.minutes*60)*1000;
- saveClock();draw();
-}
-function tick(){
- const left=remaining();
- if(clock.end&&!left){
-  clock.end=clock.left=0;saveClock();
-  if(tab==='focus')draw();
-  $('.ongoing')?.remove();
-  message('Фокус завершён. Время отдохнуть!');
- }
- root.querySelectorAll('[data-clock]').forEach(el=>el.textContent=timeLabel(left));
- const dial=$('.dial');
- if(dial)dial.style.setProperty('--arc',left/(clock.minutes*60)*360+'deg');
-}
-function focusView(){
- const paused=clock.left>0&&clock.left<clock.minutes*60;
- return `<header>${btn('menu','Меню','menu')}<h2>Фокус</h2><i class="spacer"></i></header>
- <main class="focus"><div class="dial"><div>${cloud()}<strong data-clock></strong><small>${clock.end?'Время для себя':paused?'На паузе':clock.left?'До начала сеанса':'Сеанс завершён'}</small></div></div>
- <div class="durations">${[15,25,30,45,60].map(m=>`<button data-minutes="${m}" class="${clock.minutes===m?'dark':''}" ${clock.end?'disabled':''}>${m}</button>`).join('')}</div>
- <label>Своё время <input type="number" required min="1" max="180" inputmode="numeric" id="minutes" value="${clock.minutes}" ${clock.end?'disabled':''}> мин</label>
- <div class="controls"><button class="green" data-act="run">${clock.end?'Пауза':paused?'Продолжить':'Начать'}</button><button data-act="reset">Сбросить</button></div></main>`;
-}
-root.addEventListener('click',e=>{
- const mins=e.target.closest('[data-minutes]');
- if(mins)setMinutes(Number(mins.dataset.minutes));
-});
-root.addEventListener('input',e=>{
- if(e.target.id!=='minutes'||clock.end)return;
- const value=e.target.valueAsNumber;
- $('[data-act=run]').disabled=!(value>=1&&value<=180&&Number.isInteger(value));
- if($('[data-act=run]').disabled)return;
- clock={minutes:value,left:value*60,end:0};saveClock();tick();
- $('[data-act=run]').textContent='Начать';
- $('.dial small').textContent='До начала сеанса';
- root.querySelectorAll('[data-minutes]').forEach(b=>b.classList.toggle('dark',Number(b.dataset.minutes)===value));
-});
-setInterval(()=>{if(clock.end)tick()},500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-
 let clipUrls=[],database;
 function recorderView(){
  return `<header>${btn('menu','Меню','menu')}<h2>Аудиозаписи</h2><i class="spacer"></i></header>

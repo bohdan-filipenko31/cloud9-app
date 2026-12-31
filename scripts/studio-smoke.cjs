@@ -66,7 +66,7 @@ for(const width of [320,390,430]){
  assertSize.deepEqual(await composer.boundingBox(),box);
 }
 await p.setViewportSize({width:390,height:844});
-await click('[data-act=menu]');assertSize.equal(await p.locator('.drawer-nav-group').count(),2);assertSize.deepEqual(await p.locator('.drawer-navigation h3').allTextContents(),['Организация','Для себя']);await click('.drawer [data-act=new-chat]');assertSize.equal(await p.locator('.chat-title').count(),0);assertSize.equal(await p.locator('[data-act=chat-menu]').count(),1);assertSize.match(await p.locator('.welcome h1').innerText(),/Нова/);await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
+await click('[data-act=menu]');assertSize.equal(await p.locator('.drawer-nav-group').count(),1);assertSize.equal(await p.locator('.drawer-navigation h3').count(),0);await click('.drawer [data-act=new-chat]');assertSize.equal(await p.locator('.chat-title').count(),0);assertSize.equal(await p.locator('[data-act=chat-menu]').count(),1);assertSize.match(await p.locator('.welcome h1').innerText(),/Нова/);await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
 const assert=require('node:assert/strict'),state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
 assert.equal((await state()).tasks.length,2);
 await click('[data-check]');await p.reload();await p.waitForSelector('.dashboard');await shot('home-project');assert((await state()).tasks[0].done);assert.equal(await p.locator('.home-screen header h2').innerText(),'Cloud 9');await click('[data-act=menu]');await click('.drawer [data-chat]');await p.waitForSelector('.bubble');
@@ -82,16 +82,11 @@ async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatc
 await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await swipe(60,50);await p.waitForSelector('.drawer[open]');await shot('studio-sidebar');
 await click('.drawer [data-dest=tasks]');assert.equal(await p.locator('#list .row').count(),2);
 await click('[data-act=menu]');await click('.drawer [data-dest=projects]');assert.equal(await p.locator('#list .row').count(),1);
-await click('[data-act=menu]');await click('.drawer [data-dest=focus]');await click('[data-minutes="30"]');await shot('studio-focus');
-await p.fill('#minutes','40');await click('[data-act=run]');await p.waitForTimeout(1100);
-await click('[data-act=menu]');await click('.drawer [data-dest=home]');await p.waitForSelector('.ongoing');await p.reload();await click('.ongoing');
-assert.match(await p.locator('.dial strong').innerText(),/^39:/);
-await click('[data-act=run]');await click('[data-act=reset]');assert.equal(await p.locator('.dial strong').innerText(),'40:00');
 await click('[data-act=menu]');assert.equal(await p.locator('.drawer [data-act=bin],.drawer details').count(),0);await click('[data-act=studio-settings]');await click('[data-act=studio-data]');await click('[data-act=recorder]');await p.waitForSelector('#clips');
 assert.equal(await p.locator('[data-act=record]').count(),0);
 await click('[data-act=menu]');await click('.drawer [data-dest=notes]');
 await p.fill('section input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
-await click('[data-act=pin]');assert((await state()).notes[0].pinned);
+assert.equal(await p.locator('[data-act=pin],[data-act=focus]').count(),0);
 await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});
 if(await p.locator('#results article').count())await shot('mvp-wiki');console.log('Live results',await p.locator('#results article').count());
 if(process.env.STUDIO_LIVE){
