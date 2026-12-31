@@ -4,7 +4,7 @@
 
 | Часть | Как сделано |
 |---|---|
-| Интерфейс и логика | `app/index.html` — HTML + CSS + обычный JavaScript, без фреймворков и без сборки |
+| Интерфейс и логика | `app/index.html` содержит разметку, базовые стили и JavaScript. Визуальная тема, адаптивные раскладки и панорама находятся в `app/alpine.css` и `app/alpine.png`. Сборка не требуется |
 | Данные | Хранятся на телефоне в `localStorage` под ключом `cloud9.v1`. Сервера и аккаунтов нет |
 | iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется на GitHub Pages из папки `app/` |
 | Android | Capacitor 9 (`android/`, `appId com.cloud9.organizer`, minSdk 26). Внутри APK — та же папка `app/` |

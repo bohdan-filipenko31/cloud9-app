@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Cloud 9</title>
-<meta name="theme-color" id="themeColor" content="#E7E5DF">
+<meta name="theme-color" id="themeColor" content="#F4F5FA">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,8 +38,8 @@
    ========================================================= */
 /* .ink-dark / .ink-light: dark or light ink on a note whose paper is a colour of its own, whatever the theme */
 :root, .ink-dark{
-  --bg:#E7E5DF;          /* grey linen */
-  --linen:#E7E5DF;       /* the same, for the first paper in a note's menu */
+  --bg:#F4F5FA;          /* grey linen */
+  --linen:#F4F5FA;       /* the same, for the first paper in a note's menu */
   --surface:#D8D5CC;     /* card, a shade darker than the page */
   --sheet:#F2F0EB;       /* sheets and menus lie on top, a shade lighter */
   --text:#1C2230;        /* navy ink */
@@ -82,7 +82,7 @@
 /* dark: a night sheet — olive graphite, cream ink, the moss turned up */
 :root[data-theme="dark"], .ink-light{
   /* dark linen: brown-grey with cream ink; the ink blue turns pale */
-  --bg:#1C1A17; --linen:#1C1A17;
+  --bg:#101525; --linen:#101525;
   --surface:#292622;
   --sheet:#23211D;
   --text:#ECE7DD;
@@ -95,8 +95,8 @@
   --sage:#9A9284;
   --check-border:rgba(236,231,221,.40);
   --danger:#E28A74;
-  --on-accent:#1C1A17;
-  --on-danger:#1C1A17;
+  --on-accent:#101525;
+  --on-danger:#101525;
   --float-shadow:0 18px 44px rgba(0,0,0,.5);
   --scrim:rgba(0,0,0,.5);
   --glass-bg:rgba(41,38,34,.40);
@@ -170,7 +170,7 @@ input,textarea,select{font:inherit;color:inherit}
 .gbtn.glass{background:transparent;box-shadow:none}
 .gbtn:active{background:var(--pill)}
 .gbtn svg{width:22px;height:22px}
-.gbtn[data-a="settings"] svg{width:25px;height:25px} /* the ••• that opens the side panel */
+.gbtn[data-a="settings"] svg{width:25px;height:25px} /* side menu */
 .gbtn.on{color:var(--accent)}
 /* Notes view and To-do sort buttons: a small capsule, layout icon + chevron */
 .gbtn.vbtn{display:flex;align-items:center;gap:4px;height:38px;margin:3px 4px 3px 0;padding:0 10px 0 11px;border-radius:19px;background:var(--pill)}
@@ -355,7 +355,6 @@ input,textarea,select{font:inherit;color:inherit}
 /* picking several notes, in the same look as on To-do: a square on every card, a picked one takes the accent's tint,
    the bar gives way to Pin and Delete. The square sits on the date line (in List, in the date's place), so the cards keep their size */
 .picking .dock{opacity:0;visibility:hidden;transition:none}
-.picking .nrow.new{opacity:.35;pointer-events:none}
 .picking .nrow[data-id]{position:relative}
 .picking .nrow[data-id]::after{content:"";position:absolute;right:11px;bottom:9px;width:24px;height:24px;border-radius:7px;
   border:1.6px solid var(--check-border);box-sizing:border-box;animation:pop .3s ease-out;transition:background .14s, border-color .14s}
@@ -385,9 +384,6 @@ input,textarea,select{font:inherit;color:inherit}
 .pickbar button:disabled{opacity:.34}
 .pickbar button.danger{color:var(--danger)}
 .pickbar svg{width:23px;height:23px}
-.nrow.new{flex-direction:row;align-items:center;gap:8px;padding:14px 15px;background:transparent;
-  box-shadow:inset 0 0 0 1.5px var(--line);color:var(--accent);font-size:15px;font-weight:600}
-.nrow.new svg{width:18px;height:18px;flex:none}
 /* List: one note per line, each on its own strip with a small gap between, the date on the right */
 .nv-list{columns:auto;display:flex;flex-direction:column;gap:6px}
 .nv-list .nrow{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:3px;margin:0;padding:12px 15px}
@@ -405,21 +401,10 @@ input,textarea,select{font:inherit;color:inherit}
 .nv-grid .nt{-webkit-line-clamp:2;flex:none}
 .nv-grid .nb{-webkit-line-clamp:4;flex:none}
 .nv-grid .nd{margin-top:auto}
-/* New note is a card like the others, and the button that scans a paper page into a note sits inside it, behind a thin line:
-   on the right in Wall, Cards and List, along the bottom of the square tile in Grid */
-.new-row{display:flex;min-height:49px;margin:0 0 10px;break-inside:avoid;border-radius:var(--r-card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--accent)}
-.new-row .nrow.new{flex:1;width:auto;min-width:0;margin:0;padding:8px 6px 8px 14px;box-shadow:none;line-height:1.2}
-.nscan{position:relative;display:grid;place-items:center;width:50px;flex:none;border-radius:var(--r-card)}
-.nscan::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:1.5px;background:var(--line)}
+/* The same actions precede every note layout. */
+.new-row{display:flex}
+.nscan{display:grid;place-items:center;flex:none}
 .nscan svg{width:23px;height:23px}
-:is(.nscan, .new-row .nrow.new):active{background:var(--pill)}
-.nv-list .new-row{margin:0} .nv-list .new-row .nrow.new{display:flex}
-.nv-grid .new-row{flex-direction:column;margin:0;aspect-ratio:1;overflow:hidden}
-.nv-grid .new-row .nrow.new{flex-direction:column;justify-content:center;aspect-ratio:auto;padding:8px;text-align:center}
-.nv-grid .nrow.new svg{width:26px;height:26px}
-.nv-grid .nscan{width:100%;height:52px}
-.nv-grid .nscan::before{left:15px;right:15px;top:0;bottom:auto;width:auto;height:1.5px}
-.picking .nscan{opacity:.35;pointer-events:none}
 /* the camera that scans a page: dark in both themes */
 .scan{position:absolute;inset:0;z-index:78;overflow:hidden;background:#14110E;color:#fff;opacity:0;visibility:hidden;transform:translateY(24px);
   transition:opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1), visibility 0s .3s}
@@ -690,7 +675,7 @@ input,textarea,select{font:inherit;color:inherit}
 .row .ic{width:24px;height:24px;flex:none;display:grid;place-items:center}
 .row .ic svg{width:24px;height:24px}
 .row .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row[data-a="open-project"] .lbl, .row[data-a="find-project"] .lbl{font-family:var(--serif)}
+.row[data-a="open-project"] .lbl, .row[data-a="find-project"] .lbl{font-family:var(--font)}
 
 
 /* screen titles: a big book serif, then a short ink rule that closes the header */
@@ -700,7 +685,7 @@ input,textarea,select{font:inherit;color:inherit}
 .list-title h1, .ph h1{font-family:var(--serif);font-size:42px;font-weight:600;letter-spacing:-.018em;line-height:1.08;margin:0;text-wrap:balance}
 .ph h1{font-size:33px;flex:1;min-width:0}
 .ph .orb{width:28px;height:28px;flex:none;margin-bottom:3px;order:2}
-.notes{color:var(--text-2);font-size:18px;line-height:1.45;margin:0 2px 16px;font-family:var(--serif)}
+.notes{color:var(--text-2);font-size:18px;line-height:1.45;margin:0 2px 16px;font-family:var(--font)}
 
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 18px;padding:2px 18px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -743,7 +728,7 @@ input,textarea,select{font:inherit;color:inherit}
 /* the description: one field per line, so that a line can be a checkbox. It may run on under the bin */
 .dsc-l{display:flex;align-items:flex-start;gap:10px}
 .dsc-l.ck{padding:5px 0}
-.dsc-l textarea{display:block;flex:1;min-width:0;margin:0;padding:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;font-size:16px;line-height:23px;color:var(--text-2);caret-color:var(--accent);font-family:var(--serif)}
+.dsc-l textarea{display:block;flex:1;min-width:0;margin:0;padding:0;border:0;outline:0;background:transparent;resize:none;overflow:hidden;font-size:16px;line-height:23px;color:var(--text-2);caret-color:var(--accent);font-family:var(--font)}
 .dsc-l.ck textarea{color:var(--text)}
 .dsc-l.on textarea{color:var(--text-3);text-decoration:line-through}
 .dsc-l textarea::placeholder{color:var(--text-3)}
@@ -795,12 +780,12 @@ input,textarea,select{font:inherit;color:inherit}
 .fold.open .fold-in{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1), visibility 0s}
 .fold-in > div{min-height:0;overflow:hidden;margin:0 -6px;padding:0 6px} /* room for a card that springs a little wider */
 .tmain{flex:1;min-width:0;text-align:left}
-.tline{display:block;font-size:18px;line-height:1.4;font-family:var(--serif)}
+.tline{display:block;font-size:18px;line-height:1.4;font-family:var(--font)}
 .tline > *{display:inline-block;vertical-align:-2px;margin-right:6px}
 .tline > .tt{display:inline;vertical-align:baseline}
 .tline > .pill,.tline > .tag{vertical-align:1px}
 .tt{font-weight:450}
-.tnote{margin-top:3px;font-size:16px;line-height:1.45;color:var(--text-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-family:var(--serif)}
+.tnote{margin-top:3px;font-size:16px;line-height:1.45;color:var(--text-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-family:var(--font)}
 .task.done .tnote{color:var(--text-3)}
 .tsub{font-size:13px;color:var(--text-2);margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .star{width:17px;height:17px;color:var(--c-today);flex:none}
@@ -896,7 +881,7 @@ input,textarea,select{font:inherit;color:inherit}
 .scrim.on:has(~ .sheet.line.on){opacity:.5}
 .nl-ring{align-self:flex-start;margin-top:8px;flex:none;width:22px;height:22px;border-radius:50%;border:1.6px solid var(--check-border)}
 .nl-f{flex:1;min-width:0}
-.nl-in{display:block;width:100%;height:38px;border:0;outline:0;padding:0;background:transparent;font-size:18px;font-weight:450;letter-spacing:0;caret-color:var(--accent);font-family:var(--serif)}
+.nl-in{display:block;width:100%;height:38px;border:0;outline:0;padding:0;background:transparent;font-size:18px;font-weight:450;letter-spacing:0;caret-color:var(--accent);font-family:var(--font)}
 .nl-d{max-height:168px;margin:0 0 6px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .nl-d::-webkit-scrollbar{display:none}
 .nl-box{position:relative;flex:none;width:38px;height:38px;margin-right:-7px;display:grid;place-items:center;border-radius:50%;color:var(--text-2)}
@@ -950,19 +935,15 @@ input,textarea,select{font:inherit;color:inherit}
 .sbtn.ico svg{width:17px;height:17px}
 .sheet-head > :first-child{justify-self:start}
 .sheet-head > :last-child{justify-self:end}
-.sheet-head h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.018em;text-align:center;font-family:var(--serif)}
+.sheet-head h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.018em;text-align:center;font-family:var(--font)}
 .sbtn{height:38px;padding:0 16px;border-radius:var(--r-ctl);font-weight:600;font-size:15px;background:var(--pill)}
 .sbtn.primary{background:var(--accent);color:var(--on-accent)}
 .sbtn.danger{color:var(--danger)}
 .sbtn:disabled{opacity:.4}
 .field{width:100%;border:0;outline:0;background:transparent;resize:none}
-.f-title{font-size:24px;font-weight:600;letter-spacing:-.018em;padding:8px 2px;font-family:var(--serif)}
+.f-title{font-size:24px;font-weight:600;letter-spacing:-.018em;padding:8px 2px;font-family:var(--font)}
 .f-title::placeholder{color:var(--text-3)}
 
-.welcome{padding:16px 18px 18px}
-.welcome b{font-size:18px}
-.welcome p{color:var(--text-2);margin:6px 0 14px;line-height:1.45}
-.welcome-actions{display:flex;gap:8px;flex-wrap:wrap}
 /* settings: Telegram-like list of sections inside the glass sheet */
 .spage{animation:spIn .34s cubic-bezier(.25,1,.4,1)}
 .spage.back{animation-name:spBack}
@@ -971,7 +952,7 @@ input,textarea,select{font:inherit;color:inherit}
 @keyframes spBack{from{opacity:0;transform:translateX(-30px)}}
 .profile-hero{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:2px 0 6px;padding:8px 0;border-radius:22px}
 .profile-hero:active{background:var(--pill)}
-.profile-hero b{font-size:22px;font-weight:600;letter-spacing:-.018em;margin-top:8px;font-family:var(--serif)}
+.profile-hero b{font-size:22px;font-weight:600;letter-spacing:-.018em;margin-top:8px;font-family:var(--font)}
 .profile-hero small{font-size:13.5px;color:var(--text-2)}
 .avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#F4F0E7;font-size:32px;font-weight:700;letter-spacing:-.03em;flex:none;
   background:linear-gradient(160deg,var(--a),var(--b))}
@@ -1151,39 +1132,10 @@ button.srow:active{background:var(--pill)}
 @keyframes inHint{0%{opacity:0;transform:none} 15%{opacity:.9} 100%{opacity:0;transform:var(--out, scale(1.14,1.22))}}
 .in-hold [data-hint]{--out:scale(1.06)}
 
-/* the first page: a wall of notes, laid down card by card */
+/* First run */
 .in-pg.hi{padding-top:0}
-.in-wall{flex:1 1 0;min-height:200px;display:flex;gap:10px;margin:0 -12px;overflow:hidden;pointer-events:none;
-  -webkit-mask:linear-gradient(transparent, #000 26px, #000 66%, transparent);mask:linear-gradient(transparent, #000 26px, #000 66%, transparent)}
-.in-wall > div{flex:1;min-width:0}
-/* every column holds its notes twice and drifts by exactly one set, so the wall never ends; the second one goes the other way */
-.in-track{display:flex;flex-direction:column;padding-top:12px;animation:inDrift 75s 1.6s linear infinite}
-.in-track.down{animation-direction:reverse;animation-duration:85s;animation-fill-mode:backwards}
-.in-pg:not(.cur) .in-track{animation-play-state:paused}
-@keyframes inDrift{to{transform:translateY(calc(-50% + 6px))}}
-.in-wall .nrow{flex:none;animation:inCard .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--d, 0s) + var(--n) * 75ms)}
-/* a whole note in miniature: the app's own formatting, set smaller */
-.in-mini.nrow{gap:7px;padding:13px 13px 11px;color:var(--text)}
-.in-mini .nt{font-size:17px}
-.in-mini .note-ed{min-height:0;padding:0;font-family:var(--serif);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
-.in-mini .note-ed :is(p, ul, ol, blockquote){margin:0 0 6px} .in-mini .note-ed > :last-child{margin-bottom:0}
-.in-mini .note-ed h3{margin:0 0 4px;font-size:15.5px}
-.in-mini .note-ed :is(ul, ol){padding-left:17px}
-.in-mini .note-ed ul.chk{padding-left:22px} .in-mini .note-ed ul.chk li{margin-bottom:3px}
-.in-mini .note-ed ul.chk li::before{left:-22px;top:2px;width:15px;height:15px;border-width:1.5px;border-radius:4.5px}
-.in-mini .note-ed blockquote{padding-left:10px;border-left-width:2.5px}
-.in-mini .note-ed p.code{font-size:11.5px;padding:4px 8px}
-.in-mini .note-ed table{--h:26px;margin:0;font-size:12.5px;overflow:clip} .in-mini .note-ed td{padding-inline:7px} .in-mini .note-ed td.th{font-size:11.5px} .in-mini .note-ed .tot td.nm{justify-content:flex-end}
-.in-mini .note-ed table.hab td{padding-inline:7px 0} .in-mini .note-ed table.hab td + td{padding-inline:0;text-align:center}
-.in-mini .note-ed td.ck:not(.th)::before{width:14px;height:14px;margin:-7px;border-width:1.5px;border-radius:4px}
-.in-mini.pt-lines .note-ed, .in-mini.pt-lines .note-ed *{line-height:22px;margin-bottom:0}
-.in-mini .in-job{position:relative;padding-left:32px;font-family:var(--serif);font-size:17px;font-weight:600;line-height:24px}
-.in-mini .ring{left:0;top:0;width:24px;height:24px}
-.in-mini .in-due{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--accent)}
-.in-mini .in-due svg{width:14px;height:14px} .in-mini .in-due b{margin-left:auto;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
-@keyframes inCard{from{opacity:0;transform:translateY(64px) rotate(var(--r)) scale(.94)}}
 .in-hi{flex:none;padding:6px 0 14px}
-.in-logo{display:block;height:46px;margin-bottom:18px} /* the bare mark, in the colours of the launch animation */
+
 .in-hi h2{font-size:39px}
 .in-hi p{margin:12px 0 0;font-size:17px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
 
@@ -1260,7 +1212,7 @@ button.srow:active{background:var(--pill)}
 /* to-dos */
 .in-todo .task{max-height:none;margin:0}
 .in-todo{gap:8px}
-.in-step{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;text-align:left;font-family:var(--serif);font-size:17px;line-height:1.35}
+.in-step{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;text-align:left;font-family:var(--font);font-size:17px;line-height:1.35}
 .in-step .dsc-c{margin:0}
 .in-step.on{color:var(--text-3);text-decoration:line-through}
 .in-rem{display:flex;align-items:center;gap:7px;min-height:44px;margin-bottom:-10px;font-size:15px;font-weight:500;color:var(--accent)}
@@ -1288,13 +1240,13 @@ button.srow:active{background:var(--pill)}
   .in-pg h2{font-size:28px} .in-hi h2{font-size:32px} .in-pg > p, .in-hi p{font-size:16px;margin-top:7px}
   .in-pg{padding-top:4px} .in-demo{padding:14px 0 10px}
   .in-demo.in-end{padding-bottom:16px} .in-say{min-height:46px;font-size:15px} .in-strip{height:50px} .in-note{padding:14px 16px 8px}
-  .in-logo{height:38px;margin-bottom:12px}
+
   .in-show{height:290px} .in-show .note-ed table{--h:33px} .in-app{height:286px} .in-app .in-body i{height:60px}
 }
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  .in-track{animation:none!important}
+
 }
 
 /* =========================================================
@@ -1305,8 +1257,8 @@ button.srow:active{background:var(--pill)}
    mark zooms towards you and dissolves into the app.
    ========================================================= */
 #splash{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg)}
-:is(#splash, .in-logo){--sp-c:#1F4FA8;--sp-r:#D93A2B;--sp-s:#151515}
-:root[data-theme="dark"] :is(#splash, .in-logo){--sp-c:#3A6FD8;--sp-r:#E5483A;--sp-s:#F1EADB}
+#splash{--sp-c:#1F4FA8;--sp-r:#D93A2B;--sp-s:#151515}
+:root[data-theme="dark"] #splash{--sp-c:#3A6FD8;--sp-r:#E5483A;--sp-s:#F1EADB}
 #splash svg{width:240px;height:240px;overflow:visible}
 #splash svg *{transform-box:view-box}
 .sp-icon{transform-origin:512px 512px;animation:spGrow .46s cubic-bezier(.2,.7,.3,1) both}
@@ -1327,6 +1279,8 @@ button.srow:active{background:var(--pill)}
 @keyframes spFade{to{opacity:0}}
 @keyframes spZoom{to{transform:scale(1.8)}}
 </style>
+<link rel="stylesheet" href="alpine.css">
+<link rel="preload" href="studio.css" as="style">
 </head>
 <body>
 
@@ -1441,7 +1395,7 @@ const I18N = {
     showDone:'Выполненные показаны', hideDone:'Выполненные скрыты',
     daysLeft:n=>`осталось ${n} дн.`, dueToday:'дедлайн сегодня', overdue:'просрочено',
     headingName:'Название заголовка', 
-    version:'Версия '+APP_VERSION, welcomeTitle:'С чего начать', welcomeText:'Напишите первую заметку или посмотрите пример списка задач.',
+    version:'Версия '+APP_VERSION,
     loadDemo:'Загрузить пример', demoLoaded:'Пример загружен', eraseAll:'Удалить все данные', eraseConfirm:'Удалить все заметки, задачи и проекты, вместе с недавно удалёнными? Это нельзя отменить.', erased:'Данные удалены', nothingFound:'Ничего не найдено', deleted:'Удалено',
     newProjectToast:'Проект создан',
     createdBy:'Создатель приложения',
@@ -1468,7 +1422,7 @@ const I18N = {
     showDone:'Showing completed', hideDone:'Completed hidden',
     daysLeft:n=>`${n} days left`, dueToday:'due today', overdue:'overdue',
     headingName:'Heading name', 
-    version:'Version '+APP_VERSION, welcomeTitle:'Where to start', welcomeText:'Write your first note, or see a sample to-do list.',
+    version:'Version '+APP_VERSION,
     loadDemo:'Load sample', demoLoaded:'Sample loaded', eraseAll:'Erase all data', eraseConfirm:'Delete all notes, to-dos and projects, recently deleted ones included? This cannot be undone.', erased:'Data erased', nothingFound:'Nothing found', deleted:'Deleted',
     newProjectToast:'Project created',
     createdBy:'Created by',
@@ -1495,7 +1449,7 @@ const I18N = {
     showDone:'Виконані показано', hideDone:'Виконані приховано',
     daysLeft:n=>`залишилось ${n} дн.`, dueToday:'дедлайн сьогодні', overdue:'прострочено',
     headingName:'Назва заголовка', 
-    version:'Версія '+APP_VERSION, welcomeTitle:'З чого почати', welcomeText:'Напишіть першу нотатку або перегляньте приклад списку завдань.',
+    version:'Версія '+APP_VERSION,
     loadDemo:'Завантажити приклад', demoLoaded:'Приклад завантажено', eraseAll:'Видалити всі дані', eraseConfirm:'Видалити всі нотатки, завдання й проєкти, разом із нещодавно видаленими? Це не можна скасувати.', erased:'Дані видалено', nothingFound:'Нічого не знайдено', deleted:'Видалено',
     newProjectToast:'Проєкт створено',
     createdBy:'Автор застосунку',
@@ -1514,7 +1468,7 @@ Object.assign(I18N.ru, {
   appearance:'Оформление', appearanceSub:'Тема и иконка приложения', data:'Данные', profile:'Профиль', back:'Назад',
   tapToEdit:'Нажмите, чтобы изменить', name:'Имя', avatarColor:'Цвет аватара',
   themeAutoHint:'Как на телефоне', tasksN:'Задачи', projectsN:'Проекты', dataSub:(a,b)=>`Задач: ${a} · Проектов: ${b}`,
-  sampleHint:'Добавит проекты и задачи, ваши останутся', eraseHint:'Заметки, задачи и проекты удалятся навсегда', actions:'Действия', stats:'Статистика',
+  sampleHint:'Добавит четыре примера задач', eraseHint:'Заметки, задачи и проекты удалятся навсегда', actions:'Действия', stats:'Статистика',
   iconHintApp:'Иконка на рабочем столе сменится, когда вы выйдете из приложения',
   iconHintWeb:'На iPhone иконку на экране «Домой» сменить нельзя: iOS не даёт этого веб-приложениям',
 });
@@ -1522,7 +1476,7 @@ Object.assign(I18N.en, {
   appearance:'Appearance', appearanceSub:'Theme and app icon', data:'Data', profile:'Profile', back:'Back',
   tapToEdit:'Tap to edit', name:'Name', avatarColor:'Avatar color',
   themeAutoHint:'Like your phone', tasksN:'To-dos', projectsN:'Projects', dataSub:(a,b)=>`To-dos: ${a} · Projects: ${b}`,
-  sampleHint:'Adds projects and to-dos, yours stay', eraseHint:'Notes, to-dos and projects are deleted for good', actions:'Actions', stats:'Overview',
+  sampleHint:'Adds four sample to-dos', eraseHint:'Notes, to-dos and projects are deleted for good', actions:'Actions', stats:'Overview',
   iconHintApp:'The home screen icon changes once you leave the app',
   iconHintWeb:'iPhone doesn’t let web apps change their Home Screen icon',
 });
@@ -1530,7 +1484,7 @@ Object.assign(I18N.uk, {
   appearance:'Оформлення', appearanceSub:'Тема й іконка застосунку', data:'Дані', profile:'Профіль', back:'Назад',
   tapToEdit:'Натисніть, щоб змінити', name:'Ім’я', avatarColor:'Колір аватара',
   themeAutoHint:'Як на телефоні', tasksN:'Завдання', projectsN:'Проєкти', dataSub:(a,b)=>`Завдань: ${a} · Проєктів: ${b}`,
-  sampleHint:'Додасть проєкти й завдання, ваші залишаться', eraseHint:'Нотатки, завдання й проєкти буде видалено назавжди', actions:'Дії', stats:'Статистика',
+  sampleHint:'Додасть чотири зразки завдань', eraseHint:'Нотатки, завдання й проєкти буде видалено назавжди', actions:'Дії', stats:'Статистика',
   iconHintApp:'Іконка на робочому столі зміниться, коли ви вийдете із застосунку',
   iconHintWeb:'На iPhone іконку на екрані «Додому» змінити не можна: iOS не дозволяє цього вебзастосункам',
 });
@@ -1957,7 +1911,7 @@ function taskRow(x, o={}){
   if(x.deadline) sub.push(deadlineBadge(x));
   if(o.doneDate && x.doneAt) sub.push(`<span>${fmtShort(iso(new Date(x.doneAt)))}</span>`);
   return `<div class="task ${x.done?'done':''}" data-id="${x.id}">
-    <button class="check" data-a="toggle" data-id="${x.id}" aria-label="done">${IC.check}</button>
+    <button class="check" data-a="toggle" data-id="${x.id}" aria-label="${t(x.done?'reopen':'done')}: ${esc(tr(x.title))}">${IC.check}</button>
     <button class="tmain" data-a="open-task" data-id="${x.id}">
       <div class="tline">${lead.join('')}<span class="tt">${esc(tr(x.title))}</span>${trail.join('')}</div>
       ${note?`<div class="tnote">${esc(note)}</div>`:''}
@@ -1970,14 +1924,15 @@ const emptyBlock = (msg, icon=IC.sparkle) => `<div class="empty">${icon}${esc(ms
 /* =========================================================
    Views
    ========================================================= */
-/* Home tab: notes come first. The four lists sit in one short scrolling row on top,
-   the rest of the screen is a wall of note cards. */
+/* Shared panorama and localised date for the two workspaces. */
+function panorama(label, progress=''){
+  const date=new Intl.DateTimeFormat(locale(),{weekday:'short',day:'numeric',month:'long'}).format(new Date());
+  return `<header class="list-title panorama">${curSp()?spTag(): '<span class="sky-date">'+esc(date)+'</span>'}
+    <h1>${t(label)}</h1>${progress}<a href="./" style="color:inherit;font-size:15px">Cloud 9 Chat</a></header>`;
+}
 function viewHub(){
   if(inTrash()) return viewTrash('note');
-  let h = `<div class="list-title hub-head">${spTag()}<h1>${t('notes')}</h1></div>`;
-  if(!curSp() && !S.projects.length && !S.tasks.length && !S.notes.some(noteHas)) h += `<div class="card welcome"><b>${t('welcomeTitle')}</b><p>${t('welcomeText')}</p>
-    <div class="welcome-actions"><button class="sbtn primary" data-a="new-note">${t('newNote')}</button><button class="sbtn" data-a="load-demo">${t('loadDemo')}</button></div></div>`;
-  return h + notesBlock();
+  return panorama('notes') + notesBlock();
 }
 
 /* notes: first line is the title, the rest the body */
@@ -2005,10 +1960,16 @@ function notesBlock(){
     return `<button class="nrow${tint}${pat}"${tint?` style="--paper:${pp.css}"`:''} data-a="open-note" data-id="${n.id}">
     <span class="nt">${esc(noteTitle(n))}</span>${snip?`<span class="nb">${esc(snip)}</span>`:''}
     <span class="nd">${n.pinned?IC.pin:''}${esc(noteWhen(n.updated))}</span></button>`; };
-  return `<div class="notes-list nv-${noteView()}">
-    <div class="new-row"><button class="nrow new" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
-      <button class="nscan" data-a="scan" aria-label="${esc(t('scan'))}">${IC.scan}</button></div>
-    ${list.map(card).join('')}</div>`;
+  const pinned=list.filter(n=>n.pinned), rest=list.filter(n=>!n.pinned);
+  const group=(items,label)=>items.length ? `
+    <h2 class="group-title">${label==='pinnedN'?IC.pin:''}${t(label)} <span>${items.length}</span></h2>
+    <div class="notes-list nv-${noteView()}">${items.map(card).join('')}</div>` : '';
+  const demo=!curSp() && !S.projects.length && !S.tasks.length && !S.notes.some(noteHas);
+  return `<div class="new-row"><button class="newbtn" data-a="new-note">${IC.plus}<span>${t('newNote')}</span></button>
+    <button class="nscan" data-a="scan" aria-label="${esc(t('scan'))}">${IC.scan}</button></div>`
+    + group(pinned,'pinnedN') + group(rest,'recentNotes')
+    + (list.length ? '' : `<section class="blank">${IC.tabNotes}<h2>${t('blankNotes')}</h2><p>${t('blankNoteHint')}</p>
+      ${demo?`<button class="sbtn" data-a="load-demo">${t('loadDemo')}</button>`:''}</section>`);
 }
 /* n.text stays plain text (title on the first line), for the Home list and search; the body itself,
    with its styles, lists and photos, lives in n.html. Notes from before formatting have no n.html yet. */
@@ -2052,8 +2013,8 @@ function viewNote(id){
   const n=S.notes.find(v=>v.id===id); if(!n) return viewHub();
   const d=new Date(n.updated), body = (n.html!=null ? cleanNote(n.html) : plainToHtml(noteSplit(n)[1])) || '<p><br></p>';
   return `<div class="note-date">${esc(fmtLong(iso(d)))}, ${new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(d)}</div>
-    <input class="note-title" data-note="${n.id}" placeholder="${esc(t('titlePh'))}" value="${esc(noteSplit(n)[0])}" enterkeyhint="next">
-    <div class="note-ed" data-note="${n.id}" data-ph="${esc(t('notePh'))}" contenteditable="true" spellcheck="true">${body}</div>`;
+    <input class="note-title" data-note="${n.id}" aria-label="${esc(t('titlePh'))}" placeholder="${esc(t('titlePh'))}" value="${esc(noteSplit(n)[0])}" enterkeyhint="next">
+    <div class="note-ed" data-note="${n.id}" data-ph="${esc(t('notePh'))}" role="textbox" aria-multiline="true" aria-label="${esc(t('notePh'))}" contenteditable="true" spellcheck="true">${body}</div>`;
 }
 const noteEd = () => document.querySelector('#view .note-ed'); // the welcome pages show a note too
 function caretIn(el, atEnd=true){
@@ -3271,8 +3232,11 @@ function viewTodo(){
   const fold = (key, label, list, open) => list.length ? `<div class="fold ${open?'open':''}">
       <button class="fold-b" data-a="fold" data-k="${key}" aria-expanded="${open}">${IC.chevR}<span>${t(label)}</span><span class="hub-n">${list.length}</span></button>
       <div class="fold-in"><div>${list.map(x=>taskRow(x,{project:true})).join('')}</div></div></div>` : '';
-  return `<div class="list-title">${spTag()}<h1>${t('todo')}</h1></div>
+  const done=all.filter(x=>x.done).length;
+  const meter=all.length ? `<div class="sky-meter"><progress value="${done}" max="${all.length}" aria-label="${t('doneList')}"></progress>${done} / ${all.length}</div>` : '';
+  return `${panorama('todo',meter)}
     <button class="newbtn" data-a="quick-add">${IC.plus}<span>${t('newTask')}</span></button>
+    ${all.length?'':`<section class="blank">${IC.tabTodo}<h2>${t('blankTasks')}</h2><p>${t('blankTaskHint')}</p></section>`}
     ${fold('openShut', 'openList', sortTasks(all.filter(x=>!x.done)), !S.openShut)}
     ${fold('doneOpen', 'doneList', all.filter(x=>x.done).sort((a,b)=> (b.doneAt||0)-(a.doneAt||0)), !!S.doneOpen)}`;
 }
@@ -3353,8 +3317,8 @@ function viewSearch(){
 function topbar(){
   const cur = route();
   const eye = `<button class="gbtn glass lg ${S.showDone?'on':''}" data-a="eye" aria-label="show completed">${S.showDone?IC.eye:IC.eyeOff}</button>`;
-  const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="more">${IC.more}</button>`;
-  const backB = `<button class="gbtn glass lg" data-a="back" aria-label="back">${IC.back}</button>`;
+  const moreB = (a='settings') => `<button class="gbtn glass lg" data-a="${a}" aria-label="${t('menu')}">${a==='settings'?IC.sidebar:IC.more}</button>`;
+  const backB = `<button class="gbtn glass lg" data-a="back" aria-label="${t('back')}">${IC.back}</button>`;
   if(cur.v==='note') return `<div class="grp">${backB}</div><div class="grp"><button class="gbtn glass lg" data-a="note-opts" aria-label="${t('noteOpts')}">${IC.more}</button></div>`;
   if(inTrash() && (cur.v==='hub' || cur.v==='home')) return `<div class="grp">${moreB()}</div><div class="grp">${trashOf(cur.v==='hub'?'note':'task').length?`<button class="gbtn glass lg" data-a="trash-empty" aria-label="${t('emptyTrash')}">${IC.trash}</button>`:''}</div>`;
   if(cur.v==='project') return `<div class="grp">${backB}</div><div class="grp">${eye}${moreB('project-menu')}</div>`;
@@ -3365,14 +3329,17 @@ function topbar(){
   if(cur.v==='home' && Tks().some(x=>!x.done)) return `<div class="grp">${moreB()}</div><div class="grp"><button class="gbtn vbtn" data-a="task-sort" aria-label="${t('taskSort')}: ${t(TSORT[taskSort()][1])}">${IC.sort}${IC.vChev}</button></div>`;
   return `<div class="grp">${moreB()}</div><div class="grp"></div>`;
 }
-/* the bar: Notes and To-do as icons, then the search field, which opens Search (S.tab 'search') */
+/* Shared wordmark and tabs. Search expands in place. */
+const brand='<div class="brand" aria-hidden="true"><svg viewBox="0 0 32 26" fill="none"><path d="M9 22a7 7 0 1 1 .3-14A9 9 0 0 1 26 12a5.2 5.2 0 0 1-1 10H9Z" stroke="currentColor" stroke-width="2.5"/><path d="m16 9 1.4 3.6L21 14l-3.6 1.4L16 19l-1.4-3.6L11 14l3.6-1.4Z" fill="currentColor"/></svg>Cloud 9</div>';
 const TABS=[['home','tabNotes','notes'],['projects','tabTodo','todo']];
 function renderDock(){
   const cap=document.getElementById('capsule');
   const lens=document.getElementById('lens');
   TABS.forEach(([k,ic,label])=>{
     let b=cap.querySelector(`.tab[data-tab="${k}"]`); // kept between renders, so the tabs can fade when Search opens
-    if(!b){ b=document.createElement('button'); b.dataset.a='tab'; b.dataset.tab=k; b.innerHTML=IC[ic]; cap.insertBefore(b, lens); }
+    if(!b){ b=document.createElement('button'); b.dataset.a='tab'; b.dataset.tab=k; b.innerHTML=IC[ic]+'<span></span>'; cap.insertBefore(b, lens); }
+    b.querySelector('span').textContent=t(label);
+    b.setAttribute('aria-pressed',String(S.tab===k));
     b.className='tab'+(S.tab===k?' active':''); b.setAttribute('aria-label', t(label));
   });
   document.getElementById('sback').setAttribute('aria-label', t('back'));
@@ -3380,7 +3347,7 @@ function renderDock(){
   const f=document.getElementById('sfield'), q=document.getElementById('sq');
   if(S.tab!=='search') q.value=''; // every search starts clean
   f.classList.toggle('on', S.tab==='search'); f.classList.toggle('has', !!q.value);
-  q.placeholder=t('find'); document.getElementById('sqx').setAttribute('aria-label', t('clear'));
+  q.placeholder=t('find'); q.setAttribute('aria-label',t('find')); document.getElementById('sqx').setAttribute('aria-label', t('clear'));
   document.getElementById('expand').setAttribute('aria-label', t('showBar'));
   placeLens(false);
 }
@@ -3426,6 +3393,8 @@ function render(){
   if(navDir){ void view.offsetWidth; view.style.animation=''; } // replay the enter animation only on navigation
   view.innerHTML=html;
   if(r.v!=='search') document.getElementById('topbar').innerHTML=topbar(); // Search has none: the old buttons fade out
+  const bar=document.getElementById('topbar');
+  if(bar.querySelector('[data-a="settings"]') && r.v!=='search') bar.insertAdjacentHTML('beforeend',brand);
   pickSync();
   renderDock();
   navDir=null;
@@ -3493,7 +3462,7 @@ function applyTheme(){
   const dark = isDark();
   document.documentElement.dataset.theme = dark?'dark':'light';
   document.getElementById('favicon').href=iconSrc();
-  barColour(dark ? '#1C1A17' : '#E7E5DF', dark);
+  barColour(dark ? '#101525' : '#F4F5FA', dark);
 }
 /* the phone's status bar; an open note on coloured paper has its own */
 function barColour(colour, dark){
@@ -4080,8 +4049,8 @@ function settingsSheet(start='main'){
   const row=(go, sq, title, sub)=>`<button class="srow" data-go="${go}">${sq}<span class="txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><span class="chevr">${IC.chevR}</span></button>`;
   const pages={
     main:()=>head(t('settings'))+`
-      <button class="profile-hero" data-go="profile">${avatarHTML()}
-        <b>${esc(S.profile.name.trim()||t('profile'))}</b><small>${t('tapToEdit')}</small></button>
+      <button class="profile-hero" data-go="profile">${avatarHTML()}<span>
+        <b>${esc(S.profile.name.trim()||t('profile'))}</b><small>${t('tapToEdit')}</small></span>${IC.chevR}</button>
       <div class="sgroup">
         ${row('appearance', sqIcon('appearance', IC.palette), t('appearance'), t('appearanceSub'))}
         ${row('language', sqIcon('language', IC.globe), t('language'), LANGS.find(l=>l[0]===S.lang)[1])}
@@ -4376,7 +4345,7 @@ function paperOf(n){
   return PAPERS.includes(bg) && bg ? {bg, pat, css:`var(--p-${bg})`, ink:''} : {bg:'', pat, css:'', ink:''};
 }
 function lum(hex){ const [r,g,b]=[1,3,5].map(i=>{ const c=parseInt(hex.slice(i,i+2),16)/255; return c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4; }); return .2126*r+.7152*g+.0722*b; }
-const darkInk = hex => { const l=lum(hex); return (l+.05)/(lum('#1C2230')+.05) >= (lum('#ECE7DD')+.05)/(l+.05); }; // whichever ink stands out more
+const darkInk = hex => { const l=lum(hex); return (l+.05)/(lum('#161E39')+.05) >= (lum('#F6F7FF')+.05)/(l+.05); }; // whichever ink stands out more
 const openedNote = () => route().v==='note' ? S.notes.find(n=>n.id===route().id) : null;
 function paintPaper(){
   const ph=document.getElementById('phone'), n=openedNote(), p=paperOf(n);
@@ -4419,7 +4388,7 @@ function noteOpts(anchor){
     const draw=typed=>{ const c=hsvHex(hsv);
       sv.style.setProperty('--h', hsv[0]); sv.firstChild.style.cssText=`--x:${hsv[1]*100}%;--y:${(1-hsv[2])*100}%;--c:${c}`;
       hue.firstChild.style.cssText=`--x:${hsv[0]/3.6}%;--c:hsl(${hsv[0]} 100% 50%)`; if(!typed) f.value=c; };
-    hsv=hexHsv(/^#[0-9a-f]{6}$/i.test(probe) ? probe : '#E7E5DF'); draw();
+    hsv=hexHsv(/^#[0-9a-f]{6}$/i.test(probe) ? probe : '#F4F5FA'); draw();
     const pull=(el, set)=>{ const at=e=>{ const r=el.getBoundingClientRect(), k=(a,b,w)=>Math.max(0, Math.min(1, (a-b)/w)); set(k(e.clientX,r.left,r.width), k(e.clientY,r.top,r.height)); draw(); n.bg=hsvHex(hsv); paint(); };
       el.onpointerdown=e=>{ f.blur(); el.setPointerCapture(e.pointerId); at(e); }; el.onpointermove=e=>{ if(el.hasPointerCapture(e.pointerId)) at(e); }; };
     pull(sv, (x,y)=>{ hsv[1]=x; hsv[2]=1-y; });
@@ -4482,7 +4451,7 @@ async function drawNote(n, width){
   const bg=getComputedStyle(box).backgroundColor;
   // fonts: a picture can't reach the app's files, so the ones in use are put inside
   const text=[...new Set(box.textContent.match(/[\p{L}\p{N}]/gu)||[])], css=[...document.styleSheets].flatMap(s=>{ try{ return [...s.cssRules]; }catch{ return []; } });
-  const uses={ 'Source Serif 4':true, 'Golos Text':!!box.querySelector('.f-sans'), 'JetBrains Mono':!!box.querySelector('.f-mono, .code, [data-task]') }, slanted=!!box.querySelector('i, blockquote, .ci');
+  const uses={ 'Source Serif 4':true, 'Golos Text':true, 'JetBrains Mono':!!box.querySelector('.f-mono, .code, [data-task]') }, slanted=!!box.querySelector('i, blockquote, .ci');
   const faces=await Promise.all(css.filter(r=>r instanceof CSSFontFaceRule).map(async r=>{
     const st=r.style, fam=st.getPropertyValue('font-family').replace(/["']/g,''), src=st.getPropertyValue('src').match(/url\(["']?([^"')]+)/)?.[1];
     const slant=st.getPropertyValue('font-style')==='italic'; if(!uses[fam] || !src || (slant && !slanted)) return null;
@@ -4966,15 +4935,12 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){
   if(isChromium && new URLSearchParams(location.search).get('refract')!=='0') document.documentElement.classList.add('refract');
 })();
 
-
-
-
 /* =========================================================
    Welcome: six pages before the first use (S.intro), also opened from Settings. Everything on them can be pressed,
    nothing on them is saved, and nothing has to be done to go on
    ========================================================= */
 Object.assign(I18N.ru, { inGuide:'Как пользоваться', inGuideSub:'Короткое знакомство с приложением', inSkip:'Пропустить', inShow:'Посмотреть', inNext:'Дальше', inStart:'Начать',
-  inHi:'Добро пожаловать в Cloud 9', inHiSub:'Здесь живут ваши заметки и задачи. Дальше пять коротких экранов, и на каждом можно всё понажимать.',
+  inHi:"Мысли и дела в одном месте", inHiSub:"Записывайте идеи, собирайте списки и планируйте день. Всё сохраняется на устройстве.", recentNotes:"Последние", blankNotes:"Здесь будут ваши заметки", blankNoteHint:"Создайте заметку или отсканируйте страницу с текстом.", blankTasks:"Задач пока нет", blankTaskHint:"Добавьте первое дело и назначьте напоминание.",
   inW:'Пишите и сразу оформляйте', inWSub:'Полоска с инструментами появляется вместе с клавиатурой.', inWTry:'Нажмите на любой значок в полоске',
   inW_style:'Стиль: шрифт, размер и цвет текста', inW_check:'Чекбоксы. Отмечайте их прямо в заметке', inW_list:'Список с точками', inW_ol:'Список с номерами', inW_mark:'Маркер выделяет важные слова', inW_off:'Второе нажатие убирает оформление',
   inM:'Не только текст', inMSub:'Всё это живёт прямо внутри заметки.', inM_table:'Таблица', inM_draw:'Рисунок', inM_scan:'Скан', inM_paper:'Фон',
@@ -4983,10 +4949,10 @@ Object.assign(I18N.ru, { inGuide:'Как пользоваться', inGuideSub:'
   inH:'Удерживайте заметку', inHSub:'Так открываются действия. С задачами то же самое.', inHTry:'Прижмите первую карточку и подержите', inHShort:'Подержите чуть дольше', inHOpen:'Выберите действие',
   inH_pin:'Закреплённая заметка всегда стоит первой', inH_unpin:'Заметка откреплена', inH_share:'Отправить можно текстом, картинкой или в PDF', inH_dup:'Рядом появится копия заметки', inH_delete:'Удалённое 30 дней лежит в «Недавно удалённых»',
   inT:'Задачи с шагами', inTSub:'Кольцо показывает, сколько уже сделано.', inTTry:'Отметьте шаги в списке', inTMore:p=>`Готово на ${p}%`, inTAll:'Все шаги отмечены. Нажмите на кружок, чтобы закрыть задачу', inTDone:'Задача выполнена', inTRem:'В нужное время придёт напоминание',
-  inA:'Где что лежит', inASub:'На кнопках нет подписей, поэтому вот они все.', inATry:'Нажмите на любую кнопку',
+  inA:'Где что лежит', inASub:"Попробуйте переключить раздел или открыть меню.", inATry:'Нажмите на любую кнопку',
   inA_more:'Проекты, недавно удалённые и настройки', inA_view:'Вид заметок: стена, список, карточки или сетка', inA_home:'Заметки. К задачам можно перелистнуть пальцем', inA_todo:'Задачи. К заметкам можно перелистнуть пальцем', inA_find:'Поиск сразу по заметкам и задачам', inA_note:'Новая заметка. Значок справа снимает бумажную страницу', inA_task:'Новая задача' });
 Object.assign(I18N.en, { inGuide:'How it works', inGuideSub:'A short tour of the app', inSkip:'Skip', inShow:'Show me around', inNext:'Next', inStart:'Get started',
-  inHi:'Welcome to Cloud 9', inHiSub:'Your notes and to-dos live here. Next come five short screens, and you can press everything on them.',
+  inHi:"Ideas and plans in one place", inHiSub:"Capture ideas, make lists and plan your day. Everything stays on your device.", recentNotes:"Recent", blankNotes:"Your notes go here", blankNoteHint:"Create a note or scan a printed page.", blankTasks:"No tasks yet", blankTaskHint:"Add your first task and set a reminder.",
   inW:'Write, and style as you go', inWSub:'The strip of tools comes up with the keyboard.', inWTry:'Press any icon in the strip',
   inW_style:'Style: the font, size and colour of the text', inW_check:'Checkboxes. Tick them right in the note', inW_list:'A list with dots', inW_ol:'A list with numbers', inW_mark:'The highlighter marks the words that matter', inW_off:'A second press takes the style off',
   inM:'More than text', inMSub:'All of this lives right inside a note.', inM_table:'Table', inM_draw:'Drawing', inM_scan:'Scan', inM_paper:'Paper',
@@ -4995,10 +4961,10 @@ Object.assign(I18N.en, { inGuide:'How it works', inGuideSub:'A short tour of the
   inH:'Hold a note', inHSub:'That opens its actions. To-dos work the same way.', inHTry:'Press the first card and hold it', inHShort:'Hold it a little longer', inHOpen:'Pick an action',
   inH_pin:'A pinned note always comes first', inH_unpin:'The note is unpinned', inH_share:'Send it as text, as a picture or as a PDF', inH_dup:'A copy of the note appears next to it', inH_delete:'Deleted things stay in Recently Deleted for 30 days',
   inT:'To-dos with steps', inTSub:'The ring shows how much is already done.', inTTry:'Tick the steps in the list', inTMore:p=>`${p}% done`, inTAll:'All steps are ticked. Press the circle to complete the to-do', inTDone:'To-do completed', inTRem:'A reminder will come at the time you set',
-  inA:'Where things are', inASub:'The buttons have no words on them, so here is what they do.', inATry:'Press any button',
+  inA:'Where things are', inASub:"Try switching tabs or opening the menu.", inATry:'Press any button',
   inA_more:'Projects, Recently Deleted and Settings', inA_view:'Notes view: wall, list, cards or grid', inA_home:'Notes. You can swipe over to your to-dos', inA_todo:'To-dos. You can swipe over to your notes', inA_find:'Search through notes and to-dos at once', inA_note:'A new note. The icon on the right scans a paper page', inA_task:'A new to-do' });
 Object.assign(I18N.uk, { inGuide:'Як користуватися', inGuideSub:'Коротке знайомство із застосунком', inSkip:'Пропустити', inShow:'Подивитися', inNext:'Далі', inStart:'Почати',
-  inHi:'Ласкаво просимо до Cloud 9', inHiSub:'Тут живуть ваші нотатки й завдання. Далі п’ять коротких екранів, і на кожному можна все понатискати.',
+  inHi:"Думки й справи в одному місці", inHiSub:"Записуйте ідеї, складайте списки й плануйте день. Усе зберігається на пристрої.", recentNotes:"Останні", blankNotes:"Тут будуть ваші нотатки", blankNoteHint:"Створіть нотатку або відскануйте сторінку з текстом.", blankTasks:"Завдань поки немає", blankTaskHint:"Додайте першу справу й установіть нагадування.",
   inW:'Пишіть і одразу оформлюйте', inWSub:'Смужка з інструментами з’являється разом із клавіатурою.', inWTry:'Натисніть будь-який значок у смужці',
   inW_style:'Стиль: шрифт, розмір і колір тексту', inW_check:'Чекбокси. Позначайте їх просто в нотатці', inW_list:'Список із крапками', inW_ol:'Список із номерами', inW_mark:'Маркер виділяє важливі слова', inW_off:'Друге натискання прибирає оформлення',
   inM:'Не лише текст', inMSub:'Усе це живе просто всередині нотатки.', inM_table:'Таблиця', inM_draw:'Малюнок', inM_scan:'Скан', inM_paper:'Тло',
@@ -5007,7 +4973,7 @@ Object.assign(I18N.uk, { inGuide:'Як користуватися', inGuideSub:'
   inH:'Утримуйте нотатку', inHSub:'Так відкриваються дії. Із завданнями те саме.', inHTry:'Притисніть першу картку й потримайте', inHShort:'Потримайте трохи довше', inHOpen:'Виберіть дію',
   inH_pin:'Закріплена нотатка завжди стоїть першою', inH_unpin:'Нотатку відкріплено', inH_share:'Надіслати можна текстом, картинкою або в PDF', inH_dup:'Поруч з’явиться копія нотатки', inH_delete:'Видалене 30 днів лежить у «Нещодавно видалених»',
   inT:'Завдання з кроками', inTSub:'Кільце показує, скільки вже зроблено.', inTTry:'Позначте кроки у списку', inTMore:p=>`Готово на ${p}%`, inTAll:'Усі кроки позначено. Натисніть кружок, щоб закрити завдання', inTDone:'Завдання виконано', inTRem:'У потрібний час прийде нагадування',
-  inA:'Де що лежить', inASub:'На кнопках немає підписів, тож ось вони всі.', inATry:'Натисніть будь-яку кнопку',
+  inA:'Де що лежить', inASub:"Спробуйте змінити розділ або відкрити меню.", inATry:'Натисніть будь-яку кнопку',
   inA_more:'Проєкти, нещодавно видалені й налаштування', inA_view:'Вигляд нотаток: стіна, список, картки або сітка', inA_home:'Нотатки. До завдань можна перегорнути пальцем', inA_todo:'Завдання. До нотаток можна перегорнути пальцем', inA_find:'Пошук одразу в нотатках і завданнях', inA_note:'Нова нотатка. Значок праворуч знімає паперову сторінку', inA_task:'Нове завдання' });
 /* what is written in the notes and to-dos on the pages. wall: title, text, paper, pattern */
 const INTRO={
@@ -5016,60 +4982,32 @@ const INTRO={
     lead:'Выезжаем в субботу, ', mark:'в шесть утра', items:['Палатка','Термос','Карта маршрута'],
     cost:['Расходы','Что','Сколько'], rows:[['Билеты',46],['Домик',120],['Продукты',38],['Бензин',52],['Кофе',9]],
     page:['Лимонный пирог','3 яйца','200 г сахара','2 лимона','Печь 40 минут'], steps:['Провести измерения','Построить график','Посчитать погрешность','Написать вывод'], big:'Закончить лабораторную', small:'Подготовить проект к защите',
-    rich:{ trip:['Забронировать домик','Купить билеты','Скачать карту','Проверить погоду'], tag:'25 минут, на двоих', cook:['Натереть цедру','Растопить масло','Сварить пасту','Добавить пармезан'],
-      cabin:['Домик у озера','Код двери: 4172','Wi-Fi: pine-house','Дрова лежат','под навесом'], route:['Маршрут','11 км, подъём 640 м','Если туман, поворачиваем у озера',['8:10','Станция','кофе и билеты обратно'],['9:30','Сосновый лес','тропа вдоль ручья'],['11:00','Озеро','привал, чай и бутерброды'],['13:20','Вершина','1840 м, общее фото']], books:['Про чай','Про море','Про долгую дорогу'], thought:'Начинать с той, что тоньше',
-      sum:'Итого', job:'Собрать рюкзак', jobs:['Спальники','Аптечка','Горелка','Зарядить фонарь'], due:'Пт, 18:00', habits:['Привычки',['Вода','Йога','Книга','Сон'],['пн','вт','ср','чт']], talk:['Начало','История про ','первый поход','Один слайд, одна мысль','Вопросы в конце'], quote:'Говорить медленнее, чем хочется', shop:['Авокадо, 2 шт.','Овсяное молоко','Лимоны','Пармезан','Хлеб'] } },
+  },
   en:{ wall:[['Weekend in the hills','Leaving on Saturday, six in the morning. Tent, thermos, trail map','yellow',''],['Lemon pasta','Zest of two lemons, butter, parmesan and a splash of pasta water','green','lines'],['Little joys','Morning light, warm bread, an empty calendar','violet',''],['Books to read','The one about tea, the one about the sea','','dots'],
       ['Ideas for the talk','Start with a story, not a slide','blue',''],['Groceries','Avocados, oat milk, lemons','',''],['Morning','Water, stretch, ten minutes of reading','red','grid'],['Gift for Eve','A record player? Ask Mark','','']],
     lead:'Leaving on Saturday, ', mark:'six in the morning', items:['Tent','Thermos','Trail map'],
     cost:['Costs','What','How much'], rows:[['Tickets',46],['Cabin',120],['Food',38],['Petrol',52],['Coffee',9]],
     page:['Lemon pie','3 eggs','200 g of sugar','2 lemons','Bake for 40 minutes'], steps:['Take the measurements','Plot the graph','Work out the error','Write the conclusion'], big:'Finish the lab report', small:'Prepare the project talk',
-    rich:{ trip:['Book the cabin','Buy the tickets','Save the map','Check the weather'], tag:'25 minutes, serves two', cook:['Zest the lemons','Melt the butter','Boil the pasta','Add the parmesan'],
-      cabin:['Cabin by the lake','Door code: 4172','Wi-Fi: pine-house','The firewood is','under the porch'], route:['Route','11 km, 640 m up','If it is foggy, we turn back at the lake',['8:10','Station','coffee and return tickets'],['9:30','Pine forest','the path by the stream'],['11:00','Lake','a stop, tea and sandwiches'],['13:20','Summit','1840 m, a photo together']], books:['The one about tea','The one about the sea','The one about a long road'], thought:'Start with the thinnest',
-      sum:'Total', job:'Pack the backpack', jobs:['Sleeping bags','First-aid kit','Camp stove','Charge the torch'], due:'Fri, 18:00', habits:['Habits',['Water','Yoga','Read','Sleep'],['Mo','Tu','We','Th']], talk:['Opening','The story of ','our first hike','One slide, one thought','Questions at the end'], quote:'Speak slower than you want to', shop:['Avocados, 2','Oat milk','Lemons','Parmesan','Bread'] } },
+  },
   uk:{ wall:[['Вихідні в горах','Виїжджаємо в суботу, о шостій ранку. Намет, термос, мапа маршруту','yellow',''],['Паста з лимоном','Цедра двох лимонів, масло, пармезан і трохи води від пасти','green','lines'],['Маленькі радощі','Ранкове світло, теплий хліб, порожній календар','violet',''],['Що почитати','Про чай і про море','','dots'],
       ['Ідеї для доповіді','Почати з історії, а не зі слайда','blue',''],['Продукти','Авокадо, вівсяне молоко, лимони','',''],['Ранок','Вода, зарядка, десять хвилин читання','red','grid'],['Подарунок Олені','Програвач? Запитати в Марка','','']],
     lead:'Виїжджаємо в суботу, ', mark:'о шостій ранку', items:['Намет','Термос','Мапа маршруту'],
     cost:['Витрати','Що','Скільки'], rows:[['Квитки',46],['Будиночок',120],['Продукти',38],['Бензин',52],['Кава',9]],
     page:['Лимонний пиріг','3 яйця','200 г цукру','2 лимони','Пекти 40 хвилин'], steps:['Провести вимірювання','Побудувати графік','Порахувати похибку','Написати висновок'], big:'Закінчити лабораторну', small:'Підготувати проєкт до захисту',
-    rich:{ trip:['Забронювати будиночок','Купити квитки','Завантажити мапу','Перевірити погоду'], tag:'25 хвилин, на двох', cook:['Натерти цедру','Розтопити масло','Зварити пасту','Додати пармезан'],
-      cabin:['Будиночок біля озера','Код дверей: 4172','Wi-Fi: pine-house','Дрова лежать','під навісом'], route:['Маршрут','11 км, підйом 640 м','Якщо туман, повертаємо біля озера',['8:10','Станція','кава і квитки назад'],['9:30','Сосновий ліс','стежка вздовж струмка'],['11:00','Озеро','привал, чай і бутерброди'],['13:20','Вершина','1840 м, спільне фото']], books:['Про чай','Про море','Про довгу дорогу'], thought:'Починати з тієї, що тонша',
-      sum:'Разом', job:'Зібрати рюкзак', jobs:['Спальники','Аптечка','Пальник','Зарядити ліхтар'], due:'Пт, 18:00', habits:['Звички',['Вода','Йога','Книга','Сон'],['пн','вт','ср','чт']], talk:['Початок','Історія про ','перший похід','Один слайд, одна думка','Запитання наприкінці'], quote:'Говорити повільніше, ніж хочеться', shop:['Авокадо, 2 шт.','Вівсяне молоко','Лимони','Пармезан','Хліб'] } },
+  },
 };
 const inBox=document.getElementById('intro');
 let intro=null; // {i: the page in sight, n: how many there are, off: takes the listeners away}
 const inCard = ([title, text, bg, pat], extra='') => { const p=paperOf({bg, pat});
   return `<div class="nrow${p.bg?' tint':''}${pat?' pt-'+pat:''}" style="${p.bg?`--paper:${p.css};`:''}${extra}"><span class="nt">${esc(title)}</span><span class="nb">${esc(text)}</span></div>`; };
-/* the wall on the first page: notes as they look when open, each showing something else that a note can hold */
-function introWall(X){
-  const R=X.rich, W=X.wall, li=(a, done=[])=>a.map((v, i)=>`<li${done.includes(i)?' class="done"':''}>${esc(v)}</li>`).join(''), chk=(a, done)=>`<ul class="chk">${li(a, done)}</ul>`;
-  const note=(title, body, bg='', pat='')=>{ const p=paperOf({bg, pat}); return [`nrow in-mini${p.bg?' tint':''}${p.ink}${pat?' pt-'+pat:''}`, p.bg?`--paper:${p.css};`:'', `${title?`<span class="nt">${esc(title)}</span>`:''}<div class="note-ed">${body}</div>`]; };
-  const row=(cells, cls='')=>`<tr class="${cls}">${cells.join('')}</tr>`, td=(v, cls='')=>`<td class="${cls}">${v}</td>`, costs=X.rows.slice(0, 4);
-  const left=[
-    note(W[0][0], `<p>${esc(X.lead)}<span class="m-a">${esc(X.mark)}</span></p>${chk(R.trip, [0,1])}`, 'yellow'),
-    note(R.route[0], `<p><span class="m-b">${esc(R.route[1])}</span></p>${R.route.slice(3).map(([h, a, b], i)=>`<p><b class="k-${'dcba'[i]}">${h}</b>&ensp;<b>${esc(a)}</b><br>${esc(b)}</p>`).join('')}<blockquote>${esc(R.route[2])}</blockquote>`),
-    note(W[1][0], `<p class="k-c"><b>${esc(R.tag)}</b></p><ol>${li(R.cook)}</ol>`, 'green', 'lines'),
-    note(R.cabin[0], `<p class="code">${esc(R.cabin[1])}</p><p class="code">${esc(R.cabin[2])}</p><p style="margin-top:7px">${esc(R.cabin[3])} <u>${esc(R.cabin[4])}</u></p>`, '#1F5C57'),
-    note(W[3][0], `<ul><li><s>${esc(R.books[0])}</s></li>${li(R.books.slice(1))}</ul><p class="k-e"><i>${esc(R.thought)}</i></p>`, '', 'dots'),
-  ];
-  const right=[
-    note(X.cost[0], `<table style="--tc:1fr 68px"><tbody>${row([td(esc(X.cost[1]), 'th'), td(esc(X.cost[2]), 'th')])}${costs.map(([a, b])=>row([td(esc(a)), td(b+' €', 'nm')])).join('')}${row([td(esc(R.sum)), td(costs.reduce((q, v)=>q+v[1], 0)+' €', 'nm')], 'tot')}</tbody></table>`, 'blue'),
-    ['nrow in-mini', '', `<div class="in-job">${ring(50)}${esc(R.job)}</div><div class="note-ed">${chk(R.jobs, [0,1])}</div><div class="in-due">${IC.bell}${esc(R.due)}<b>50%</b></div>`],
-    note(R.habits[0], `<table class="hab" style="--tc:1.9fr repeat(4, 1fr)"><tbody>${row([td('', 'th'), ...R.habits[2].map(v=>td(esc(v), 'th'))])}${R.habits[1].map((v, y)=>row([td(esc(v)), ...[0,1,2,3].map(x=>td('', 'ck'+('1110 1011 0110 1100'.split(' ')[y][x]==='1'?' yes':'')))])).join('')}</tbody></table>`, 'red', 'grid'),
-    note(W[4][0], `<h3 class="k-b">${esc(R.talk[0])}</h3><ul><li>${esc(R.talk[1])}<span class="m-c">${esc(R.talk[2])}</span></li>${li(R.talk.slice(3))}</ul><blockquote>${esc(R.quote)}</blockquote>`, 'violet'),
-    note(W[5][0], chk(R.shop, [1,2,4])),
-  ];
-  const col=(a, k)=>`<div><div class="in-track${k?' down':''}">${[...a, ...a].map(([cls, css, html], i)=>`<div class="${cls}" style="${css}--n:${i%a.length*2+k};--r:${(i+k)%2 ? 5 : -5}deg">${html}</div>`).join('')}</div></div>`;
-  return col(left, 0)+col(right, 1);
-}
 function introHTML(){
   const X=INTRO[S.lang]||INTRO.en, W=X.wall;
   const page=(k, sub, demo, say, cls='') => `<section class="in-pg" data-k="${k}"><h2 tabindex="-1">${t('in'+k)}</h2><p>${t(sub)}</p>
     <div class="in-demo ${cls}">${demo}</div><div class="in-say" role="status">${IC.tap}<b>${t(say)}</b></div></section>`;
   const tool=(k, icon, label, hint='') => `<button data-in="tool" data-v="${k}" aria-label="${esc(label)}" aria-pressed="false" ${hint}>${icon}</button>`;
   const pages=[
-    `<section class="in-pg hi" data-k="Hi"><div class="in-wall" aria-hidden="true" style="--d:${document.getElementById('splash') ? .55 : .1}s">${introWall(X)}</div>
-      <div class="in-hi"><svg class="in-logo" viewBox="190 246 628 532" fill="none" aria-hidden="true"><path d="M 615.17 371.09 A 213 213 0 1 0 615.17 644.91" stroke="var(--sp-c)" stroke-width="98"/><circle cx="692" cy="448" r="86" stroke="var(--sp-r)" stroke-width="80"/><rect x="758" y="448" width="60" height="330" fill="var(--sp-s)"/></svg><h2 tabindex="-1">${t('inHi')}</h2><p>${t('inHiSub')}</p></div></section>`,
+    `<section class="in-pg hi" data-k="Hi"><div class="sky-art" aria-hidden="true"></div>
+      <div class="in-hi">${brand}<h2 tabindex="-1">${t('inHi')}</h2><p>${t('inHiSub')}</p></div></section>`,
     page('W', 'inWSub', `<div class="in-note"><div class="note-title">${esc(W[0][0])}</div><div class="note-ed"><p class="in-lead">${esc(X.lead)}<mark>${esc(X.mark)}</mark></p><div class="in-lines"></div></div></div>
       <div class="in-strip">${tool('style', '<span>Aa</span>', t('tStyle'))}${tool('check', IC.nCheck, t('tCheck'), 'data-hint')}${tool('list', IC.nList, t('tList'))}${tool('ol', IC.nOl, t('tNum'))}${tool('mark', IC.nMark, t('tMark'))}</div>`, 'inWTry', 'in-end'),
     page('M', 'inMSub', `<div class="in-seg" role="group">${['table','draw','scan','paper'].map(k=>`<button data-in="more" data-v="${k}">${t('inM_'+k)}</button>`).join('')}</div><div class="in-show"></div>`, 'inMTry_table'),
@@ -5080,8 +5018,8 @@ function introHTML(){
         ${X.steps.map((s, i)=>`<button class="in-step${i?'':' on'}" data-in="step" role="checkbox" aria-checked="${!i}"><span class="dsc-c" ${i===1?'data-hint':''}>${IC.check}</span>${esc(s)}</button>`).join('')}
         <button class="in-rem" data-in="remind">${IC.bell}<span>${t('remind')}</span></button></div><span class="pc">25%</span>${ring(25)}</div>
       <div class="task"><button class="check" data-in="done" aria-label="${esc(X.small)}">${IC.check}</button><div class="tmain"><div class="tline"><span class="tt">${esc(X.small)}</span></div></div></div>`, 'inTTry', 'in-todo'),
-    page('A', 'inASub', `<div class="in-app"><div class="in-bar"><button data-in="where" data-v="more" data-hint aria-label="${t('menu')}">${IC.more}</button><button data-in="where" data-v="view" aria-label="${t('noteView')}">${IC.vLayout}</button></div><h3></h3><div class="in-body"></div>
-      <div class="in-tabs"><button data-in="where" data-v="home" aria-label="${t('notes')}">${IC.tabNotes}</button><button data-in="where" data-v="todo" aria-label="${t('todo')}">${IC.tabTodo}</button><button class="find" data-in="where" data-v="find">${IC.search}${t('find')}</button></div></div>`, 'inATry'),
+    page('A', 'inASub', `<div class="in-app"><div class="in-bar"><button data-in="where" data-v="more" data-hint aria-label="${t('menu')}">${IC.sidebar}</button><button data-in="where" data-v="view" aria-label="${t('noteView')}">${IC.vLayout}</button></div><h3></h3><div class="in-body"></div>
+      <div class="in-tabs"><button data-in="where" data-v="home" aria-label="${t('notes')}">${IC.tabNotes}${t('notes')}</button><button data-in="where" data-v="todo" aria-label="${t('todo')}">${IC.tabTodo}${t('todo')}</button><button class="find" data-in="where" data-v="find">${IC.search}${t('find')}</button></div></div>`, 'inATry'),
   ];
   return `<div class="in-top"><div class="in-bars" role="img">${pages.map(()=>'<i></i>').join('')}</div><button class="in-skip" data-in="skip">${t('inSkip')}</button></div>
     <div class="in-pages">${pages.join('')}</div><div class="in-foot"><button class="in-go" data-in="next"></button></div>`;
@@ -5095,7 +5033,7 @@ function openIntro(first=false){
   const fit=()=>{ if(intro) pager.scrollLeft=intro.i*pager.clientWidth; }; // turned or resized: the same page stays in sight
   pager.addEventListener('scroll', seen, {passive:true}); addEventListener('resize', fit);
   intro={i:-1, n:pgs.length, off:()=>removeEventListener('resize', fit)};
-  if(!calm()) inBox.querySelectorAll('h2').forEach(h=>{ h.classList.add('in-wait'); h.setAttribute('aria-label', h.textContent); });
+  if(!calm()) inBox.querySelectorAll('.in-pg:not(.hi) h2').forEach(h=>{ h.classList.add('in-wait'); h.setAttribute('aria-label', h.textContent); });
   introLines(''); introMore('table'); introWhere('home', false); introAt(0);
   ['screen','topbar','dock'].forEach(id=>document.getElementById(id).inert=true);
   inBox.classList.toggle('now', first); void inBox.offsetWidth; inBox.classList.add('on');
@@ -5202,10 +5140,10 @@ function introWhere(k, say=true){
   if(k==='home' || k==='todo'){
     app.querySelector('h3').textContent=t(k==='home' ? 'notes' : 'todo');
     const b=app.querySelector('.in-body'); b.className='in-body '+k;
-    b.innerHTML=k==='home' ? `<button class="new" data-in="where" data-v="note" aria-label="${t('newNote')}">${IC.plus}${IC.scan}</button>${'<i></i>'.repeat(3)}` : `<button class="new" data-in="where" data-v="task" aria-label="${t('newTask')}">${IC.plus}</button>${'<i></i>'.repeat(3)}`;
+    b.innerHTML=k==='home' ? `<button class="new" data-in="where" data-v="note" aria-label="${t('newNote')}">${IC.plus}${IC.scan}</button><i></i><i></i>` : `<button class="new" data-in="where" data-v="task" aria-label="${t('newTask')}">${IC.plus}</button>${'<i></i>'.repeat(3)}`;
   }
   app.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===k));
-  if(say) introSay(t('inA_'+k), IC[{more:'more', view:'vLayout', home:'tabNotes', todo:'tabTodo', find:'search', note:'scan', task:'plus'}[k]]);
+  if(say) introSay(t('inA_'+k), IC[{more:'sidebar', view:'vLayout', home:'tabNotes', todo:'tabTodo', find:'search', note:'scan', task:'plus'}[k]]);
 }
 function introMenu(on){ const h=inBox.querySelector('.in-hold'); h.classList.toggle('open', on); h.querySelector('.menu').classList.toggle('on', on); h.querySelector('.menu').inert=!on; }
 inBox.addEventListener('click', e=>{
@@ -5265,6 +5203,7 @@ inBox.addEventListener('click', e=>{
 
 /* Android hardware back: close menu → close sheet → go back → leave app */
 window.Capacitor?.Plugins?.App?.addListener?.('backButton', ()=>{
+  if(window.cloudBack) return window.cloudBack();
   if(intro && introBack()) return;
   if(rm) return closeWheels();
   if(taskEd) return taskEd.end();
@@ -5286,10 +5225,15 @@ if('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && lo
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
-if(S.intro) openIntro(true);
+const classicNote=new URLSearchParams(location.search).get('note');
+if(classicNote && S.notes.some(n=>n.id===classicNote)){
+  switchTab('home');
+  openNote(classicNote);
+}else if(S.intro && location.search.includes('classic')) openIntro(true);
 asideTell();
 syncLauncherIcon(); // also brings the home-screen icon in line with an icon picked before it could follow
 window.splashDone?.();
 </script>
+<script src="studio.js"></script>
 </body>
 </html>

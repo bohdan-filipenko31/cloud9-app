@@ -1,0 +1,54 @@
+:host{position:fixed;inset:0;z-index:2147483646;background:#e6e7de;color:#222820;font:16px/1.45 'Golos Text',sans-serif;color-scheme:light;--green:#c5eb94;--paper:#f6f5ee;--ink:#222820;--white:#fffefa}
+*{box-sizing:border-box}
+section,dialog{width:min(100%,560px);margin:auto;background:var(--paper);color:inherit;border:0}
+section{height:100%;display:flex;flex-direction:column;padding: max(14px,env(safe-area-inset-top)) 19px max(14px,env(safe-area-inset-bottom));touch-action:pan-y;box-shadow:0 12px 70px #28352314}
+main{touch-action:pan-y;flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 0;scrollbar-width:thin}
+header,nav,button,form,.search,.line,.reply{display:flex;align-items:center;gap:10px}
+header{min-height:60px}header h1,header span,header strong{flex:1}header h2{flex:1;text-align:center;margin:0}
+h1,h2{font:400 33px/1.2 'Source Serif 4',Georgia,serif;letter-spacing:-.7px;margin:12px 0;overflow-wrap:anywhere}
+h2{font-size:24px;margin-top:24px}
+button,input,textarea{appearance:none;min-width:0;font:inherit;color:inherit;background:transparent;border:0;padding:0}
+button{cursor:pointer;min-height:44px;min-width:44px;justify-content:center;border-radius:26px;font-size:15px;font-weight:500;transition:background .16s}
+button:hover{filter:brightness(.96)}button:active{transform:scale(.97)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cloud{width:46px;height:auto;flex:none}
+nav,#chat,.ask{background:#fffefaea;box-shadow:0 4px 18px #2835230c;border:1px solid white;padding:6px;border-radius:34px;backdrop-filter:blur(16px);flex:none}
+nav{margin:12px auto 0;width:min(100%,298px);gap:2px}
+nav button{flex:1;min-height:46px}
+.dark,.dark:hover{background:var(--ink);color:white}
+.green,.green:hover{background:var(--green)}
+.listening{background:#ffb6a6}
+#chat{gap:0}textarea{resize:none;max-height:140px;padding:8px;flex:1}
+#chat textarea{line-height:24px;min-height:40px;overflow-y:auto}
+#chat button{flex:0 0 44px}
+input:focus,textarea:focus{outline:none}
+.welcome{text-align:center;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.welcome .cloud{width:clamp(125px,25vh,214px);margin-bottom:14px}
+p,small,a{color:#62695f}p{font-size:15px;line-height:1.55;margin:6px 0 20px}
+.welcome button{background:#eeeee5;padding:0 18px;margin:4px;font-size:14px}
+.search,.row,dialog input,dialog textarea{background:var(--white);border-radius:16px;padding:14px}
+.search input{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:20px}
+.grid button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:18px;padding:18px;border-radius:20px;font-size:17px}
+.grid button,i{background:var(--white)}
+.grid .projects,.projects{background:#e3defa}
+.grid .tasks,.tasks{background:#ddedc9}
+.row{width:100%;gap:13px;margin:8px 0;text-align:left}
+.row span,small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row span{flex:1}small{font-size:13px;font-weight:400}
+i{width:39px;height:41px;border-radius:13px;display:grid;place-items:center}
+i.notes{background:#eeeee5}
+.bubble{margin:16px 0 15px auto;max-width:85%;width:fit-content;padding:14px 18px;background:#dfeeca;border-radius:22px 22px 4px 22px}
+.bubble,article,.line button{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+article{margin:18px 0;line-height:1.65}
+.line{border-top:1px solid #e4e5da;padding:6px 0}
+.line input{appearance:auto;width:20px;height:20px;accent-color:#658d33;flex:none}
+.line button{flex:1;display:block}
+.line input:checked+button{text-decoration:line-through;color:#70766d}
+.ask{padding:10px 18px;justify-content:start}.ask svg:last-child{margin-left:auto}
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;border-radius:30px 30px 0 0;padding:16px 20px max(30px,env(safe-area-inset-bottom));max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#19211555}
+dialog form{display:grid}dialog input,dialog textarea,dialog .green,dialog button[data-kind]{width:100%}
+dialog button[data-kind]{justify-content:start}
+dialog .green{margin-top:10px}
+[role=status]:not(:empty){position:absolute;bottom:25%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:14px;border-radius:16px;width:min(320px,90%);text-align:center}

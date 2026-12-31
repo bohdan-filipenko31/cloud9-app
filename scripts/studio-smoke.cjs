@@ -1,0 +1,38 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});try{const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,locale:'ru'});p.setDefaultTimeout(2500);p.on('pageerror',e=>{throw e});const click=s=>p.locator(s).first().click(),shot=async name=>process.env.STUDIO_SHOTS?p.screenshot({path:'preview/chat/'+name+'.png'}):null;await p.route('**/studio.css', async route=>{await new Promise(r=>setTimeout(r,350));await route.continue()});
+await p.goto(process.env.STUDIO_URL||'http://127.0.0.1:5173/');await p.waitForTimeout(500);
+const composer=p.locator('#chat');
+const assertSize=require('node:assert/strict');
+for(const width of [320,390,430]){
+ await p.setViewportSize({width,height:844});
+ const box=await composer.boundingBox();
+ assertSize.equal(box.height,58);
+ assertSize.equal(box.width,width-38);
+ await p.fill('#chat textarea','строка один\nстрока два\nстрока три');
+ assertSize.ok((await composer.boundingBox()).height>58);
+ await p.fill('#chat textarea','');
+ assertSize.deepEqual(await composer.boundingBox(),box);
+}
+await p.setViewportSize({width:390,height:844});
+await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
+const assert=require('node:assert/strict'),state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
+assert.equal((await state()).tasks.length,2);
+await click('[data-check]');await p.reload();assert((await state()).tasks[0].done);
+await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
+const session=await p.context().newCDPSession(p);
+async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
+await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await click('[data-act=library]');
+await p.fill('input[type=search]','кофе');await click('#list .row');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
+await click('[data-act=pin]');assert((await state()).notes[0].pinned);
+await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});
+if(await p.locator('#results article').count())await shot('mvp-wiki');console.log('Live results',await p.locator('#results article').count());
+await click('[data-act=close]');
+await p.route('https://ru.wikipedia.org/**',r=>r.fulfill({json:{query:{pages:{1:{pageid:1,title:'Пример',extract:'Тестовый текст'}}}}}));
+await click('[data-act=ask]');await p.fill('#wiki input','Пример');await click('#wiki button');await click('#results button');assert((await state()).notes[0].text.includes('Тестовый текст'));
+await click('[data-act=back]');
+await click('[data-act=chat]');
+await p.fill('#chat textarea','Задача: Тест');await p.press('#chat textarea','Enter');
+await p.locator('section .row').last().click();await click('[data-act=trash]');await click('[data-act=confirmTrash]');
+assert.equal((await state()).tasks.length,2);
+await p.evaluate(()=>{let s=JSON.parse(localStorage.getItem('cloud9.v1'));s.notes[0].html='<p><b>Список</b></p>';localStorage.setItem('cloud9.v1',JSON.stringify(s))});
+await p.reload();await click('[data-act=library]');await click('i.notes');await click('[data-act=edit]');await p.waitForSelector('#view .note-ed b');console.log('PASS');
+}finally{await b.close()}})()
