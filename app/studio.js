@@ -3,7 +3,7 @@
 const phone=document.querySelector('#phone');
 const host=document.createElement('div');
 // Keep the composer out of layout until its Shadow DOM styles are applied.
-host.style.cssText='position:fixed;inset:0;background:#f6f5ee;z-index:2147483646';
+host.style.cssText='position:fixed;inset:0;background:'+(isDark()?'#101010':'#ffffff')+';z-index:2147483646';
 document.body.append(host);
 phone.inert=true;
 const root=host.attachShadow({mode:'open'});
@@ -18,7 +18,7 @@ const icons={
  folder:'M2 5h8l2 3h10v12H2Z M3 11h18',check:'M4 4h16v16H4Z M8 12l3 3 6-7',
  pin:'M6 3h12v18l-6-4-6 4Z',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',
- send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4',tick:'M5 12l4 4L19 6'
+ send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4',tick:'M5 12l4 4L19 6',sun:'M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',moon:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',system:'M4 20h16V4H4ZM12 4v16',right:'M9 5l7 7-7 7'
 };
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
@@ -163,7 +163,41 @@ function fitDraft(){
  el.style.height='auto';
  if(el.value)el.style.height=el.scrollHeight+'px';
 }
+function syncStudioTheme(){
+ const mode=isDark()?'dark':'light';
+ host.dataset.theme=mode;
+ document.documentElement.dataset.theme=mode;
+ document.getElementById('favicon').href=iconSrc();
+ if(!window.finishStudioNote){
+  const color=mode==='dark'?'#101010':'#ffffff';
+  if(document.getElementById('themeColor').content!==color)barColour(color,mode==='dark');
+ }
+ root.querySelectorAll('[data-studio-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.studioTheme===(S.theme||'system'))));
+}
+function selectStudioTheme(mode){
+ if(!['light','dark','system'].includes(mode)||S.theme===mode)return;
+ const previous=S.theme;
+ S.theme=mode;
+ if(!save(true)){S.theme=previous;message(t('fullToast'));return}
+ syncStudioTheme();
+}
+function studioThemePicker(){
+ const selected=S.theme||'system';
+ const choices=[['light','sun',t('light')],['dark','moon',t('dark')],['system','system',t('studioSystem')]];
+ return `<div class="settings-theme" role="group" aria-label="${t('theme')}">${choices.map(([mode,key,label])=>`<button type="button" data-studio-theme="${mode}" aria-pressed="${selected===mode}"><span class="settings-icon">${icon(key)}</span><span class="settings-choice-text">${label}${mode==='system'?`<small>${t('themeAutoHint')}</small>`:''}</span><span class="settings-check">${icon('tick')}</span></button>`).join('')}</div>`;
+}
+function openStudioSettings(){
+ if(sheet.open)closeSheet();
+ sheet.className='studio-settings';
+ sheet.innerHTML=`<header>${btn('close',t('back'),'back')}<h2 tabindex="-1" autofocus>${t('settings')}</h2><i class="spacer"></i></header>
+ <main class="settings-content"><h1>${t('appearance')}</h1><p class="settings-label">${t('theme')}</p>
+ ${studioThemePicker()}
+ <button type="button" class="settings-assistant" data-act="assistant-settings">${cloud()}<span>${t('assistantSettings')}</span>${icon('right')}</button>
+ </main>`;
+ sheet.showModal();
+}
 function draw(){
+ syncStudioTheme();
  if(locked){
  page.classList.remove('assistant-setup');
  page.innerHTML='<main><h1>Восстановление данных</h1><p>Хранилище недоступно для записи. Сохраните исходные данные и освободите место.</p><button data-act="aside">Скачать исходные данные</button><button data-act="reload">Повторить</button></main>';
@@ -250,7 +284,6 @@ function formatNote(x){
    document.querySelector('#view').replaceChildren();
    S.hstack=[{v:'hub'}];
    host.style.display='';
-   barColour('#f6f5ee',false);
    draw();
  };
  openNote(x.id);
@@ -380,12 +413,14 @@ root.addEventListener('click',e=>{
   else if(d.act==='assistant-done')finishAssistantSetup();
   return;
  }
+ if(d.studioTheme)return selectStudioTheme(d.studioTheme);
  if(d.example){draft=d.example;$('#chat textarea').value=draft;fitDraft();$('#chat textarea').focus()}
  if(d.open){parentView=current;current=d.open;draw()}
  if(d.dest)return navigate(d.dest);
  if(d.chat){activeChat=d.chat;draft='';return navigate('chat');}
  if(d.kind){closeSheet();edit(d.kind)}
  switch(d.act){
+ case 'studio-settings':openStudioSettings();break;
  case 'assistant-settings':openAssistantSetup();break;
  case 'menu':
  sidebar();
@@ -506,7 +541,7 @@ function sidebar(interactive=false){
   return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:id==='focus'&&clock.end?'<small data-clock></small>':''}</button>`;
  };
  sheet.className='drawer';
- sheet.innerHTML=`<header>${cloud()}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
+ sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
  <nav class="drawer-navigation" aria-label="Разделы">
  ${navItem('home')}
  <section aria-labelledby="organization-heading"><h3 id="organization-heading">Организация</h3><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
@@ -514,7 +549,8 @@ function sidebar(interactive=false){
  </nav>
  <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(c=>`<button data-chat="${esc(c.id)}" aria-current="${tab==='chat'&&activeChat===c.id?'page':'false'}">${icon('chat')}<span>${esc(c.title)}</span></button>`).join('')}</div>
  <hr><button data-act="bin">${icon('bin')}Корзина</button>
- <details><summary>Резервные копии</summary><button data-act="backup">Сохранить копию</button><button data-act="import">Восстановить из копии</button>${asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''}<button data-act="recorder">${icon('wave')}Сохранённые аудиозаписи</button><small>Аудиозаписи хранятся отдельно на этом устройстве.</small></details>`;
+ <details><summary>Резервные копии</summary><button data-act="backup">Сохранить копию</button><button data-act="import">Восстановить из копии</button>${asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''}<button data-act="recorder">${icon('wave')}Сохранённые аудиозаписи</button><small>Аудиозаписи хранятся отдельно на этом устройстве.</small></details></div>
+ <footer class="drawer-footer"><button type="button" data-act="studio-settings">${IC.gear}<span>${t('settings')}</span></button></footer>`;
  sheet.show();stage.classList.add('drawer-active');paintDrawer(0);tick();
  if(!interactive)settleDrawer(1);
 }
@@ -630,9 +666,9 @@ function ready(){
  document.querySelector('#studio-fallback').remove();
  window.refreshStudio=draw;
  window.studioMessage=message;
- barColour('#f6f5ee',false);
  host.removeAttribute('style');
  document.documentElement.lang=S.lang;
+ barColour(isDark()?'#101010':'#ffffff',isDark());
  if(!S.assistant.setupComplete&&!locked)save(true);
  draw();
  document.fonts.ready.then(fitDraft);

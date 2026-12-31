@@ -8,7 +8,7 @@
 | Данные | Хранятся на телефоне в `localStorage` под ключом `cloud9.v1`. Сервера и аккаунтов нет |
 | iPhone / iPad | PWA: `manifest.webmanifest` + `sw.js` (офлайн). Публикуется на GitHub Pages из папки `app/` |
 | Android | Capacitor 9 (`android/`, `appId com.cloud9.organizer`, minSdk 26). Внутри APK — та же папка `app/` |
-| Тема | Следует за телефоном (`prefers-color-scheme`); можно выбрать вручную в настройках |
+| Тема | По умолчанию следует за телефоном (`prefers-color-scheme`); через шестерёнку внизу бокового меню можно открыть настройки и выбрать светлую, тёмную или системную тему. Выбор сохраняется в `S.theme`. |
 | Иконка на рабочем столе | Android: выбор в настройках меняет и иконку на рабочем столе. Ярлыки — `<activity-alias>` в `AndroidManifest.xml` (сам экран — `AppActivity`), переключает их плагин `AppIconPlugin.java`, когда приложение уходит в фон. iPhone: иконку после «На экран Домой» сменить нельзя |
 
 ## Разделы `app/index.html`

@@ -1095,14 +1095,16 @@ button.srow:active{background:var(--pill)}
 
 </style>
 <style>
-body{background:#f6f5ee}
+body{background:#ffffff}
+:root[data-theme="dark"] body{background:#101010}
 #phone:not(.studio-editor),#dock{display:none!important}
-#phone.studio-editor{max-width:560px;margin:auto;--bg:#f6f5ee;--text:#222820;--text-2:#62695f;--accent:#507339;--sheet:#fffefa;--surface:#fffefa;--line:#e4e5da;color:var(--text);color-scheme:light}
+#phone.studio-editor{max-width:560px;margin:auto;--bg:#ffffff;--linen:#ffffff;--text:#151515;--text-2:#616161;--text-3:#767676;--accent:#191919;--on-accent:#ffffff;--accent-soft:#e5e5e5;--sheet:#ffffff;--surface:#f2f2f2;--line:#e6e6e6;--bar:#ffffff;--bar-rim:#e6e6e6;color:var(--text);color-scheme:light}
+:root[data-theme="dark"] #phone.studio-editor:not(.ink-dark),#phone.studio-editor.ink-light{--bg:#101010;--linen:#101010;--text:#f9f9f9;--text-2:#b5b5b5;--text-3:#a6a6a6;--accent:#ffffff;--on-accent:#101010;--accent-soft:#3b3b3b;--sheet:#1f1f1f;--surface:#292929;--line:#333333;--bar:#1f1f1f;--bar-rim:#333333;color-scheme:dark}
 #phone.studio-editor .topbar{padding:0 18px;font:500 16px 'Golos Text',sans-serif}
-#phone.studio-editor .topbar button{background:#c5eb94;border:none;color:#222820;padding:0 18px;border-radius:22px;min-height:44px;pointer-events:auto;font:inherit}
+#phone.studio-editor .topbar button{background:var(--accent);border:none;color:var(--on-accent);padding:0 18px;border-radius:22px;min-height:44px;pointer-events:auto;font:inherit}
 #phone.studio-editor .note-title{font:400 31px/1.3 Georgia,serif}
-#phone.studio-editor .ntb .glass{background:#fffefa;border:1px solid #e4e5da;box-shadow:none}
-#studio-fallback{margin:auto;padding:20vh 20px;text-align:center;color:#222820}
+#phone.studio-editor .ntb .glass{background:var(--bar);border:1px solid var(--line);box-shadow:none}
+#studio-fallback{margin:auto;padding:20vh 20px;text-align:center;color:var(--text)}
 </style>
 <link rel="preload" href="studio.css" as="style">
 </head>
@@ -1320,7 +1322,7 @@ const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Англи�
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
 /* Assistant setup in the Studio chat */
 Object.assign(I18N.ru, {
-  assistantDefault:'Клауди', assistantNova:'Нова', assistantPixie:'Пикси', assistantNew:'Настройки своего помощника', assistantSettings:'Настроить помощника',
+  studioSystem:'Системная', assistantDefault:'Клауди', assistantNova:'Нова', assistantPixie:'Пикси', assistantNew:'Настройки своего помощника', assistantSettings:'Настроить помощника',
   assistantStep:n=>`Настройка · ${n} из 2`, assistantHello:'Привет, это Cloud 9!', assistantIntro:'Место для дел, идей и планов.',
   assistantGreeting:'Привет! Я помогу тебе держать дела и идеи в порядке.', assistantQuestion:'Как ты меня назовёшь?', assistantName:'Имя помощника',
   assistantNamePlaceholder:'Напиши имя…', assistantSendName:'Отправить имя', assistantNamed:n=>`Теперь я ${n}!`, assistantLook:'А как я буду выглядеть?',
@@ -1331,7 +1333,7 @@ Object.assign(I18N.ru, {
   assistantSaveError:'Не удалось сохранить помощника. Проверьте свободное место и повторите.', assistantCancel:'Отмена',
 });
 Object.assign(I18N.en, {
-  assistantDefault:'Cloudy', assistantNova:'Nova', assistantPixie:'Pixie', assistantNew:'Your assistant settings', assistantSettings:'Customize assistant',
+  studioSystem:'System', assistantDefault:'Cloudy', assistantNova:'Nova', assistantPixie:'Pixie', assistantNew:'Your assistant settings', assistantSettings:'Customize assistant',
   assistantStep:n=>`Setup · ${n} of 2`, assistantHello:'Hello from Cloud 9!', assistantIntro:'A place for tasks, ideas and plans.',
   assistantGreeting:'Hi! I help you keep your tasks and ideas organized.', assistantQuestion:'What will you call me?', assistantName:'Assistant name',
   assistantNamePlaceholder:'Enter a name…', assistantSendName:'Send name', assistantNamed:n=>`I’m ${n} now!`, assistantLook:'What should I look like?',
@@ -1342,7 +1344,7 @@ Object.assign(I18N.en, {
   assistantSaveError:'Couldn’t save your assistant. Check available storage and try again.', assistantCancel:'Cancel',
 });
 Object.assign(I18N.uk, {
-  assistantDefault:'Клауді', assistantNova:'Нова', assistantPixie:'Піксі', assistantNew:'Налаштування свого помічника', assistantSettings:'Налаштувати помічника',
+  studioSystem:'Системна', assistantDefault:'Клауді', assistantNova:'Нова', assistantPixie:'Піксі', assistantNew:'Налаштування свого помічника', assistantSettings:'Налаштувати помічника',
   assistantStep:n=>`Налаштування · ${n} із 2`, assistantHello:'Привіт, це Cloud 9!', assistantIntro:'Місце для справ, ідей і планів.',
   assistantGreeting:'Привіт! Я допоможу тобі тримати справи й ідеї в порядку.', assistantQuestion:'Як ти мене назвеш?', assistantName:'Ім’я помічника',
   assistantNamePlaceholder:'Напиши ім’я…', assistantSendName:'Надіслати ім’я', assistantNamed:n=>`Тепер я ${n}!`, assistantLook:'А який я матиму вигляд?',
@@ -3311,7 +3313,7 @@ function applyTheme(){
   const dark = isDark();
   document.documentElement.dataset.theme = dark?'dark':'light';
   document.getElementById('favicon').href=iconSrc();
-  barColour(dark ? '#101525' : '#F4F5FA', dark);
+  barColour(dark ? '#101010' : '#ffffff', dark);
 }
 /* the phone's status bar; an open note on coloured paper has its own */
 function barColour(colour, dark){
