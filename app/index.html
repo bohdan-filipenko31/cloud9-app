@@ -1318,6 +1318,40 @@ Object.assign(I18N.uk, { tbCell:'Клітинка', tbRow:'Рядок', tbCol:'�
 const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
 const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
+/* Assistant setup in the Studio chat */
+Object.assign(I18N.ru, {
+  assistantDefault:'Клауди', assistantNova:'Нова', assistantPixie:'Пикси', assistantNew:'Настройки своего помощника', assistantSettings:'Настроить помощника',
+  assistantStep:n=>`Настройка · ${n} из 2`, assistantHello:'Привет, это Cloud 9!', assistantIntro:'Место для дел, идей и планов.',
+  assistantGreeting:'Привет! Я помогу тебе держать дела и идеи в порядке.', assistantQuestion:'Как ты меня назовёшь?', assistantName:'Имя помощника',
+  assistantNamePlaceholder:'Напиши имя…', assistantSendName:'Отправить имя', assistantNamed:n=>`Теперь я ${n}!`, assistantLook:'А как я буду выглядеть?',
+  assistantCharacter:'Персонаж', assistantBackground:'Цвет фона аватара', assistantYour:'Твой помощник', assistantDone:'Готово', assistantChangeHint:'Можно изменить в настройках помощника',
+  assistantOrbit:'Орбита', assistantMoon:'Луна', assistantCloud:'Облачко', assistantStar:'Звёздочка', assistantComet:'Комета', assistantCosmicCat:'Котофей',
+  assistantLavender:'Лавандовый', assistantMint:'Мятный', assistantSky:'Небесный', assistantPeach:'Персиковый', assistantHoney:'Медовый',
+  assistantWelcome:n=>`Привет, я ${n}!`, assistantAsk:n=>`Спросить ${n}`, assistantHelp:'Чем могу помочь? Напиши или надиктуй сообщение.',
+  assistantSaveError:'Не удалось сохранить помощника. Проверьте свободное место и повторите.', assistantCancel:'Отмена',
+});
+Object.assign(I18N.en, {
+  assistantDefault:'Cloudy', assistantNova:'Nova', assistantPixie:'Pixie', assistantNew:'Your assistant settings', assistantSettings:'Customize assistant',
+  assistantStep:n=>`Setup · ${n} of 2`, assistantHello:'Hello from Cloud 9!', assistantIntro:'A place for tasks, ideas and plans.',
+  assistantGreeting:'Hi! I help you keep your tasks and ideas organized.', assistantQuestion:'What will you call me?', assistantName:'Assistant name',
+  assistantNamePlaceholder:'Enter a name…', assistantSendName:'Send name', assistantNamed:n=>`I’m ${n} now!`, assistantLook:'What should I look like?',
+  assistantCharacter:'Character', assistantBackground:'Avatar background', assistantYour:'Your assistant', assistantDone:'Done', assistantChangeHint:'You can change this in assistant settings',
+  assistantOrbit:'Orbit', assistantMoon:'Moon', assistantCloud:'Cloud', assistantStar:'Star', assistantComet:'Comet', assistantCosmicCat:'Cosmic cat',
+  assistantLavender:'Lavender', assistantMint:'Mint', assistantSky:'Sky blue', assistantPeach:'Peach', assistantHoney:'Honey',
+  assistantWelcome:n=>`Hi, I’m ${n}!`, assistantAsk:n=>`Ask ${n}`, assistantHelp:'How can I help? Write or dictate a message.',
+  assistantSaveError:'Couldn’t save your assistant. Check available storage and try again.', assistantCancel:'Cancel',
+});
+Object.assign(I18N.uk, {
+  assistantDefault:'Клауді', assistantNova:'Нова', assistantPixie:'Піксі', assistantNew:'Налаштування свого помічника', assistantSettings:'Налаштувати помічника',
+  assistantStep:n=>`Налаштування · ${n} із 2`, assistantHello:'Привіт, це Cloud 9!', assistantIntro:'Місце для справ, ідей і планів.',
+  assistantGreeting:'Привіт! Я допоможу тобі тримати справи й ідеї в порядку.', assistantQuestion:'Як ти мене назвеш?', assistantName:'Ім’я помічника',
+  assistantNamePlaceholder:'Напиши ім’я…', assistantSendName:'Надіслати ім’я', assistantNamed:n=>`Тепер я ${n}!`, assistantLook:'А який я матиму вигляд?',
+  assistantCharacter:'Персонаж', assistantBackground:'Колір фону аватара', assistantYour:'Твій помічник', assistantDone:'Готово', assistantChangeHint:'Можна змінити в налаштуваннях помічника',
+  assistantOrbit:'Орбіта', assistantMoon:'Місяць', assistantCloud:'Хмаринка', assistantStar:'Зірочка', assistantComet:'Комета', assistantCosmicCat:'Котофей',
+  assistantLavender:'Лавандовий', assistantMint:'М’ятний', assistantSky:'Небесний', assistantPeach:'Персиковий', assistantHoney:'Медовий',
+  assistantWelcome:n=>`Привіт, я ${n}!`, assistantAsk:n=>`Запитати ${n}`, assistantHelp:'Чим можу допомогти? Напиши або надиктуй повідомлення.',
+  assistantSaveError:'Не вдалося зберегти помічника. Перевірте вільне місце й повторіть.', assistantCancel:'Скасувати',
+});
 /* no room left, and the backup copy */
 Object.assign(I18N.ru, { remind:"Напомнить", remOff:"Убрать напоминание", remPast:"Это время уже прошло", remD:"День", remH:"Час", remM:"Минуты", remWeb:"Здесь напоминание появится, только когда приложение открыто", remChannel:"Напоминания о задачах", remDone:"Выполнено", remHour:"Через час", remMorn:"Завтра утром", remWill:"Напомню", remDenied:"Разрешите уведомления в настройках телефона", remLate:"Напоминание может опоздать", remAllow:"Разрешить точное",
   asideToast:"Часть данных не прочиталась", asideText:"Сохранённые данные не удалось прочитать полностью. Они не удалены: исходная копия лежит отдельно. Сохраните её файлом и попробуйте «Восстановить из копии».", asideLock:"Сохранённые данные не удалось прочитать, а места для второй копии нет. Пока они здесь, новое не сохраняется. Сохраните их файлом, затем удалите.", asideSave:"Сохранить непрочитанные данные", asideDrop:"Удалить непрочитанные данные", asideAsk:"Удалить непрочитанные данные? Это нельзя отменить.",
@@ -1465,12 +1499,30 @@ const fmtLong = s => capFirst(new Intl.DateTimeFormat(locale(),{weekday:'long',d
 const KEY='cloud9.v1';
 let uid = () => Math.random().toString(36).slice(2,9);
 
+const ASSISTANT_CHARACTERS={orbit:'icons/orbit.svg', moon:'icons/mascot-moon.svg', cloud:'icons/mascot-cloud.svg', star:'icons/mascot-star.svg', comet:'icons/mascot-comet.svg', cosmicCat:'icons/mascot-cosmic-cat.svg'};
+const ASSISTANT_LEGACY_CHARACTERS={robot:'orbit',cat:'cosmicCat',sprout:'cloud'};
+const ASSISTANT_COLORS={lavender:'#e7e2f8', mint:'#dcebd0', sky:'#dce7f3', peach:'#f2ddd0', honey:'#f3e7c7'};
+const ASSISTANT_NAME_LIMIT=24;
+function assistantState(value, lang, complete=true){
+  const name=typeof value?.name==='string' ? value.name.trim().slice(0,ASSISTANT_NAME_LIMIT).trim() : '';
+  const previous=typeof value?.character==='string' ? value.character : '';
+  const character=Object.hasOwn(ASSISTANT_LEGACY_CHARACTERS,previous) ? ASSISTANT_LEGACY_CHARACTERS[previous] : previous;
+  return {
+    name:name || I18N[lang]?.assistantDefault || I18N.en.assistantDefault,
+    character:Object.hasOwn(ASSISTANT_CHARACTERS,character) ? character : 'orbit',
+    color:typeof value?.color==='string' && Object.hasOwn(ASSISTANT_COLORS,value.color) ? value.color : 'lavender',
+    setupComplete:typeof value?.setupComplete==='boolean' ? value.setupComplete : complete,
+  };
+}
+
 /* first launch: empty workspace with two areas and a few tags */
 function emptyState(prev){
   const L=(ru,en,uk)=>({ru,en,uk});
+  const lang=prev?.lang || (({ru:'ru', uk:'uk'})[(navigator.language||'').toLowerCase().slice(0,2)] || 'en');
   return {
-    v:1, lang:prev?.lang || (({ru:'ru', uk:'uk'})[(navigator.language||'').toLowerCase().slice(0,2)] || 'en'),
+    v:1, lang,
     theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
+    assistant:assistantState(prev?.assistant,lang,!!prev),
     areas:[{id:'a1', name:L('Личное','Personal','Особисте')},{id:'a2', name:L('Работа','Work','Робота')}],
     projects:[], headings:[],
     tags:[{id:'g1', name:L('Важное','Important','Важливе'), hot:true},{id:'g3', name:L('Дом','Home','Дім')},{id:'g4', name:L('Звонок','Call','Дзвінок')}],
@@ -1525,6 +1577,7 @@ function readState(raw){
   s.tasks.forEach(x=>{ if(x.when==='someday') x.when=null; });
   if(s.stack.some(r=>r.v!=='home' && r.v!=='project')) s.stack=[{v:'home'}];
   if(!I18N[s.lang]) s.lang='en';
+  s.assistant=assistantState(s.assistant,s.lang);
   return {s, hurt};
 }
 /* A save that can't be read is never written over: it is put aside under a key of its own, and Settings → Data offers it as a file.
@@ -1599,6 +1652,8 @@ function joinState(raw){ // returns null if nothing here has changed, otherwise 
   }
   S.trash=S.trash.filter(e=>!S[e.kind==='note'?'notes':'tasks'].some(x=>x.id===e.item.id)); // kept after all
   for(const k of new Set([...Object.keys(t), ...Object.keys(b)])){
+    // Two windows may open before the first save. A completed setup wins over an untouched initial default.
+    if(k==='assistant' && !b.assistant && !S.assistant.setupComplete && t.assistant.setupComplete){ S.assistant=t.assistant; got=true; continue; }
     if(OWN.includes(k) || LISTS.includes(k) || same(t[k], b[k]) || !same(S[k], b[k]) || same(S[k], t[k])) continue;
     if(t[k]===undefined) delete S[k]; else S[k]=t[k];
     got=true;
@@ -1647,7 +1702,11 @@ function warnFull(){
 let saveT; const saveSoon = () => { clearTimeout(saveT); saveT=setTimeout(save, 400); };
 addEventListener('pagehide', ()=>save());
 document.addEventListener('visibilitychange', ()=>{ document.hidden ? save() : pull(); });
-let S = load() || emptyState(null);
+let S = load();
+if(!S){
+  S=emptyState(null);
+  if(last!==null)S.assistant.setupComplete=true; // an unread saved workspace is handled through recovery
+}
 let taskEd = null; // the to-do being edited in the list, see openTask
 
 /* =========================================================
@@ -4306,7 +4365,7 @@ async function sendFile(blob, name, title){
   }
 }
 /* ---------- backup: everything the user has made, as one JSON file. Language, theme and icon belong to the phone and stay out ---------- */
-const BACKUP=['notes','tasks','spaces','projects','headings','tags','areas','trash','profile'];
+const BACKUP=['notes','tasks','spaces','projects','headings','tags','areas','trash','profile','assistant'];
 async function saveBackup(){
   const data=Object.fromEntries(BACKUP.map(k=>[k, S[k]]));
   const blob=new Blob([JSON.stringify({app:'cloud9', backup:1, at:Date.now(), data})], {type:'application/json'});
@@ -4342,7 +4401,8 @@ function readBackup(text){
     areas:ids(arr(d.areas), 'a').map(([id, x])=>({id, name:str(x.name)})),
     trash:arr(d.trash).filter(e=>/^(note|task)$/.test(e.kind) && e.item && typeof e.item==='object').map(e=>{
       const id=okId(e.item.id) && !used.has(e.item.id) ? e.item.id : e.kind[0]+uid(); used.add(id); return {kind:e.kind, at:num(e.at)||Date.now(), item:(e.kind==='note' ? note : task)([id, e.item])}; }),
-    profile:{name:typeof d.profile?.name==='string' ? d.profile.name.slice(0,40) : '', color:AVATARS[d.profile?.color] ? +d.profile.color : 0} }};
+    profile:{name:typeof d.profile?.name==='string' ? d.profile.name.slice(0,40) : '', color:AVATARS[d.profile?.color] ? +d.profile.color : 0},
+    ...(d.assistant && typeof d.assistant==='object' && {assistant:{...assistantState(d.assistant,S.lang),setupComplete:true}}) }};
 }
 function pickBackup(){
   const inp=document.createElement('input'); inp.type='file'; // any file: Android often doesn't know what a .json is and would grey it out

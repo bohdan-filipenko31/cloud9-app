@@ -7,8 +7,8 @@ host.style.cssText='position:fixed;inset:0;background:#f6f5ee;z-index:2147483646
 document.body.append(host);
 phone.inert=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<link rel="stylesheet" href="studio.css"><section></section><dialog></dialog><div role="status"></div>';
-const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog');
+root.innerHTML='<link rel="stylesheet" href="studio.css"><div class="studio-stage"><section></section><dialog></dialog><button class="drawer-shade" aria-label="Закрыть меню" hidden></button></div><div role="status"></div>';
+const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog'), stage=$('.studio-stage'), shade=$('.drawer-shade');
 const icons={
  home:'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',focus:'M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 13l3-4M18 7l2-2',
  wave:'M3 10v4M7 6v12M12 2v20M17 7v10M21 10v4',
@@ -18,13 +18,75 @@ const icons={
  folder:'M2 5h8l2 3h10v12H2Z M3 11h18',check:'M4 4h16v16H4Z M8 12l3 3 6-7',
  pin:'M6 3h12v18l-6-4-6 4Z',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',
- send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4'
+ send:'M12 21V3M5 10l7-7 7 7',menu:'M3 8h18M3 15h12',edit:'M4 16L17 3l4 4-13 13-5 1Z M14 6l4 4',tick:'M5 12l4 4L19 6'
 };
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
-const cloud='<img class="cloud" src="icons/orbit.svg" alt="" width="52" height="52">';
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
+const cloud=(assistant=S.assistant)=>`<span class="cloud" style="--assistant-bg:${ASSISTANT_COLORS[assistant.color]}" aria-hidden="true"><img src="${ASSISTANT_CHARACTERS[assistant.character]}" alt="" width="52" height="52"></span>`;
+function assistantButton(showName=false){
+ return `<button type="button" class="assistant-trigger" data-act="assistant-settings" aria-label="${t('assistantSettings')}">${cloud()}<span class="assistant-edit">${icon('edit')}</span>${showName?`<span class="assistant-label">${esc(S.assistant.name)}</span>`:''}</button>`;
+}
+const assistantLabel=id=>t('assistant'+id[0].toUpperCase()+id.slice(1));
+let assistantSetup=null;
+function openAssistantSetup(){
+ if(sheet.open)closeSheet();
+ assistantSetup={initial:false,step:1,value:{...S.assistant}};
+ draw();
+}
+function assistantSetupView(){
+ const {initial,step,value}=assistantSetup;
+ const name=esc(value.name);
+ const choices=[t('assistantDefault'),t('assistantNova'),t('assistantPixie')];
+ const message=html=>`<div class="assistant-message">${cloud(value)}<div class="assistant-bubble">${html}</div></div>`;
+ const header=`<header class="assistant-header">${cloud(value)}<div class="assistant-meta"><h2 class="${step===1&&initial?'assistant-intro-title':''}">${step===1&&initial?t('assistantNew'):name}</h2><small>${t('assistantStep')(step)}</small></div>${initial?'':`<button type="button" class="assistant-cancel" data-act="assistant-cancel">${t('assistantCancel')}</button>`}</header>`;
+ const hint=`<small class="assistant-hint">${t('assistantChangeHint')}</small>`;
+ if(step===1){
+  return `${header}<main class="assistant-messages"><div class="assistant-hero">${cloud(value)}<h1>${t(initial?'assistantHello':'assistantSettings')}</h1><p>${t('assistantIntro')}</p></div>
+  ${message(`<p>${t('assistantGreeting')}</p><strong>${t('assistantQuestion')}</strong>`)}
+  <div class="assistant-names" role="group" aria-label="${t('assistantName')}">${choices.map(n=>`<button type="button" data-assistant-name="${esc(n)}" aria-pressed="${value.name===n}">${n}</button>`).join('')}</div></main>
+  <footer class="assistant-footer"><form id="assistant-name"><label for="assistant-name-input">${t('assistantName')}</label><div class="assistant-composer"><input id="assistant-name-input" type="text" autocomplete="off" enterkeyhint="send" maxlength="${ASSISTANT_NAME_LIMIT}" value="${name}" placeholder="${t('assistantNamePlaceholder')}" required><button type="submit" class="green" aria-label="${t('assistantSendName')}" ${value.name.trim()?'':'disabled'}>${icon('send')}</button></div></form>${hint}</footer>`;
+ }
+ return `${header}<main class="assistant-messages">${message(t('assistantQuestion'))}<div class="bubble assistant-answer">${name}</div>${message(`<strong>${esc(t('assistantNamed')(value.name))}</strong> ${t('assistantLook')}`)}
+ <div class="assistant-card"><div class="assistant-preview" style="--assistant-bg:${ASSISTANT_COLORS[value.color]}">${cloud(value)}<div><h2>${name}</h2><small>${t('assistantYour')}</small></div></div>
+ <div><h3>${t('assistantCharacter')}</h3><div class="assistant-characters" role="group" aria-label="${t('assistantCharacter')}">${Object.entries(ASSISTANT_CHARACTERS).map(([id,src])=>`<button type="button" data-assistant-character="${id}" aria-pressed="${value.character===id}"><img src="${src}" alt=""><span>${assistantLabel(id)}</span><span class="assistant-selected">${icon('tick')}</span></button>`).join('')}</div></div>
+ <div><h3>${t('assistantBackground')}</h3><div class="assistant-colors" role="group" aria-label="${t('assistantBackground')}">${Object.entries(ASSISTANT_COLORS).map(([id,color])=>`<button type="button" data-assistant-color="${id}" style="--choice:${color}" aria-label="${assistantLabel(id)}" aria-pressed="${value.color===id}"><span>${icon('tick')}</span></button>`).join('')}</div></div></div></main>
+ <footer class="assistant-footer"><div class="assistant-actions">${btn('assistant-back',t('back'),'back','assistant-back')}<button type="button" class="green" data-act="assistant-done">${t('assistantDone')} ${icon('tick')}</button></div>${hint}</footer>`;
+}
+function updateAssistantName(name){
+ assistantSetup.value.name=name;
+ $('#assistant-name button[type=submit]').disabled=!name.trim();
+ root.querySelectorAll('[data-assistant-name]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantName===name)));
+}
+function updateAssistantAppearance(){
+ const {value}=assistantSetup;
+ page.querySelectorAll('.cloud').forEach(el=>{
+  el.style.setProperty('--assistant-bg',ASSISTANT_COLORS[value.color]);
+  el.querySelector('img').src=ASSISTANT_CHARACTERS[value.character];
+ });
+ $('.assistant-preview').style.setProperty('--assistant-bg',ASSISTANT_COLORS[value.color]);
+ page.querySelectorAll('[data-assistant-character]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantCharacter===value.character)));
+ page.querySelectorAll('[data-assistant-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.assistantColor===value.color)));
+}
+function cancelAssistantSetup(){
+ if(assistantSetup.initial)return;
+ assistantSetup=null;
+ draw();
+}
+function finishAssistantSetup(){
+ const previous=S.assistant,{initial,value}=assistantSetup;
+ S.assistant={...assistantState(value,S.lang),setupComplete:true};
+ if(!save(true)){S.assistant=previous;message(t('assistantSaveError'));return}
+ assistantSetup=null;
+ if(initial){activeChat=null;draft='';navigate('chat')}
+ else draw();
+}
+function assistantBack(){
+ if(assistantSetup.step===2){assistantSetup.step=1;draw()}
+ else if(!assistantSetup.initial)cancelAssistantSetup();
+ else window.Capacitor?.Plugins?.App?.exitApp();
+}
 const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes'],pins:['Избранное','pin']};
-let tab='home',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
+let tab='chat',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
 if(current)tab='library';
 const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
 const find=id=>records().find(r=>r.x.id===id);
@@ -75,15 +137,15 @@ function conversations(){
 function composer(){return `<form id="chat">${btn('new','Создать','plus')}<textarea rows="1" placeholder="${tab==='chat'?'Сообщение…':'Задача или заметка…'}" aria-label="Сообщение">${esc(draft)}</textarea>${btn('voice','Диктовка','mic')}<button type="submit" class="green" aria-label="Отправить">${icon('send')}</button></form>`}
 function home(){
  const tiles=['tasks','projects','notes','pins'];
- return `<header>${btn('menu','Меню','menu')}<h2>Cloud 9</h2>${btn('search','Поиск','search')}</header><main><div class="day"><div><small>Сегодня</small><h1>Мой день</h1></div>${cloud}</div><div class="home-grid">${tiles.map(k=>`<button class="${k}" data-dest="${k}"><span>${icon(groups[k][1])}<small>${records().filter(r=>k==='pins'?r.x.pinned:r.kind===k).length}</small></span>${groups[k][0]}</button>`).join('')}</div>${list()}</main>`;
+ return `<header>${btn('menu','Меню','menu')}<h2>Cloud 9</h2>${btn('search','Поиск','search')}</header><main><div class="day"><div><small>Сегодня</small><h1>Мой день</h1></div>${assistantButton(true)}</div><div class="home-grid">${tiles.map(k=>`<button class="${k}" data-dest="${k}"><span>${icon(groups[k][1])}<small>${records().filter(r=>k==='pins'?r.x.pinned:r.kind===k).length}</small></span>${groups[k][0]}</button>`).join('')}</div>${list()}</main>`;
 }
 function chat(){
  const history=chatHistory().filter(m=>chatKey(m)===activeChat);
  const title=conversations().find(c=>c.id===activeChat)?.title||'Новый чат';
  return `<header>${btn('menu','Меню','menu')}<h2 class="chat-title">${esc(title)}</h2>${btn('search','Поиск','search')}</header><main>${history.length?history.map(m=>{
  const r=find(m.id);
- return `<div class="bubble">${esc(m.text)}</div><div class="reply">${cloud}${unsavedStudio?'Есть несохранённые изменения':r?'Сохранено':'Запись недоступна'}</div>${r?row(r)+(r.kind==='projects'?children(r.x.id).map(taskLine).join(''):''):''}`;
- }).join(''):`<div class="welcome">${cloud}<h1>Чем помогу?</h1><p>Напишите или надиктуйте сообщение.</p><button data-example="Проект «Новый сайт». Завтра подготовить макеты, а в пятницу в 15:00 созвониться с командой">${icon('folder')}Создать проект с задачами</button><button data-example="Задача: купить кофе завтра">${icon('check')}Добавить задачу</button></div>`}</main>`;
+ return `<div class="bubble">${esc(m.text)}</div><div class="reply">${cloud()}${unsavedStudio?'Есть несохранённые изменения':r?'Сохранено':'Запись недоступна'}</div>${r?row(r)+(r.kind==='projects'?children(r.x.id).map(taskLine).join(''):''):''}`;
+ }).join(''):`<div class="welcome">${assistantButton()}<h1>${esc(t('assistantWelcome')(S.assistant.name))}</h1><p>${t('assistantHelp')}</p><button data-example="Проект «Новый сайт». Завтра подготовить макеты, а в пятницу в 15:00 созвониться с командой">${icon('folder')}Создать проект с задачами</button><button data-example="Задача: купить кофе завтра">${icon('check')}Добавить задачу</button></div>`}</main>`;
 }
 function detail(r){
  const {kind,x}=r;
@@ -93,7 +155,7 @@ function detail(r){
  ${kind==='tasks'?taskLine(x):''}
  ${kind!=='projects'?'<button data-act="trash">В корзину</button>':''}
  ${kind==='notes'?'<button data-act="format">Форматирование</button>':''}</main>
- <button class="ask" data-act="ask">${cloud}Спросить Клауди ${icon('search')}</button>`;
+ <button class="ask" data-act="ask">${cloud()}<span>${esc(t('assistantAsk')(S.assistant.name))}</span>${icon('search')}</button>`;
 }
 function fitDraft(){
  const el=$('#chat textarea');
@@ -103,8 +165,18 @@ function fitDraft(){
 }
 function draw(){
  if(locked){
+ page.classList.remove('assistant-setup');
  page.innerHTML='<main><h1>Восстановление данных</h1><p>Хранилище недоступно для записи. Сохраните исходные данные и освободите место.</p><button data-act="aside">Скачать исходные данные</button><button data-act="reload">Повторить</button></main>';
  return;
+ }
+ if(!S.assistant.setupComplete&&!assistantSetup)assistantSetup={initial:true,step:1,value:{...S.assistant}};
+ if(assistantSetup?.initial&&S.assistant.setupComplete)assistantSetup=null;
+ page.classList.toggle('assistant-setup',!!assistantSetup);
+ if(assistantSetup){
+  page.innerHTML=assistantSetupView();
+  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
+  if(assistantSetup.step===2){const messages=$('.assistant-messages');messages.scrollTop=messages.scrollHeight;}
+  return;
  }
  const r=current&&find(current);
  if(!r)current=null;
@@ -154,8 +226,9 @@ function create(text){
  if(commit()){draft='';if(tab!=='chat'||current)message('Сохранено');}draw();
 }
 function modal(html){
+ if(sheet.open)closeSheet();
  sheet.className='';
- sheet.innerHTML=`<header>${cloud}<strong>Клауди</strong>${btn('close','Закрыть','close')}</header>`+html;
+ sheet.innerHTML=`<header>${cloud()}<strong>${esc(S.assistant.name)}</strong>${btn('close','Закрыть','close')}</header>`+html;
  sheet.showModal();
 }
 // Older Studio records included the title in html. The rich editor keeps it separately.
@@ -206,7 +279,7 @@ function edit(kind,r,parent){
  item.updated=Date.now();
  if(!x)S[kind].push(item);
  if(!parent){current=item.id;group='';query=''}
- commit();sheet.close();draw();
+ commit();closeSheet();draw();
  };
 }
 function ask(r){
@@ -233,7 +306,7 @@ function ask(r){
  const x=r.x,extra='\n\n'+v.title+'\n'+v.extract+'\n'+url;
  if(r.kind==='notes'){x.html=plainNote(x)?plainToHtml(noteSplit(x)[1]+extra):x.html+plainToHtml(extra);x.text=noteText(x)+extra}
  else x.notes=body(r)+extra;
- x.updated=Date.now();commit();sheet.close();draw();
+ x.updated=Date.now();commit();closeSheet();draw();
  };
  out.append(card);
  }
@@ -252,21 +325,23 @@ function voice(){
  try{rec.start();recognizer=rec;$('[data-act=voice]').classList.add('listening')}catch{message('Не удалось включить микрофон')}
 }
 function navigate(to){
- if(sheet.open)sheet.close();
+ if(sheet.open)closeSheet();
  recognizer?.abort();
  parentView=null;tab=groups[to]?'library':to;current=null;query='';group=groups[to]?to:'';if(to!=='chat')activeChat=null;draw()
 }
 let parentView=null;
 function back(){
- if(sheet.open)return sheet.close();
+ if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):closeSheet();
+ if(assistantSetup)return assistantBack();
  if(current){current=parentView;parentView=null}
  else if(query)query='';
- else if(tab!=='home')return navigate('home');
+ else if(tab!=='chat'||activeChat!==null){activeChat=null;return navigate('chat')}
  else return window.Capacitor?.Plugins?.App?.exitApp();
  draw();
 }
 window.cloudBack=back;
 root.addEventListener('input',e=>{
+ if(e.target.id==='assistant-name-input')return updateAssistantName(e.target.value);
  if(e.target.type==='search'){query=e.target.value;$('#list').innerHTML=list()}
  if(e.target.closest('#chat')){draft=e.target.value;fitDraft()}
 });
@@ -278,10 +353,15 @@ root.addEventListener('change',e=>{
 });
 root.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.closest('#chat')&&e.target.matches('textarea')&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chat').requestSubmit()}
- if(e.key==='Escape'&&!sheet.open)back();
+ if(e.key==='Escape'&&(!sheet.open||sheet.classList.contains('drawer'))){e.preventDefault();back()}
  e.stopPropagation();
 });
 root.addEventListener('submit',e=>{
+ if(e.target.id==='assistant-name'){
+  e.preventDefault();
+  const name=assistantSetup.value.name.trim();if(!name)return;
+  assistantSetup.value.name=name.slice(0,ASSISTANT_NAME_LIMIT);assistantSetup.step=2;draw();return;
+ }
  if(e.target.id!=='chat')return;
  e.preventDefault();
  const text=draft.trim();if(!text)return;
@@ -291,22 +371,32 @@ root.addEventListener('submit',e=>{
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset,r=current&&find(current);
+ if(assistantSetup&&!locked){
+  if(d.assistantName!==undefined){$('#assistant-name-input').value=d.assistantName;updateAssistantName(d.assistantName)}
+  else if(d.assistantCharacter!==undefined){assistantSetup.value.character=d.assistantCharacter;updateAssistantAppearance()}
+  else if(d.assistantColor!==undefined){assistantSetup.value.color=d.assistantColor;updateAssistantAppearance()}
+  else if(d.act==='assistant-back')assistantBack();
+  else if(d.act==='assistant-cancel')cancelAssistantSetup();
+  else if(d.act==='assistant-done')finishAssistantSetup();
+  return;
+ }
  if(d.example){draft=d.example;$('#chat textarea').value=draft;fitDraft();$('#chat textarea').focus()}
  if(d.open){parentView=current;current=d.open;draw()}
  if(d.dest)return navigate(d.dest);
  if(d.chat){activeChat=d.chat;draft='';return navigate('chat');}
- if(d.kind){sheet.close();edit(d.kind)}
+ if(d.kind){closeSheet();edit(d.kind)}
  switch(d.act){
+ case 'assistant-settings':openAssistantSetup();break;
  case 'menu':
  sidebar();
  break;
  case 'format':formatNote(r.x);break;
  case 'bin':showTrash();break;
- case 'backup':sheet.close();saveBackup();break;
+ case 'backup':closeSheet();saveBackup();break;
  case 'aside':saveAside();break;
  case 'reload':location.reload();break;
- case 'import':sheet.close();pickBackup();break;
- case 'close':sheet.close();break;
+ case 'import':closeSheet();pickBackup();break;
+ case 'close':if(sheet.classList.contains('drawer'))settleDrawer(0);else closeSheet();break;
  case 'new':if(group&&group!=='pins')edit(group);else modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
  case 'new-chat':activeChat=null;draft='';navigate('chat');break;
  case 'chat':case 'home':case 'recorder':case 'focus':navigate(d.act);break;
@@ -317,13 +407,13 @@ root.addEventListener('click',e=>{
  case 'voice':
  if(recognizer)voice();else if(window.SpeechRecognition||window.webkitSpeechRecognition)modal('<p>Браузер может отправлять голос сервису распознавания речи. После диктовки проверьте текст перед отправкой.</p><button class="green" data-act="listen">Начать диктовку</button>');
  else voice();break;
- case 'listen':sheet.close();voice();break;
+ case 'listen':closeSheet();voice();break;
  case 'trash':
  modal('<p>Переместить запись в корзину? Её можно восстановить через меню чата в течение 30 дней.</p><button class="green" data-act="confirmTrash">В корзину</button>');break;
  case 'confirmTrash':
  toTrash(r.kind==='notes'?'note':'task',[r.x]);
  S[r.kind]=S[r.kind].filter(x=>x.id!==current);
- commit();sheet.close();back();break;
+ commit();closeSheet();back();break;
  case 'pin':r.x.pinned=!r.x.pinned;commit();draw();break;
  case 'add':edit('tasks',null,current);break;
  case 'edit':edit(r.kind,r);break;
@@ -331,25 +421,83 @@ root.addEventListener('click',e=>{
  }
  if(d.restore!==undefined){
  const entry=S.trash[Number(d.restore)];
- if(entry){restoreTrash(entry);sheet.close();navigate('library');message('Запись восстановлена')}
+ if(entry){restoreTrash(entry);closeSheet();navigate('library');message('Запись восстановлена')}
  }
 });
-let start;
-page.onpointerdown=e=>{
- start=null;
- if(current||!e.isPrimary||e.target.closest('input,textarea,audio'))return;
- start=[e.clientX,e.clientY];if(e.pointerType==='mouse')e.target.setPointerCapture(e.pointerId);
-};
-page.onpointercancel=()=>start=null;
-page.onpointerup=e=>{
- if(!start)return;
- const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
- if(Math.abs(dx)<=Math.max(48,Math.abs(dy)*1.5))return;
- if(dx>0&&tab==='home')sidebar();
- else if(dx>0)navigate('home');
- else if(tab==='home')navigate('notes');
-};
-function sidebar(){
+// The menu follows the horizontal gesture. The page becomes a smaller moving card.
+let drawerProgress=0,drawerFrame=0,drag=null,suppressDrawerClick=false;
+const drawerOpen=()=>sheet.open&&sheet.classList.contains('drawer');
+function paintDrawer(value){
+ drawerProgress=Math.max(0,Math.min(1,value));
+ const progress=drawerProgress;
+ stage.style.setProperty('--drawer-x',sheet.offsetWidth*progress+'px');
+ stage.style.setProperty('--drawer-scale',1-.1*progress);
+ stage.style.setProperty('--drawer-radius',24*progress+'px');
+ stage.style.setProperty('--drawer-offset',(-.18*sheet.offsetWidth*(1-progress))+'px');
+}
+function closeSheet(){
+ cancelAnimationFrame(drawerFrame);
+ if(drawerOpen()){
+  page.inert=false;shade.hidden=true;stage.classList.remove('drawer-active');
+  drawerProgress=0;
+ }
+ if(sheet.open)sheet.close();
+}
+function settleDrawer(target){
+ cancelAnimationFrame(drawerFrame);
+ if(!drawerOpen())return;
+ const initial=drawerProgress,start=performance.now();
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(100,350*Math.abs(target-initial));
+ function tickFrame(now){
+  const t=duration?Math.min(1,(now-start)/duration):1;
+  paintDrawer(initial+(target-initial)*(1-(1-t)**3));
+  if(t<1)drawerFrame=requestAnimationFrame(tickFrame);
+  else if(target===0){closeSheet();page.querySelector('[data-act=menu]')?.focus({preventScroll:true})}
+  else {page.inert=true;shade.hidden=false;sheet.querySelector('[data-act=close]')?.focus({preventScroll:true})}
+ }
+ drawerFrame=requestAnimationFrame(tickFrame);
+}
+stage.addEventListener('pointerdown',e=>{
+ suppressDrawerClick=false;
+ if(!e.isPrimary||e.button!==0||assistantSetup||current||(sheet.open&&!drawerOpen())||e.target.closest('input,textarea,audio'))return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,initial:drawerProgress,moving:false,menu:drawerOpen()};
+});
+stage.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moving){
+  if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+  if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  drag.moving=true;
+  cancelAnimationFrame(drawerFrame);
+  stage.setPointerCapture(e.pointerId);
+  if(!drag.menu&&dx>0&&(tab==='chat'||tab==='home')){sidebar(true);drag.menu=true}
+ }
+ if(drag.menu)paintDrawer(drag.initial+dx/sheet.offsetWidth);
+});
+function endSwipe(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const gesture=drag;drag=null;
+ if(!gesture.moving)return;
+ suppressDrawerClick=true;
+ const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+ if(gesture.menu){
+  const flick=e.type!=='pointercancel'&&Math.abs(dx)>18&&Math.abs(dx)/Math.max(1,e.timeStamp-gesture.time)>.45;
+  settleDrawer(flick?Number(dx>0):Number(drawerProgress>.5));
+ }else if(e.type!=='pointercancel'&&Math.abs(dx)>Math.max(48,Math.abs(dy)*1.5)){
+  if(dx>0)navigate('chat');
+  else if(tab==='chat'||tab==='home')navigate('notes');
+ }
+}
+stage.addEventListener('pointerup',endSwipe);
+stage.addEventListener('pointercancel',endSwipe);
+stage.addEventListener('click',e=>{
+ if(suppressDrawerClick&&e.isTrusted){suppressDrawerClick=false;e.preventDefault();e.stopPropagation()}
+},true);
+shade.onclick=()=>settleDrawer(0);
+window.addEventListener('resize',()=>{if(drawerOpen())paintDrawer(drawerProgress)});
+function sidebar(interactive=false){
+ if(drawerOpen()){if(!interactive)settleDrawer(1);return}
  const links={home:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects,focus:['Фокус','focus'],pins:groups.pins};
  const all=records();
  const navItem=id=>{
@@ -358,7 +506,7 @@ function sidebar(){
   return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:id==='focus'&&clock.end?'<small data-clock></small>':''}</button>`;
  };
  sheet.className='drawer';
- sheet.innerHTML=`<header>${cloud}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
+ sheet.innerHTML=`<header>${cloud()}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
  <nav class="drawer-navigation" aria-label="Разделы">
  ${navItem('home')}
  <section aria-labelledby="organization-heading"><h3 id="organization-heading">Организация</h3><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
@@ -367,16 +515,14 @@ function sidebar(){
  <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(c=>`<button data-chat="${esc(c.id)}" aria-current="${tab==='chat'&&activeChat===c.id?'page':'false'}">${icon('chat')}<span>${esc(c.title)}</span></button>`).join('')}</div>
  <hr><button data-act="bin">${icon('bin')}Корзина</button>
  <details><summary>Резервные копии</summary><button data-act="backup">Сохранить копию</button><button data-act="import">Восстановить из копии</button>${asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''}<button data-act="recorder">${icon('wave')}Сохранённые аудиозаписи</button><small>Аудиозаписи хранятся отдельно на этом устройстве.</small></details>`;
- sheet.showModal();tick();
+ sheet.show();stage.classList.add('drawer-active');paintDrawer(0);tick();
+ if(!interactive)settleDrawer(1);
 }
 sheet.addEventListener('click',e=>{
- if(e.target!==sheet)return;
+ if(e.target!==sheet||drawerOpen())return;
  const box=sheet.getBoundingClientRect();
- if(e.clientX>box.right||e.clientX<box.left||e.clientY<box.top)sheet.close();
+ if(e.clientX>box.right||e.clientX<box.left||e.clientY<box.top)closeSheet();
 });
-let edge;
-sheet.onpointerdown=e=>{edge=e.clientX};
-sheet.onpointerup=e=>{if(sheet.className==='drawer'&&edge-e.clientX>60)sheet.close()};
 const clockKey='cloud9.focus';
 let clock={minutes:25,left:1500,end:0};
 try{
@@ -412,7 +558,7 @@ function tick(){
 function focusView(){
  const paused=clock.left>0&&clock.left<clock.minutes*60;
  return `<header>${btn('menu','Меню','menu')}<h2>Фокус</h2><i class="spacer"></i></header>
- <main class="focus"><div class="dial"><div>${cloud}<strong data-clock></strong><small>${clock.end?'Время для себя':paused?'На паузе':clock.left?'До начала сеанса':'Сеанс завершён'}</small></div></div>
+ <main class="focus"><div class="dial"><div>${cloud()}<strong data-clock></strong><small>${clock.end?'Время для себя':paused?'На паузе':clock.left?'До начала сеанса':'Сеанс завершён'}</small></div></div>
  <div class="durations">${[15,25,30,45,60].map(m=>`<button data-minutes="${m}" class="${clock.minutes===m?'dark':''}" ${clock.end?'disabled':''}>${m}</button>`).join('')}</div>
  <label>Своё время <input type="number" required min="1" max="180" inputmode="numeric" id="minutes" value="${clock.minutes}" ${clock.end?'disabled':''}> мин</label>
  <div class="controls"><button class="green" data-act="run">${clock.end?'Пауза':paused?'Продолжить':'Начать'}</button><button data-act="reset">Сбросить</button></div></main>`;
@@ -486,6 +632,8 @@ function ready(){
  window.studioMessage=message;
  barColour('#f6f5ee',false);
  host.removeAttribute('style');
+ document.documentElement.lang=S.lang;
+ if(!S.assistant.setupComplete&&!locked)save(true);
  draw();
  document.fonts.ready.then(fitDraft);
 }
