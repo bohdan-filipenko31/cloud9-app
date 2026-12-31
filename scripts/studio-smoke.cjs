@@ -13,7 +13,7 @@ for(const width of [320,390,430]){
  assertSize.deepEqual(await composer.boundingBox(),box);
 }
 await p.setViewportSize({width:390,height:844});
-await click('[data-act=menu]');await click('[data-act=new-chat]');await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
+await click('[data-act=menu]');assertSize.equal(await p.locator('.drawer-nav-group').count(),2);assertSize.deepEqual(await p.locator('.drawer-navigation h3').allTextContents(),['Организация','Для себя']);await click('[data-act=new-chat]');await shot('mvp-chat');await click('[data-example]');await click('#chat [type=submit]');await shot('mvp-project');
 const assert=require('node:assert/strict'),state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
 assert.equal((await state()).tasks.length,2);
 await click('[data-check]');await p.reload();assert((await state()).tasks[0].done);await click('[data-act=menu]');await click('[data-chat]');await p.waitForSelector('.bubble');

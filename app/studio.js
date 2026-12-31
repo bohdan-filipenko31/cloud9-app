@@ -351,9 +351,19 @@ page.onpointerup=e=>{
 };
 function sidebar(){
  const links={home:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects,focus:['Фокус','focus'],pins:groups.pins};
+ const all=records();
+ const navItem=id=>{
+  const [label,key]=links[id];
+  const count=groups[id]?all.filter(r=>id==='pins'?r.x.pinned:r.kind===id).length:null;
+  return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:id==='focus'&&clock.end?'<small data-clock></small>':''}</button>`;
+ };
  sheet.className='drawer';
  sheet.innerHTML=`<header>${cloud}<h2>Cloud 9</h2>${btn('close','Закрыть','close')}</header>
- ${Object.entries(links).map(([id,[label,key]])=>`<button data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}${label}${id==='focus'&&clock.end?'<small data-clock></small>':''}</button>`).join('')}
+ <nav class="drawer-navigation" aria-label="Разделы">
+ ${navItem('home')}
+ <section aria-labelledby="organization-heading"><h3 id="organization-heading">Организация</h3><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
+ <section aria-labelledby="personal-heading"><h3 id="personal-heading">Для себя</h3><div class="drawer-nav-group">${['focus','pins'].map(navItem).join('')}</div></section>
+ </nav>
  <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(c=>`<button data-chat="${esc(c.id)}" aria-current="${tab==='chat'&&activeChat===c.id?'page':'false'}">${icon('chat')}<span>${esc(c.title)}</span></button>`).join('')}</div>
  <hr><button data-act="bin">${icon('bin')}Корзина</button>
  <details><summary>Резервные копии</summary><button data-act="backup">Сохранить копию</button><button data-act="import">Восстановить из копии</button>${asideText()?'<button data-act="aside">Скачать непрочитанные данные</button>':''}<button data-act="recorder">${icon('wave')}Сохранённые аудиозаписи</button><small>Аудиозаписи хранятся отдельно на этом устройстве.</small></details>`;
