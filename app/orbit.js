@@ -133,7 +133,7 @@ function drawStrip(){
  showLabel();showChosen();
 }
 const showLabel=()=>{$('.bar small').textContent=w(tab.names)[a[tab.key]]};
-const showChosen=()=>{$('.strip').scrollLeft=Math.max(0,a[tab.key]*101-102)};
+const showChosen=()=>{roller.stop();$('.strip').scrollLeft=Math.max(0,a[tab.key]*101-102)};
 function choose(i,cell){
  if(a[tab.key]===i)return;
  a[tab.key]=i;
@@ -141,6 +141,50 @@ function choose(i,cell){
  cell.scrollIntoView({block:'nearest',inline:'nearest',behavior:calm?'auto':'smooth'});
  forgetOldColours();showLabel();dress();
 }
+// A finger rolls the row by itself; a mouse pulls it the same way. Let go, it rolls on and stops exactly at a choice
+const roller=(strip=>{
+ const STEP=101,settled=()=>{roll=0;strip.classList.remove('rolling')};
+ let roll=0,hand=null,pulled=false;
+ function stop(){cancelAnimationFrame(roll);settled()}
+ function rollOn(speed){
+  const from=strip.scrollLeft,end=strip.scrollWidth-strip.clientWidth;
+  const to=Math.max(0,Math.min(end,Math.round((from+speed*320)/STEP)*STEP)),start=performance.now();
+  const step=now=>{
+   const left=calm?0:Math.exp(-Math.max(0,now-start)/200);
+   if(Math.abs(to-from)*left<.5){strip.scrollLeft=to;return settled()}
+   strip.scrollLeft=to-(to-from)*left;roll=requestAnimationFrame(step);
+  };
+  strip.classList.add('rolling');roll=requestAnimationFrame(step);
+ }
+ strip.onpointerdown=e=>{
+  pulled=false;
+  if(e.pointerType!=='mouse'||e.button)return;
+  pulled=!!roll; // a press on a rolling row only stops it
+  cancelAnimationFrame(roll);roll=0;
+  hand={id:e.pointerId,x:e.clientX,from:strip.scrollLeft,last:e.clientX,time:e.timeStamp,speed:0};
+ };
+ addEventListener('pointermove',e=>{ // on the page: a quick pull leaves the row at once
+  if(hand?.id!==e.pointerId||!strip.hasPointerCapture(e.pointerId)&&Math.abs(e.clientX-hand.x)<5)return;
+  if(!strip.hasPointerCapture(e.pointerId)){strip.setPointerCapture(e.pointerId);strip.classList.add('rolling');pulled=true}
+  strip.scrollLeft=hand.from-(e.clientX-hand.x);
+  const passed=e.timeStamp-hand.time;
+  if(passed>0)hand.speed=.7*(hand.last-e.clientX)/passed+.3*hand.speed;
+  hand.last=e.clientX;hand.time=e.timeStamp;
+ });
+ addEventListener('pointerup',letGo);addEventListener('pointercancel',letGo);
+ function letGo(e){
+  if(hand?.id!==e.pointerId)return;
+  const speed=e.timeStamp-hand.time<80?hand.speed:0;hand=null;
+  if(pulled){rollOn(speed);setTimeout(()=>{pulled=false})}
+ }
+ strip.addEventListener('click',e=>{if(pulled){e.stopPropagation();pulled=false}},true); // the end of a pull is not a choice
+ strip.ondragstart=e=>e.preventDefault(); // or the mouse would carry the picture away
+ strip.onwheel=e=>{
+  if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  e.preventDefault();stop();strip.scrollLeft+=e.deltaY;
+ };
+ return {stop};
+})($('.strip'));
 // The other rows are drawn while the person looks at this one
 function prepareRows(){
  for(const {key,size} of tabs)for(let i=0;i<size;i++){
@@ -340,7 +384,6 @@ $('.stars').innerHTML=Array.from({length:42},(_,i)=>`<i style="left:${(i*37+7)%9
 for(const el of all('[data-icon]'))el.insertAdjacentHTML('beforeend',icon(el.dataset.icon));
 $('.row').innerHTML=tabs.map(({key})=>`<button><b>${icon(key)}</b><span></span></button>`).join('');
 all('.row button').forEach((el,i)=>el.onclick=()=>{if(tab!==tabs[i]){tab=tabs[i];drawStrip()}});
-$('.strip').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$('.strip').scrollLeft+=e.deltaY}};
 $('.random').onclick=()=>{
  for(const {key,size} of tabs)a[key]=Math.floor(Math.random()*size);
  forgetOldColours();dress();drawStrip();
