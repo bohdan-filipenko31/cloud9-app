@@ -1,15 +1,11 @@
 // The mascot editor. It lives in a frame: studio.js opens it, tells it where the small mascot is, and gets the result back.
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const named=names=>names.map(name=>[name]);
-const tabs=[
- {key:'shape',title:'Форма',heading:'Форма',options:bodies},
- {key:'color',title:'Цвет',heading:'Цвет',options:palettes},
- {key:'face',title:'Лицо',heading:'Выражение лица',options:named(['Улыбка','Восторг','Подмигивание','Удивление','Соня','Хитринка'])},
- {key:'hat',title:'Шапки',heading:'Головной убор',options:named(['Без шапки','Корона','Колпак','Берет','Помпон','Наушники','Ромашка','Кепка','Бант'])},
- {key:'item',title:'В лапу',heading:'В лапу',options:named(['Без предмета','Посох','Палочка','Карандаш','Фонарь','Флажок','Кружка','Меч','Сердце'])},
- {key:'extra',title:'Декор',heading:'Декор',options:named(['Без декора','Очки','Шарф','Бабочка','Крылья','Плащ','Румянец','Орбита','Звёзды'])},
-];
+let lang='en';
+const w=(key,...args)=>wordIn(lang,key,...args);
+// names: what the choices of a tab are called, a list in lang.js
+const tabs=[['shape','obShapes'],['color','obColours'],['face','obFaces'],['hat','obHats'],['item','obItems'],['extra','obExtras']]
+ .map(([key,names])=>({key,names,size:WORDS[names][0].length}));
 const icons={
  shuffle:'M3 6h3c6 0 6 12 12 12h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4',
  edit:'M5 15L17 3l4 4L9 19l-5 1z M14 6l4 4',
@@ -23,7 +19,7 @@ const icons={
  extra:'M2 12a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0M13 12a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0M11 12h2M2 12l2-7M22 12l-2-7',
 };
 const icon=k=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`;
-const a={shape:1,color:0,face:0,hat:2,item:2,extra:7,name:'Клауди'};
+const a={shape:1,color:0,face:0,hat:2,item:2,extra:7,name:''};
 let tab=tabs[2];
 
 /* ---- Work in the background: one job at a time, the most needed first ---- */
@@ -102,8 +98,8 @@ async function flatMascot(o){
  const decor=extra?at(100,extra===1?100:s===10&&extra!==6?86:extra===7?116:100,await wear(4,extra)):'';
  const behind=extra===4||extra===5?decor:extra===7?at(100,116,await wear(4,9)):'';
  let over=extra===1||extra===4||extra===5?'':decor;
- if(hat)over+=at(100+faceX*.29,bodies[s][2]+([2,3,5,10].includes(s)?8:-4),await wear(2,hat),-6);
- if(item)over+=at(([2,5,7].includes(s)?163:177)+faceX*.38,116,await wear(3,item)+at(-9,6,await wear(5,1,palettes[color][1])),item===6?0:9);
+ if(hat)over+=at(100+faceX*.29,bodies[s][1]+([2,3,5,10].includes(s)?8:-4),await wear(2,hat),-6);
+ if(item)over+=at(([2,5,7].includes(s)?163:177)+faceX*.38,116,await wear(3,item)+at(-9,6,await wear(5,1,palettes[color][0])),item===6?0:9);
  return portraitOf(o,body,{behind,over,onFace:extra===1?decor:'',mini:false});
 }
 
@@ -122,10 +118,10 @@ function thumb(key,i,level){
  return {entry,html:()=>`<svg class="item" viewBox="${views[key][i]}"><g transform="rotate(${group===3&&i!==6?17:-6})">${entry.html}</g></svg>`};
 }
 function drawStrip(){
- const {key,heading,options}=tab,strip=$('.strip');
+ const {key,names}=tab,strip=$('.strip');
  all('.row button').forEach((el,i)=>el.setAttribute('aria-pressed',String(tabs[i]===tab)));
- $('.bar strong').textContent=heading;
- strip.innerHTML=options.map(([label,tone],i)=>`<button aria-pressed="${i===a[key]}"><div class="thumb">${key==='color'?`<i style="background:${tone}"></i>`:!i&&views[key]?'⊘':''}</div><span>${label}</span></button>`).join('');
+ $('.bar strong').textContent=w('obHeadings')[tabs.indexOf(tab)];
+ strip.innerHTML=w(names).map((label,i)=>`<button aria-pressed="${i===a[key]}"><div class="thumb">${key==='color'?`<i style="background:${palettes[i][0]}"></i>`:!i&&views[key]?'⊘':''}</div><span>${label}</span></button>`).join('');
  [...strip.children].forEach((cell,i)=>{
   cell.onclick=()=>choose(i,cell);
   if(key==='color'||!i&&views[key])return;
@@ -135,7 +131,7 @@ function drawStrip(){
  });
  showLabel();showChosen();
 }
-const showLabel=()=>{$('.bar small').textContent=tab.options[a[tab.key]][0]};
+const showLabel=()=>{$('.bar small').textContent=w(tab.names)[a[tab.key]]};
 const showChosen=()=>{$('.strip').scrollLeft=Math.max(0,a[tab.key]*101-102)};
 function choose(i,cell){
  if(a[tab.key]===i)return;
@@ -146,7 +142,7 @@ function choose(i,cell){
 }
 // The other rows are drawn while the person looks at this one
 function prepareRows(){
- for(const {key,options} of tabs)if(key!=='color')options.forEach((_,i)=>{if(i||!views[key])thumb(key,i,LATER)});
+ for(const {key,size} of tabs)if(key!=='color')for(let i=0;i<size;i++)if(i||!views[key])thumb(key,i,LATER);
 }
 
 /* ---- The mascot itself ---- */
@@ -162,7 +158,7 @@ function body(shape){
 let dressing=Promise.resolve(),turnNo=0,shown=false;
 function dress(){
  const no=++turnNo,look={...a};
- saveButton.textContent='Готово';
+ saveButton.textContent=w('obDone');
  return dressing=figure.prepare(look).then(ready=>{
   if(no!==turnNo)return;
   figure.show(ready,look);
@@ -325,19 +321,19 @@ const nameInput=$('.rename input'),saveButton=$('.save');
 let pending=false;
 $('.stars').innerHTML=Array.from({length:42},(_,i)=>`<i style="left:${(i*37+7)%99}%;top:${(i*i*11+27*i+4)%95}%;font-size:${i%6?10:17}px;opacity:${i%4*.19+.35}">${i%6?'·':'✦'}</i>`).join('');
 for(const el of all('[data-icon]'))el.insertAdjacentHTML('beforeend',icon(el.dataset.icon));
-$('.row').innerHTML=tabs.map(({key,title})=>`<button><b>${icon(key)}</b>${title}</button>`).join('');
+$('.row').innerHTML=tabs.map(({key})=>`<button><b>${icon(key)}</b><span></span></button>`).join('');
 all('.row button').forEach((el,i)=>el.onclick=()=>{if(tab!==tabs[i]){tab=tabs[i];drawStrip()}});
 $('.strip').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$('.strip').scrollLeft+=e.deltaY}};
 $('.random').onclick=()=>{
- for(const {key,options} of tabs)a[key]=Math.floor(Math.random()*options.length);
+ for(const {key,size} of tabs)a[key]=Math.floor(Math.random()*size);
  forgetOldColours();dress();drawStrip();
 };
-nameInput.oninput=()=>{a.name=nameInput.value;saveButton.disabled=!a.name.trim();saveButton.textContent='Готово'};
+nameInput.oninput=()=>{a.name=nameInput.value;saveButton.disabled=!a.name.trim();saveButton.textContent=w('obDone')};
 const send=(type,payload={})=>parent.postMessage({type,...payload},location.origin);
 // The mascot looking to the right, for the side menu, and the colour of its fur
-const sideView=async()=>({side:await figure.portrait(.52,360),tint:palettes[a.color][1]});
+const sideView=async()=>({side:await figure.portrait(.52,360),tint:palettes[a.color][0]});
 function wear(profile){
- for(const {key,options} of tabs)if(Number.isInteger(profile?.[key])&&options[profile[key]])a[key]=profile[key];
+ for(const {key,size} of tabs)if(profile?.[key]>=0&&profile[key]<size&&Number.isInteger(profile[key]))a[key]=profile[key];
 }
 saveButton.onclick=async()=>{
  if(pending||!a.name.trim())return;
@@ -350,20 +346,30 @@ saveButton.onclick=async()=>{
 };
 function saveFailed(){
  pending=saveButton.disabled=false;
- saveButton.textContent='Повторить';
+ saveButton.textContent=w('retry');
 }
 $('.exit').onclick=()=>send('orbit-cancel');
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.exit').hidden)send('orbit-cancel')});
+// Everything that is written on the page, except the choices: drawStrip writes those
+function speak(){
+ document.documentElement.lang=lang;
+ const say=(q,key)=>$(q).setAttribute('aria-label',w(key));
+ say('.exit','obBack');say('.random','obRandom');say('.hero','obTurnAria');say('.front','obFront');say('.rename input','obName');
+ $('.front').title=w('obFront');$('.hint').textContent=w('obTurn');nameInput.placeholder=w('obNamePh');
+ saveButton.textContent=w('obDone');
+ all('.row button span').forEach((el,i)=>el.textContent=w('obTabs')[i]);
+}
 const answers={
  async 'orbit-turn'({profile}){
   wear(profile);await dress();
   send('orbit-side',await sideView());
  },
- 'orbit-profile'({profile,portrait,name,firstRun}){
+ 'orbit-profile'({profile,portrait,name,firstRun,lang:code}){
+  lang=code;speak();
   wear(profile);
-  nameInput.value=a.name=name||'Клауди';
+  nameInput.value=a.name=name||w('obDefault');
   $('.exit').hidden=firstRun;
-  $('.orbit-heading').textContent=firstRun?'Настрой маскота':'';
+  $('.orbit-heading').textContent=firstRun?w('editorFirst'):'';
   if(portrait&&!shown){$('.still').src=portrait;$('.still').hidden=false}
   dress();drawStrip();
  },

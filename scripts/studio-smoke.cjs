@@ -85,7 +85,11 @@ async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatc
 await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await swipe(60,50);await p.waitForSelector('.drawer[open]');await shot('studio-sidebar');
 await click('.drawer [data-dest=tasks]');assert.equal(await p.locator('#list .row').count(),2);
 await click('[data-act=menu]');await click('.drawer [data-dest=projects]');assert.equal(await p.locator('#list .row').count(),1);
-await click('[data-act=menu]');assert.equal(await p.locator('.drawer [data-act=bin],.drawer details').count(),0);await click('[data-act=studio-settings]');await click('[data-act=studio-data]');await click('[data-act=recorder]');await p.waitForSelector('#clips');
+await click('[data-act=menu]');assert.equal(await p.locator('.drawer [data-act=bin],.drawer details').count(),0);await click('[data-act=studio-settings]');
+await click('[data-act=studio-language]');assert.equal(await p.locator('[data-language]').count(),6);assert.equal(await p.locator('[data-language=ru]').getAttribute('aria-pressed'),'true');
+await click('[data-language=de]');assert.equal(await p.locator('.studio-language h2').innerText(),'Sprache');assert.equal((await state()).lang,'de');assert.equal(await p.locator('section header h2').innerText(),'Projekte');
+await click('[data-language=ru]');assert.equal(await p.locator('.studio-language h2').innerText(),'Язык');await click('.studio-language [data-act=studio-settings]');
+await click('[data-act=studio-data]');await click('[data-act=recorder]');await p.waitForSelector('#clips');
 assert.equal(await p.locator('[data-act=record]').count(),0);
 await click('[data-act=menu]');await click('.drawer [data-dest=notes]');
 assert.equal(await p.locator('header [data-act=new]').count(),0);assert.equal(await p.locator('.notes-grid').getAttribute('data-view'),'blocks');

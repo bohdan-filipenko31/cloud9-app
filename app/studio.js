@@ -1,5 +1,6 @@
 // Studio uses the existing Cloud 9 records. Rich notes stay in the original editor.
 (()=>{
+const w=(key,...args)=>wordIn(S.lang,key,...args);
 const phone=document.querySelector('#phone');
 const host=document.createElement('div');
 // Keep the composer out of layout until its Shadow DOM styles are applied.
@@ -7,7 +8,7 @@ host.style.cssText='position:fixed;inset:0;background:'+(isDark()?'#101010':'#ff
 document.body.append(host);
 phone.inert=true;
 const root=host.attachShadow({mode:'open'});
-root.innerHTML='<link rel="stylesheet" href="studio.css"><div class="studio-stage"><section></section><dialog></dialog><button class="drawer-shade" aria-label="Закрыть меню" hidden></button></div><div role="status"></div>';
+root.innerHTML=`<link rel="stylesheet" href="studio.css"><div class="studio-stage"><section></section><dialog></dialog><button class="drawer-shade" aria-label="${w('closeMenu')}" hidden></button></div><div role="status"></div>`;
 const $=q=>root.querySelector(q), page=$('section'), sheet=$('dialog'), stage=$('.studio-stage'), shade=$('.drawer-shade');
 const icons={
  blocks:'M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4ZM12 3.5v17M3.5 14.5H12M12 9h8.5',
@@ -33,6 +34,9 @@ const mascot=()=>`<div class="mascot">${cloud()}</div>`;
 function orbitAvatar(assistant) {
   return assistant.orbit?.portrait || ASSISTANT_CHARACTERS[assistant.character];
 }
+
+// The colours of the fur, in the order of `palettes` in orbit-shapes.js. The send button wears the colour of the mascot.
+const FUR=['#b3a5f2','#6bd6b1','#7eb4fe','#ff996f','#fcc948','#f391b4','#acda55','#57d2de','#c6d1de','#8170d4','#ea6b78','#c4936d'];
 
 // The mascot turned to the right, for the side menu. It can always be drawn again from the profile,
 // so it is kept apart from the records and never gets into backups.
@@ -114,9 +118,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!alive)pl
 let orbitDialog,nextOrbit;
 function makeOrbit(firstRun){
  const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
- dialog.setAttribute('aria-label','Настройка маскота');
+ dialog.setAttribute('aria-label',w('editorTitle'));
  dialog.style.cssText='box-sizing:border-box;width:min(100%,430px);height:min(100dvh,920px);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;overflow:hidden;background:'+(firstRun?'#1d193a':'none');
- frame.title='Настройка маскота';
+ frame.title=w('editorTitle');
  frame.style.cssText='display:block;width:100%;height:100%;border:0;color-scheme:light'; // the same as in the frame, or it is not see-through
  frame.src='orbit.html';
  // The frame takes the whole screen and keeps clear of the notch and the home bar itself; the phone may report them late
@@ -130,10 +134,10 @@ function makeOrbit(firstRun){
  const post=(type,data)=>frame.contentWindow.postMessage({type,...data},location.origin);
  let ready=false,sent='',leaving=false;
  function dress(){
-  const {orbit,name}=S.assistant,look=JSON.stringify([orbit?.profile,name]);
+  const {orbit,name}=S.assistant,look=JSON.stringify([orbit?.profile,name,S.lang]);
   if(look===sent)return;
   sent=look;
-  post('orbit-profile',{profile:orbit?.profile,portrait:orbit?.portrait,name:firstRun?'':name,firstRun});
+  post('orbit-profile',{profile:orbit?.profile,portrait:orbit?.portrait,name:firstRun?'':name,firstRun,lang:S.lang});
  }
  const fade=(from,to,duration)=>dialog.animate({opacity:[from,to]},{duration,fill:'forwards',pseudoElement:'::backdrop'});
  // Where the small mascot is, seen from the frame: in the settings, or on the home screen after the first run
@@ -214,18 +218,19 @@ function showOrbitEditor(firstRun=false){
  editor.open();
 }
 
-const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes']};
+const groups={projects:'folder',tasks:'check',notes:'notes'};
+const groupName=kind=>kind==='tasks'?w('tasksTab'):t(kind);
 let tab='home',activeChat=null,group='',query='',current=new URLSearchParams(location.search).get('note'),draft='',timer,recognizer;
 if(current)tab='library';
-const records=()=>Object.keys(groups).slice(0,3).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
+const records=()=>Object.keys(groups).flatMap(kind=>S[kind].filter(x=>kind!=='notes'||noteHas(x)).map(x=>({kind,x})));
 const find=id=>records().find(r=>r.x.id===id);
 // A note with nothing but a picture is named after it
-const noteName=x=>noteText(x).trim()||!NOTE_PHOTO.test(x.html||'')?noteTitle(x):x.html.includes('class="draw"')?'Рисунок':'Фото';
+const noteName=x=>noteText(x).trim()||!NOTE_PHOTO.test(x.html||'')?noteTitle(x):x.html.includes('class="draw"')?t('tDraw'):w('photo');
 const title=r=>r.kind==='notes'?noteName(r.x):tr(r.x.title);
 const body=r=>r.kind==='notes'?noteSplit(r.x)[1]:tr(r.x.notes);
 const children=id=>S.tasks.filter(t=>t.projectId===id);
 const norm=s=>String(s).toLowerCase().replaceAll('ё','е');
-const stamp=x=>x.updated?new Date(x.updated).toLocaleDateString('ru',{day:'numeric',month:'short'}):'';
+const stamp=x=>x.updated?new Date(x.updated).toLocaleDateString(locale(),{day:'numeric',month:'short'}):'';
 function message(s,label,action,ms=3600){
  const el=$('[role=status]');el.textContent=s;
  if(label&&action){
@@ -238,24 +243,32 @@ function message(s,label,action,ms=3600){
 let unsavedStudio=false;
 function commit(){
  unsavedStudio=true;
- if(!save(true)){message('Не удалось сохранить. Проверьте свободное место.');return false}
+ if(!save(true)){message(w('saveFailed'));return false}
  unsavedStudio=false;return true;
 }
+// When a task is due: its day as a date, and how it is said
+const due=x=>['today','evening'].includes(x.when)?dayISO(0):isDate(x.when)?x.when:'9999';
+function whenText(x){
+ const day=due(x);
+ return x.when==='evening'?w('tonight'):day==='9999'?w('noDate'):day===dayISO(0)?t('today'):day===dayISO(1)?t('tomorrow'):
+ parseISO(day).toLocaleDateString(locale(),{day:'2-digit',month:'2-digit',year:'numeric'});
+}
 function taskLine(x){
- return `<div class="line"><input type="checkbox" aria-label="Выполнено" data-check="${esc(x.id)}" ${x.done?'checked':''}><button data-open="${esc(x.id)}">${esc(tr(x.title))}${x.when?`<small>${esc(x.when)}</small>`:''}</button></div>`;
+ return `<div class="line"><input type="checkbox" aria-label="${t('remDone')}" data-check="${esc(x.id)}" ${x.done?'checked':''}><button data-open="${esc(x.id)}">${esc(tr(x.title))}${x.when?`<small>${whenText(x)}</small>`:''}</button></div>`;
 }
 function row(r){
  const {kind,x}=r;
- return `<button class="row" data-open="${esc(x.id)}"><i class="${kind}">${icon(groups[kind][1])}</i><span>${esc(title(r))}<small>${esc(kind==='tasks'&&x.done?'Выполнено':body(r)||groups[kind][0])}</small></span><small>${stamp(x)}</small></button>`;
+ return `<button class="row" data-open="${esc(x.id)}"><i class="${kind}">${icon(groups[kind])}</i><span>${esc(title(r))}<small>${esc(kind==='tasks'&&x.done?t('remDone'):body(r)||groupName(kind))}</small></span><small>${stamp(x)}</small></button>`;
 }
 // How the notes look: blocks unless the user picks another view. The button in the corner shows the current one.
-const NOTE_VIEWS={blocks:'Блоки',cards:'Карточки',lines:'Строки'};
-const notesView=()=>Object.hasOwn(NOTE_VIEWS,S.notesView)?S.notesView:'blocks';
-const viewLabel=()=>'Вид заметок: '+NOTE_VIEWS[notesView()];
+const NOTE_VIEWS=['blocks','cards','lines'];
+const viewName=v=>v==='cards'?t('vCards'):w(v==='lines'?'viewLines':'viewBlocks');
+const notesView=()=>NOTE_VIEWS.includes(S.notesView)?S.notesView:'blocks';
+const viewLabel=()=>t('noteView')+': '+viewName(notesView());
 function openNotesView(){
  if(sheet.open)closeSheet();
  sheet.className='chat-menu view-menu';
- sheet.innerHTML=Object.entries(NOTE_VIEWS).map(([v,label])=>`<button type="button" data-notes-view="${v}" aria-pressed="${v===notesView()}">${icon(v)}<span>${label}</span>${icon('tick')}</button>`).join('');
+ sheet.innerHTML=NOTE_VIEWS.map(v=>`<button type="button" data-notes-view="${v}" aria-pressed="${v===notesView()}">${icon(v)}<span>${viewName(v)}</span>${icon('tick')}</button>`).join('');
  sheet.showModal();
 }
 function setNotesView(v){
@@ -276,7 +289,7 @@ function noteDay(x){
  if(!x.updated)return '';
  const day=new Date(x.updated).toDateString(),yesterday=new Date();
  yesterday.setDate(yesterday.getDate()-1);
- return day===new Date().toDateString()?'Сегодня':day===yesterday.toDateString()?'Вчера':stamp(x);
+ return day===new Date().toDateString()?t('today'):day===yesterday.toDateString()?t('yesterday'):stamp(x);
 }
 // The blocks view shows what is in the note itself: checklists, lists, tables, quotes and text, about eight lines of it.
 // The cards view tells how much of the checklist is done and what is left.
@@ -288,7 +301,7 @@ function noteBody(x){
  const doc=new DOMParser().parseFromString(source.replace(/\ssrc="data:[^"]*"/gi,''),'text/html');
  const ticks=[...doc.querySelectorAll('ul.chk > li')],text=el=>esc(el.textContent.replace(/\s+/g,' ').trim());
  let room=8,out='',first=!noteSplit(x)[0].trim();
- const more=n=>n>0?`<small>Ещё ${n}</small>`:'';
+ const more=n=>n>0?`<small>${w('moreN',n)}</small>`:'';
  const paragraph=(el,cls)=>{
   const words=text(el);if(!words)return;
   // A note without a title is named by its first line, which must not be said twice
@@ -334,7 +347,7 @@ function tickNote(button){
  note.querySelector('.note-text').innerHTML=noteLine(x,info);
 }
 const noteRing=({done,total})=>`<span class="note-ring" style="--done:${done/total*100}%"><i>${done}/${total}</i></span>`;
-const noteLine=(x,{total,left})=>total?left?'Осталось: '+left:'Всё готово':esc(noteSnip(x));
+const noteLine=(x,{total,left})=>total?left?w('leftN',left):w('allReady'):esc(noteSnip(x));
 // The paper colour picked for the note, with an ink that can be read on it
 function dressNote(note,x){
  const paper=paperOf(x);
@@ -352,12 +365,12 @@ function noteCard({x}){
  dressNote(shell,x);
  shell.innerHTML=`<div class="note-face"><button type="button" class="note-open" data-open="${esc(x.id)}" aria-label="${esc(name)}"></button>${
  photo?`<span class="note-photo${photos>1?' many':''}"><img class="note-cover" src="${photo}" alt="" decoding="async" draggable="false">${photos>1?`<i>${photos}</i>`:''}</span>`:`<span class="note-thumb">${info.total?noteRing(info):sign}</span>`}<div class="note-in"><div class="note-head">${sign}<b>${esc(name)}</b>${
- x.pinned?`<span class="note-pin" role="img" aria-label="Закреплена">${icon('tack')}</span>`:''}</div>${info.out?`<div class="note-body">${info.out}</div>`:''}<span class="note-text">${line}</span><time>${noteDay(x)}</time></div></div>`;
+ x.pinned?`<span class="note-pin" role="img" aria-label="${t('pinnedN')}">${icon('tack')}</span>`:''}</div>${info.out?`<div class="note-body">${info.out}</div>`:''}<span class="note-text">${line}</span><time>${noteDay(x)}</time></div></div>`;
  return shell.outerHTML;
 }
 function noteGroups(matches){
  const pinned=matches.filter(r=>r.x.pinned),rest=matches.filter(r=>!r.x.pinned),part=(name,list)=>list.length?`<h2 class="note-group">${name}</h2>${list.map(noteCard).join('')}`:'';
- return pinned.length?part('Закреплённые',pinned)+part('Остальные',rest):rest.map(noteCard).join('');
+ return pinned.length?part(w('groupPinned'),pinned)+part(w('groupOther'),rest):rest.map(noteCard).join('');
 }
 // The grid has rows of 1 px, so each note takes exactly its height and the next one goes under the shorter column.
 function packNotes(){
@@ -406,8 +419,8 @@ function pullNote(note,x,settle=true){
  const face=note.querySelector('.note-face');
  if(x&&!note.querySelector('.note-actions')){
   const n=find(note.querySelector('.note-open').dataset.open).x,paper=paperOf(n);
-  note.insertAdjacentHTML('afterbegin',`<div class="note-tack" aria-hidden="true">${icon(n.pinned?'untack':'tack')}${n.pinned?'Открепить':'Закрепить'}</div><div class="note-actions" role="group" aria-label="Цвет и удаление">${
-  PAPERS.map(k=>`<button type="button" data-note-paper="${k}" aria-label="${esc(t('bg_'+k))}" aria-pressed="${!paper.own&&paper.bg===k}"><i style="background:${k?`var(--p-${k})`:'var(--soft)'}"></i></button>`).join('')}<button type="button" data-note-bin aria-label="В корзину">${icon('bin')}</button></div>`);
+  note.insertAdjacentHTML('afterbegin',`<div class="note-tack" aria-hidden="true">${icon(n.pinned?'untack':'tack')}${t(n.pinned?'unpin':'pin')}</div><div class="note-actions" role="group" aria-label="${w('colourAndBin')}">${
+  PAPERS.map(k=>`<button type="button" data-note-paper="${k}" aria-label="${esc(t('bg_'+k))}" aria-pressed="${!paper.own&&paper.bg===k}"><i style="background:${k?`var(--p-${k})`:'var(--soft)'}"></i></button>`).join('')}<button type="button" data-note-bin aria-label="${w('toBin')}">${icon('bin')}</button></div>`);
   face.getBoundingClientRect(); // so that the first move is animated too
  }
  note.classList.toggle('pulling',!settle);
@@ -430,7 +443,7 @@ function dropNote({note,from,at},cancelled){
 function pinNote(x){
  x.pinned=!x.pinned;
  if(!commit()){x.pinned=!x.pinned;return}
- redrawNotes();message(x.pinned?'Заметка закреплена':'Заметка откреплена');
+ redrawNotes();message(w(x.pinned?'notePinned':'noteUnpinned'));
 }
 function paperNote(button){
  const note=button.closest('.note'),x=find(note.querySelector('.note-open').dataset.open).x,before=x.bg;
@@ -445,14 +458,14 @@ function binNote(x){
  S.notes.splice(at,1);toTrash('note',[x]);
  if(!commit())return restore();
  redrawNotes();
- message('Заметка в корзине','Отменить',()=>{restore();commit();if(group==='notes'&&!current&&$('#list'))redrawNotes()},6000);
+ message(w('noteBinned'),t('undo'),()=>{restore();commit();if(group==='notes'&&!current&&$('#list'))redrawNotes()},6000);
 }
 function list(){
  const all=records(), matches=all.filter(r=>(!group||r.kind===group)&&norm(title(r)+' '+body(r)).includes(norm(query.trim()))).sort((a,b)=>(group==='notes'&&!!b.x.pinned-!!a.x.pinned)||(b.x.updated||0)-(a.x.updated||0));
- if(group==='notes')return (matches.length?`<div class="notes-grid" data-view="${notesView()}">${noteGroups(matches)}</div>`:`<p>${query?'Ничего не найдено':'Здесь пока пусто.'}</p>`)+
- (query?'':`<button type="button" class="note-new" data-act="new">${icon('plus')}Новая заметка</button>`);
- return (!query&&!group?'<h2>Недавние</h2>':'')+
- (matches.map(row).join('')||`<p>${query?'Ничего не найдено':'Здесь пока пусто. Нажмите «+», чтобы добавить запись.'}</p>`);
+ if(group==='notes')return (matches.length?`<div class="notes-grid" data-view="${notesView()}">${noteGroups(matches)}</div>`:`<p>${t(query?'nothingFound':'empty')}</p>`)+
+ (query?'':`<button type="button" class="note-new" data-act="new">${icon('plus')}${t('newNote')}</button>`);
+ return (!query&&!group?`<h2>${w('recent')}</h2>`:'')+
+ (matches.map(row).join('')||`<p>${query?t('nothingFound'):w('emptyAdd')}</p>`);
 }
 const chatHistory=()=>Array.isArray(S.studioChat)?S.studioChat.filter(m=>m&&typeof m.text==='string'):[];
 const chatKey=m=>m.chatId||'legacy';
@@ -460,8 +473,8 @@ function conversations(){
  const chats=new Map();
  for(const m of chatHistory()){
   const id=chatKey(m);
-  const title=m.text.replace(/^(задача|проект|заметка)\s*:\s*/i,'').trim().split('\n')[0];
-  const c=chats.get(id)||{id,title:id==='legacy'?'Предыдущие чаты':title||'Чат'};
+  const title=m.text.replace(KIND_PREFIX,'').trim().split('\n')[0];
+  const c=chats.get(id)||{id,title:id==='legacy'?w('oldChats'):title||w('chatWord')};
   chats.delete(id);chats.set(id,c);
  }
  return [...chats.values()].reverse().map(c=>({...c,...chatInfo(c.id)})).sort((a,b)=>!!b.pinned-!!a.pinned);
@@ -470,35 +483,31 @@ function conversations(){
 const chatInfo=id=>S.studioChats&&Object.hasOwn(S.studioChats,id)?S.studioChats[id]:{};
 function setChat(id,change){S.studioChats={...S.studioChats,[id]:{...chatInfo(id),...change}};return commit()}
 const chatRow=c=>`<button data-chat="${esc(c.id)}" aria-current="${tab==='chat'&&activeChat===c.id?'page':'false'}">${icon(c.pinned?'tack':'chat')}<span>${esc(c.title)}</span></button>`;
-function composer(){return `<form id="chat">${btn('new','Создать','plus')}<textarea rows="1" placeholder="${tab==='chat'?'Сообщение…':'Задача или заметка…'}" aria-label="Сообщение">${esc(draft)}</textarea>${btn('voice','Диктовка','mic')}<button type="submit" class="green" aria-label="Отправить">${icon('send')}</button></form>`}
-let greetingIndex=0, homeMessage='', awayAt=0;
+function composer(){return `<form id="chat">${btn('new',t('create'),'plus')}<textarea rows="1" placeholder="${w(tab==='chat'?'messagePh':'taskOrNote')}" aria-label="${w('message')}">${esc(draft)}</textarea>${btn('voice',w('dictation'),'mic')}<button type="submit" class="green" aria-label="${w('send')}">${icon('send')}</button></form>`}
+let greetingIndex=0, homeMessage='' /* a key of WORDS */, awayAt=0;
 function greeting(){
  const hour=new Date().getHours();
- const hello=hour<5?'Доброй ночи':hour<12?'Доброе утро':hour<18?'Добрый день':'Добрый вечер';
- return homeMessage||[hello+'!', 'С чего начнём?', 'Что на уме?', 'Что запишем?', 'Какие планы?'][greetingIndex%5];
+ const hello=w('hello')[hour<5?0:hour<12?1:hour<18?2:3];
+ return homeMessage?w(homeMessage):[hello,...w('helloMore')][greetingIndex%5];
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){awayAt=Date.now();stopDictation();return}
  if(awayAt&&Date.now()-awayAt>=900000){
-  homeMessage='С возвращением!';
+  homeMessage='welcomeBack';
   if($('.dashboard'))draw();
  }
 });
 function home(){
- const today=dayISO(0);
- const due=x=>['today','evening'].includes(x.when)?today:isDate(x.when)?x.when:'9999';
  const tasks=S.tasks.filter(x=>!x.done).sort((a,b)=>due(a).localeCompare(due(b)));
  const [first,...rest]=tasks;
  const project=first&&S.projects.find(p=>p.id===first.projectId);
  const set=project?children(project.id):S.tasks;
  const done=set.filter(x=>x.done).length;
  const last=chatHistory().at(-1),recent=last&&conversations().find(c=>c.id===chatKey(last)); // pinned chats come first in the list, so not [0]
- const date=new Date().toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'});
- const when=x=>x.when==='evening'?'Сегодня вечером':due(x)==='9999'?'Без даты':due(x)===today?'Сегодня':due(x)===dayISO(1)?'Завтра':due(x).split('-').reverse().join('.');
- const homeTask=x=>taskLine({...x,when:x.when?when(x):''});
- const folder=project?esc(tr(project.title)):first?'На очереди':'Мой день';
- const caption=first?when(first):S.tasks.length?'Все задачи выполнены':'Добавь задачу или надиктуй планы';
- return `<header>${btn('menu','Меню','menu')}<h2>${esc(S.assistant.name)}</h2>${btn('search','Поиск','search')}</header>
+ const date=new Date().toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long'});
+ const folder=project?esc(tr(project.title)):w(first?'nextUp':'myDay');
+ const caption=first?whenText(first):w(S.tasks.length?'allTasksDone':'addOrDictate');
+ return `<header>${btn('menu',t('menu'),'menu')}<h2>${esc(S.assistant.name)}</h2>${btn('search',t('find'),'search')}</header>
  <main class="dashboard">
  <div class="orbit-art"><svg class="sky" viewBox="0 0 390 136">
 <path d="M-25 76 C60 174 96 10 119 58 S39 117 113 99 S252 10 282 60 S301 136 418 31" fill="none" stroke="currentColor" stroke-dasharray="3.5 5" stroke-linecap="round"/>
@@ -507,34 +516,34 @@ function home(){
 <g class="space"><ellipse transform="rotate(-16 196 70)" cx="196" cy="70" rx="152" ry="33" stroke="#ada2e3" opacity=".55" fill="none"/><circle cx="335" cy="26" r="3" fill="#e1d5ff"/><circle fill="#f3edfe" cx="101" cy="15" r="1.6"/><circle fill="#e1d5ff" cx="19" cy="27" r="1"/><circle fill="#c7ed98" cx="67" cy="119" r="2.7"/></g>
 </svg>${mascot()}</div>
  <h1>${esc(greeting())}</h1>
- <p class="home-date">${date} · ${tasks.length?'Осталось дел: '+tasks.length:'На связи '+esc(S.assistant.name)}</p>
- <button class="dictate" data-act="voice">${icon('wave')}Диктовать</button>
+ <p class="home-date">${date} · ${tasks.length?w('tasksLeft',tasks.length):w('inTouch',esc(S.assistant.name))}</p>
+ <button class="dictate" data-act="voice">${icon('wave')}${w('dictate')}</button>
  <div class="next-card">
  <button class="folder-tab" ${project?'data-open="'+esc(project.id)+'"':'data-dest="tasks"'}>${icon('folder')}<span>${folder}</span></button>
  <div class="next-body">
- ${first?homeTask(first):`<button class="first-task" data-kind="tasks">${icon('plus')}${S.tasks.length?'Новая задача':'Добавить задачу'}</button>`}
+ ${first?taskLine(first):`<button class="first-task" data-kind="tasks">${icon('plus')}${t(S.tasks.length?'newTask':'addTask')}</button>`}
  <small>${caption}</small>
- ${set.length?`<div class="home-progress"><progress max="${set.length}" value="${done}" aria-label="Выполнено"></progress>${done} из ${set.length}</div>`:''}
+ ${set.length?`<div class="home-progress"><progress max="${set.length}" value="${done}" aria-label="${t('remDone')}"></progress>${w('nOf',done,set.length)}</div>`:''}
  </div></div>
- <div class="home-heading"><h2>${rest.length?'Дальше':'Быстрый доступ'}</h2><button data-dest="tasks">Все дела ${icon('right')}</button></div>
- ${rest.length?rest.slice(0,2).map(homeTask).join(''):`<div class="shortcuts"><button data-dest="projects">${icon('folder')}Проекты</button><button data-dest="notes">${icon('notes')}Заметки</button></div>`}
- <button class="last-chat" ${recent?'data-chat="'+esc(recent.id)+'"':'data-act="new-chat"'}>${icon('chat')}<span><small>${recent?'Продолжить чат':esc(S.assistant.name)}</small>${recent?esc(recent.title):'Начать чат'}</span>${icon('right')}</button>
+ <div class="home-heading"><h2>${w(rest.length?'further':'quick')}</h2><button data-dest="tasks">${w('allTasks')} ${icon('right')}</button></div>
+ ${rest.length?rest.slice(0,2).map(taskLine).join(''):`<div class="shortcuts"><button data-dest="projects">${icon('folder')}${t('projects')}</button><button data-dest="notes">${icon('notes')}${t('notes')}</button></div>`}
+ <button class="last-chat" ${recent?'data-chat="'+esc(recent.id)+'"':'data-act="new-chat"'}>${icon('chat')}<span><small>${recent?w('continueChat'):esc(S.assistant.name)}</small>${recent?esc(recent.title):w('startChat')}</span>${icon('right')}</button>
  </main>`;
 }
 function chat(){
  const history=chatHistory().filter(m=>chatKey(m)===activeChat);
  const title=conversations().find(c=>c.id===activeChat)?.title;
- const more=btn('chat-menu','Действия с чатом','more','chat-more');
- const header=!title?btn('menu','Меню','menu')+'<span></span>'+more:chatFind!==null?`<label class="search">${icon('search')}<input id="chat-find" type="text" enterkeyhint="search" autocomplete="off" placeholder="Найти в чате" aria-label="Найти в чате" value="${esc(chatFind)}"><small aria-live="polite"></small></label>${btn('find-prev','Предыдущее совпадение','up')}${btn('find-next','Следующее совпадение','down')}${btn('find-close','Закрыть поиск','close')}`:
- `${btn('menu','Меню','menu')}<h2 class="chat-title">${esc(title)}</h2>${more}`;
+ const more=btn('chat-menu',w('chatActions'),'more','chat-more');
+ const header=!title?btn('menu',t('menu'),'menu')+'<span></span>'+more:chatFind!==null?`<label class="search">${icon('search')}<input id="chat-find" type="text" enterkeyhint="search" autocomplete="off" placeholder="${w('findInChat')}" aria-label="${w('findInChat')}" value="${esc(chatFind)}"><small aria-live="polite"></small></label>${btn('find-prev',w('prevHit'),'up')}${btn('find-next',w('nextHit'),'down')}${btn('find-close',w('closeFind'),'close')}`:
+ `${btn('menu',t('menu'),'menu')}<h2 class="chat-title">${esc(title)}</h2>${more}`;
  return `<header class="${title&&chatFind!==null?'chat-find':''}">${header}</header><main>${history.length?history.map(m=>{
  const r=find(m.id);
- return `<div class="bubble">${esc(m.text)}</div><div class="reply">${cloud()}${unsavedStudio?'Есть несохранённые изменения':r?'Сохранено':'Запись недоступна'}</div>${r?row(r)+(r.kind==='projects'?children(r.x.id).map(taskLine).join(''):''):''}`;
- }).join(''):`<div class="welcome">${mascot()}<h1>${esc(t('assistantWelcome')(S.assistant.name))}</h1><p>${t('assistantHelp')}</p><button data-example="Проект «Новый сайт». Завтра подготовить макеты, а в пятницу в 15:00 созвониться с командой">${icon('folder')}Создать проект с задачами</button><button data-example="Задача: купить кофе завтра">${icon('check')}Добавить задачу</button></div>`}</main>`;
+ return `<div class="bubble">${esc(m.text)}</div><div class="reply">${cloud()}${w(unsavedStudio?'unsaved':r?'saved':'recordGone')}</div>${r?row(r)+(r.kind==='projects'?children(r.x.id).map(taskLine).join(''):''):''}`;
+ }).join(''):`<div class="welcome">${mascot()}<h1>${esc(t('assistantWelcome')(S.assistant.name))}</h1><p>${t('assistantHelp')}</p><button data-example="${w('exProject')}">${icon('folder')}${w('newProjectTasks')}</button><button data-example="${w('exTask')}">${icon('check')}${t('addTask')}</button></div>`}</main>`;
 }
 function projectChats(id){
  const chats=conversations().filter(c=>c.projectId===id);
- return chats.length?`<h2>Чаты</h2><div class="chat-history">${chats.map(chatRow).join('')}</div>`:'';
+ return chats.length?`<h2>${w('chats')}</h2><div class="chat-history">${chats.map(chatRow).join('')}</div>`:'';
 }
 // A new chat has nothing to send, search or delete yet, but it can already be pinned or put in a project: that shows with its first message.
 const chatStarted=()=>chatHistory().some(m=>chatKey(m)===activeChat);
@@ -544,9 +553,9 @@ function openChatMenu(){
  if(sheet.open)closeSheet();
  const item=(act,key,label,cls='',off='')=>`<button type="button" data-act="${act}" class="${cls}"${off}>${icon(key)}<span>${label}</span></button>`;
  sheet.className='chat-menu';
- sheet.innerHTML=item('chat-share','share','Поделиться','',empty)+item('chat-pin',pinned?'untack':'tack',pinned?'Открепить чат':'Закрепить чат')+
- item('chat-project','folder',P(projectId)?'Изменить проект':'Добавить в проект')+item('chat-find','search','Найти в чате','',empty)+
- item('chat-shortcut','phone','Добавить на главный экран','',empty)+'<hr>'+item('chat-delete','bin','Удалить','danger',empty);
+ sheet.innerHTML=item('chat-share','share',t('share'),'',empty)+item('chat-pin',pinned?'untack':'tack',w(pinned?'unpinChat':'pinChat'))+
+ item('chat-project','folder',w(P(projectId)?'changeProject':'addToProject'))+item('chat-find','search',w('findInChat'),'',empty)+
+ item('chat-shortcut','phone',w('toHome'),'',empty)+'<hr>'+item('chat-delete','bin',t('delete'),'danger',empty);
  sheet.showModal();
 }
 async function shareChat(){
@@ -555,25 +564,25 @@ async function shareChat(){
  try{
   if(window.Capacitor?.isNativePlatform?.())return await window.Capacitor.Plugins.ShareNote.share({title,text});
   if(navigator.share)return await navigator.share({text});
-  await copyText(text);message('Чат скопирован');
- }catch(e){if(e?.name!=='AbortError')message('Не удалось поделиться чатом')}
+  await copyText(text);message(w('chatCopied'));
+ }catch(e){if(e?.name!=='AbortError')message(w('chatShareFail'))}
 }
 function pickChatProject(){
  const at=P(chatInfo(activeChat).projectId)?.id;
- modal(`<h2>Проект для чата</h2><div class="chat-projects">${S.projects.map(p=>`<button type="button" data-chat-project="${esc(p.id)}" aria-pressed="${p.id===at}">${icon('folder')}<span>${esc(tr(p.title))}</span>${p.id===at?icon('tick'):''}</button>`).join('')}</div>
- ${at?'<button type="button" class="chat-unproject" data-chat-project="">Убрать из проекта</button>':''}
- <form id="chat-project"><input required maxlength="120" placeholder="Новый проект" aria-label="Название нового проекта" autocomplete="off"><button class="green">Создать и добавить</button></form>`);
+ modal(`<h2>${w('chatProject')}</h2><div class="chat-projects">${S.projects.map(p=>`<button type="button" data-chat-project="${esc(p.id)}" aria-pressed="${p.id===at}">${icon('folder')}<span>${esc(tr(p.title))}</span>${p.id===at?icon('tick'):''}</button>`).join('')}</div>
+ ${at?`<button type="button" class="chat-unproject" data-chat-project="">${w('offProject')}</button>`:''}
+ <form id="chat-project"><input required maxlength="120" placeholder="${t('newProject')}" aria-label="${w('newProjectName')}" autocomplete="off"><button class="green">${w('createAdd')}</button></form>`);
 }
 function putChatInProject(id){
  closeSheet();
  activeChat||=uid();
- if(setChat(activeChat,{projectId:id||null}))message(id?`Чат в проекте «${tr(P(id).title)}»`:'Чат убран из проекта');
+ if(setChat(activeChat,{projectId:id||null}))message(id?w('chatInProject',tr(P(id).title)):w('chatOffProject'));
 }
 async function addChatShortcut(){
  const plugin=window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins.ChatShortcut;
- if(!plugin)return message('Ярлык чата можно добавить только в приложении для Android',null,null,5000);
+ if(!plugin)return message(w('shortcutOnly'),null,null,5000);
  try{await plugin.add({id:activeChat,title:conversations().find(c=>c.id===activeChat).title})}
- catch{message('Этот телефон не разрешает добавлять ярлыки')}
+ catch{message(w('shortcutDenied'))}
 }
 // Only the conversation goes. The notes, tasks and projects made in it stay.
 function deleteChat(){
@@ -582,7 +591,7 @@ function deleteChat(){
  S.studioChats={...info};delete S.studioChats[id];
  const saved=commit();
  activeChat=null;navigate('chat');
- if(saved)message('Чат удалён, записи остались','Отменить',()=>{
+ if(saved)message(w('chatDeleted'),t('undo'),()=>{
   S.studioChat=[...was,...chatHistory().filter(m=>!was.some(w=>w.id===m.id))];
   S.studioChats={...S.studioChats,...(info?.[id]&&{[id]:info[id]})};
   commit();activeChat=id;navigate('chat');
@@ -612,7 +621,7 @@ function showFound(step){
  if(n)findAt=(findAt+step+n)%n;
  marks.forEach((m,i)=>m.classList.toggle('on',i===findAt));
  marks[findAt]?.scrollIntoView({block:'center'});
- $('.chat-find small').textContent=chatFind.trim()?(n?`${findAt+1} из ${n}`:'Нет'):'';
+ $('.chat-find small').textContent=chatFind.trim()?(n?w('nOf',findAt+1,n):w('noHits')):'';
  root.querySelectorAll('[data-act=find-prev],[data-act=find-next]').forEach(b=>b.disabled=n<2);
 }
 function closeFind(){chatFind=null;draw()}
@@ -625,17 +634,17 @@ function openChatLink(url){
  orbitDialog?.close();
  const found=conversations().some(c=>c.id===id);
  activeChat=found?id:null;navigate('chat');
- if(!found)message('Этого чата больше нет');
+ if(!found)message(w('chatGone'));
 }
 function detail(r){
  const {kind,x}=r;
- const photos=kind==='notes'?[...(x.html||'').matchAll(new RegExp(NOTE_PHOTO,'gi'))].map(m=>`<img class="note-shot" src="${m[1]}" alt="Изображение из заметки" decoding="async">`).join(''):'';
- return `<header>${btn('back','Назад','back')}<span>${groups[kind][0]}</span>${btn('edit','Изменить','edit')}</header>
+ const photos=kind==='notes'?[...(x.html||'').matchAll(new RegExp(NOTE_PHOTO,'gi'))].map(m=>`<img class="note-shot" src="${m[1]}" alt="${w('noteImage')}" decoding="async">`).join(''):'';
+ return `<header>${btn('back',t('back'),'back')}<span>${groupName(kind)}</span>${btn('edit',w('edit'),'edit')}</header>
  <main><h1>${esc(title(r))}</h1><small>${stamp(x)}</small>${photos}<article>${esc(body(r))}</article>
- ${kind==='projects'?children(x.id).map(taskLine).join('')+'<button data-act="add">+ Добавить задачу</button>'+projectChats(x.id):''}
+ ${kind==='projects'?children(x.id).map(taskLine).join('')+`<button data-act="add">+ ${t('addTask')}</button>`+projectChats(x.id):''}
  ${kind==='tasks'?taskLine(x):''}
- ${kind!=='projects'?'<button data-act="trash">В корзину</button>':''}
- ${kind==='notes'?'<button data-act="format">Форматирование</button>':''}</main>
+ ${kind!=='projects'?`<button data-act="trash">${w('toBin')}</button>`:''}
+ ${kind==='notes'?`<button data-act="format">${w('format')}</button>`:''}</main>
  <button class="ask" data-act="ask">${cloud()}<span>${esc(t('assistantAsk')(S.assistant.name))}</span>${icon('search')}</button>`;
 }
 function fitDraft(){
@@ -647,6 +656,9 @@ function fitDraft(){
 function syncStudioTheme(){
  const mode=isDark()?'dark':'light';
  host.dataset.theme=mode;
+ const fur=FUR[S.assistant.orbit?.profile?.color];
+ if(fur)host.style.setProperty('--mascot',fur);else host.style.removeProperty('--mascot');
+ host.classList.toggle('has-mascot',!!fur);
  document.documentElement.dataset.theme=mode;
  document.getElementById('favicon').href=iconSrc();
  if(!window.finishStudioNote){
@@ -672,6 +684,29 @@ function studioThemePicker(){
  return `<div class="settings-row"><span class="settings-text">${t('theme')}<small class="theme-value"></small></span>
  <div class="theme-switch" role="group" aria-label="${t('theme')}">${STUDIO_THEMES.map(([mode,key])=>`<button type="button" data-studio-theme="${mode}" aria-label="${themeName(mode)}">${icon(key)}</button>`).join('')}</div></div>`;
 }
+// The language of the app, on a screen of its own inside the settings. Each language is named in itself.
+function openStudioLanguage(){
+ if(sheet.open)closeSheet();
+ sheet.className='studio-settings studio-language';
+ sheet.innerHTML=`<header>${btn('studio-settings',t('back'),'back')}<h2 tabindex="-1" autofocus>${t('language')}</h2><i class="spacer"></i></header>
+ <main class="settings-content"><div class="settings-card" role="group" aria-label="${t('language')}">
+ ${LANGS.map(([code,name])=>`<button type="button" class="settings-row" data-language="${code}" lang="${code}" aria-pressed="${code===S.lang}"><span class="settings-text">${name}</span>${icon('tick')}</button>`).join('')}
+ </div></main>`;
+ sheet.showModal();
+}
+function selectLanguage(code){
+ if(!LANG_CODES.includes(code)||code===S.lang)return;
+ const previous=S.lang;
+ S.lang=code;
+ if(!save(true)){S.lang=previous;message(t('fullToast'));return}
+ document.documentElement.lang=code;
+ shade.setAttribute('aria-label',w('closeMenu'));
+ draw(); // the screen under the settings
+ sheet.querySelector('h2').textContent=t('language');
+ sheet.querySelector('[role=group]').setAttribute('aria-label',t('language'));
+ sheet.querySelector('header button').setAttribute('aria-label',t('back'));
+ sheet.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===code)));
+}
 // Everything about the user's data on a screen of its own inside the settings: copies, the bin and the old recordings.
 function openStudioData(){
  if(sheet.open)closeSheet();
@@ -681,9 +716,9 @@ function openStudioData(){
  <main class="settings-content"><div class="settings-card settings-data">
  ${row('backup','save',t('buSave'),t('buSaveHint'))}
  ${row('import','load',t('buLoad'),t('buLoadHint'))}
- ${asideText()?row('aside','save','Скачать непрочитанные данные','Файл, который приложение не смогло открыть'):''}
- ${row('bin','bin','Корзина',t('trashHint'),(S.trash.length?`<small>${S.trash.length}</small>`:'')+icon('right'))}
- ${row('recorder','wave','Сохранённые аудиозаписи','Только на этом устройстве, в копию не входят',icon('right'))}
+ ${asideText()?row('aside','save',w('asideGet'),w('asideGetHint')):''}
+ ${row('bin','bin',w('bin'),t('trashHint'),(S.trash.length?`<small>${S.trash.length}</small>`:'')+icon('right'))}
+ ${row('recorder','wave',w('recordings'),w('recordingsHint'),icon('right'))}
  </div></main>`;
  sheet.showModal();
 }
@@ -693,8 +728,9 @@ function openStudioSettings(){
  sheet.innerHTML=`<header>${btn('close',t('back'),'back')}<h2 tabindex="-1" autofocus>${t('settings')}</h2><i class="spacer"></i></header>
  <main class="settings-content"><div class="settings-card">
  ${studioThemePicker()}
+ <button type="button" class="settings-row" data-act="studio-language"><span class="settings-text">${t('language')}<small>${LANGS.find(([code])=>code===S.lang)[1]}</small></span>${icon('right')}</button>
  <button type="button" class="settings-row" data-act="assistant-settings"><span class="settings-text">${t('assistantSettings')}<small>${esc(S.assistant.name)}</small></span>${cloud()}${icon('right')}</button>
- <button type="button" class="settings-row" data-act="studio-data"><span class="settings-text">${t('data')}<small>Копии, корзина и аудиозаписи</small></span>${icon('right')}</button>
+ <button type="button" class="settings-row" data-act="studio-data"><span class="settings-text">${t('data')}<small>${w('dataHint')}</small></span>${icon('right')}</button>
  </div></main>`;
  syncStudioTheme();
  sheet.showModal();
@@ -706,7 +742,7 @@ function draw(){
  syncStudioTheme();
  if(locked){
  orbitDialog?.close();
- page.innerHTML='<main><h1>Восстановление данных</h1><p>Хранилище недоступно для записи. Сохраните исходные данные и освободите место.</p><button data-act="aside">Скачать исходные данные</button><button data-act="reload">Повторить</button></main>';
+ page.innerHTML=`<main><h1>${w('recovery')}</h1><p>${w('recoveryText')}</p><button data-act="aside">${w('asideRaw')}</button><button data-act="reload">${w('retry')}</button></main>`;
  return;
  }
  if(!S.assistant.setupComplete){showOrbitEditor(true);return}
@@ -714,7 +750,7 @@ function draw(){
  if(!r)current=null;
  releaseAudio();
  const finding=!r&&tab==='chat'&&chatFind!==null&&conversations().some(c=>c.id===activeChat);
- page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='recorder'?recorderView():`<header>${btn('menu','Меню','menu')}${group==='notes'?`<span></span><button type="button" class="view-button" data-act="notes-view" aria-haspopup="dialog" aria-label="${viewLabel()}">${icon(notesView())}</button>`:`<h2>${group?groups[group][0]:'Поиск'}</h2>${btn('new','Создать','plus','dark')}`}</header><main>${group==='notes'?'<h1 class="list-title">Заметки</h1>':''}<label class="search">${icon('search')}<input type="search" placeholder="Поиск по названию и тексту" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
+ page.innerHTML=(r?detail(r):tab==='home'?home():tab==='chat'?chat():tab==='recorder'?recorderView():`<header>${btn('menu',t('menu'),'menu')}${group==='notes'?`<span></span><button type="button" class="view-button" data-act="notes-view" aria-haspopup="dialog" aria-label="${viewLabel()}">${icon(notesView())}</button>`:`<h2>${group?groupName(group):t('find')}</h2>${btn('new',t('create'),'plus','dark')}`}</header><main>${group==='notes'?`<h1 class="list-title">${t('notes')}</h1>`:''}<label class="search">${icon('search')}<input type="search" placeholder="${w('searchPh')}" value="${esc(query)}"></label><div id="list">${list()}</div></main>`)+
  (tab==='recorder'||finding?'':composer());
  if(tab==='recorder')loadClips();
  page.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
@@ -728,45 +764,38 @@ function draw(){
 }
 
 function task(text,projectId=null){
- const match=text.match(/(?:^|\s)(сегодня|завтра|послезавтра|(?:в |во )?(понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье))(?=\s|[.,!]|$)/i);
- let when=null;
- if(match){
- const offset=match[2]?(['воскресенье','понедельник','вторник','среду','четверг','пятницу','субботу'].indexOf(norm(match[2]))-new Date().getDay()+7)%7:
- ['сегодня','завтра','послезавтра'].indexOf(norm(match[1]));
- when=dayISO(offset);
- text=text.replace(match[0],' ').trim();
- }
- return {id:'t'+uid(),title:text||'Задача',when,projectId,notes:'',tags:[],checklist:[],headingId:null,deadline:null,done:false,doneAt:null,remind:null,updated:Date.now(),spaceId:curSp()};
+ const day=dayInText(text,S.lang);
+ if(day)text=day.text;
+ return {id:'t'+uid(),title:text||w('taskWord'),when:day?dayISO(day.offset):null,projectId,notes:'',tags:[],checklist:[],headingId:null,deadline:null,done:false,doneAt:null,remind:null,updated:Date.now(),spaceId:curSp()};
 }
 function create(text){
- const raw=text.replace(/^(?:(?:создай|добавь|запиши)\s+)?(?:новую |новый )?(проект|задач[ау]|заметк[ау]|to-do)(?=[\s:«"]|$)[:\s]*/i,'');
- const type=norm(text.slice(0,text.length-raw.length));
+ const {kind,raw,and}=kindOfText(text,S.lang);
  const base={updated:Date.now(),spaceId:curSp()};
  let x;
- if(type.includes('проект')){
- const parts=raw.replace(/^([«"][^»"]+[»"])\s+(?=[а-яa-z])/i,'$1. ').split(/[:.](?:\s+|$)|[;\n]/).filter(Boolean);
- const name=(parts.shift()||'').replace(/^[«"]|[»"]$/g,'').trim();
- if(!name)return message('Укажите название проекта');
+ if(kind==='projects'){
+ const parts=raw.replace(/^([«"„“][^»"“”]+[»"“”])\s+(?=\p{L})/u,'$1. ').split(/[:.](?:\s+|$)|[;\n]/).filter(Boolean);
+ const name=(parts.shift()||'').replace(/^[«"„“]|[»"“”]$/g,'').trim();
+ if(!name)return message(w('nameProject'));
  x={...base,id:'p'+uid(),title:name,notes:'',areaId:null};
  S.projects.push(x);
- parts.flatMap(p=>p.split(/,\s+(?:а\s+)?/)).filter(p=>p.trim()).forEach(p=>S.tasks.push(task(p.trim(),x.id)));
- }else if(type.includes('задач')||type.includes('to-do')){
- if(!raw.trim())return message('Напишите задачу');
+ parts.flatMap(p=>p.split(new RegExp(`,\\s+(?:(?:${and})\\s+)?`,'i'))).filter(p=>p.trim()).forEach(p=>S.tasks.push(task(p.trim(),x.id)));
+ }else if(kind==='tasks'){
+ if(!raw.trim())return message(w('writeTask'));
  x=task(raw);S.tasks.push(x);
  }else{
- if(!raw.trim())return message('Напишите текст заметки');
+ if(!raw.trim())return message(w('writeNote'));
  x={...base,id:'n'+uid(),text:raw,html:plainToHtml(raw.split('\n').slice(1).join('\n'))};S.notes.push(x);
  }
  if(tab==='home'&&!current){tab='chat';activeChat=null}
  homeMessage='';greetingIndex++;
  const chatId=tab==='chat'?(activeChat||=uid()):uid();
  S.studioChat=[...chatHistory(),{text,id:x.id,chatId}];
- if(commit()){draft='';if(tab!=='chat'||current)message('Сохранено');}draw();
+ if(commit()){draft='';if(tab!=='chat'||current)message(w('saved'));}draw();
 }
 function modal(html){
  if(sheet.open)closeSheet();
  sheet.className='';
- sheet.innerHTML=`<header>${cloud()}<strong>${esc(S.assistant.name)}</strong>${btn('close','Закрыть','close')}</header>`+html;
+ sheet.innerHTML=`<header>${cloud()}<strong>${esc(S.assistant.name)}</strong>${btn('close',w('close'),'close')}</header>`+html;
  sheet.showModal();
 }
 // Older Studio records included the title in html. The rich editor keeps it separately.
@@ -781,7 +810,7 @@ function formatNote(x){
  S.tab='home';S.hstack=[{v:'hub'}];
  window.finishStudioNote=()=>{
    document.activeElement?.blur();
-   if(!commit()){document.querySelector('#topbar span').textContent='Не удалось сохранить';return}
+   if(!commit()){document.querySelector('#topbar span').textContent=w('saveFailedShort');return}
    delete window.finishStudioNote;
    phone.classList.remove('studio-editor');
    phone.inert=true;
@@ -796,18 +825,18 @@ function formatNote(x){
 function showTrash(){
  if(sheet.open)closeSheet();
  sheet.className='studio-settings studio-trash';
- sheet.innerHTML=`<header>${btn('studio-data',t('back'),'back')}<h2 tabindex="-1" autofocus>Корзина</h2><i class="spacer"></i></header>
- <main class="settings-content"><p>${t('trashHint')}</p>${S.trash.map(({kind,item},i)=>`<button type="button" class="row" data-restore="${i}"><span>${esc(kind==='note'?noteTitle(item):tr(item.title))}</span>${t('restore')}</button>`).join('')||'<p>Корзина пуста</p>'}</main>`;
+ sheet.innerHTML=`<header>${btn('studio-data',t('back'),'back')}<h2 tabindex="-1" autofocus>${w('bin')}</h2><i class="spacer"></i></header>
+ <main class="settings-content"><p>${t('trashHint')}</p>${S.trash.map(({kind,item},i)=>`<button type="button" class="row" data-restore="${i}"><span>${esc(kind==='note'?noteTitle(item):tr(item.title))}</span>${t('restore')}</button>`).join('')||`<p>${w('binEmpty')}</p>`}</main>`;
  sheet.showModal();
 }
 function edit(kind,r,parent){
  const note=kind==='notes',x=r?.x;
  if(note&&x&&!plainNote(x))return formatNote(x);
- modal(`<form id="edit"><h2>${({notes:'Заметка',projects:'Проект',tasks:'Задача'})[kind]}</h2>
- <input required placeholder="Название" value="${x?esc(title(r)):''}">
- <textarea rows="5" placeholder="Описание">${x?esc(body(r)):''}</textarea>
- ${kind==='tasks'?`<label>Дата <input type="date" value="${esc(x?.when==='today'||x?.when==='evening'?TODAY():x?.when||'')}"></label>`:''}
- <button class="green">Сохранить</button></form>`);
+ modal(`<form id="edit"><h2>${({notes:t('notePh'),projects:t('project'),tasks:w('taskWord')})[kind]}</h2>
+ <input required placeholder="${w('titleField')}" value="${x?esc(title(r)):''}">
+ <textarea rows="5" placeholder="${t('taskNote')}">${x?esc(body(r)):''}</textarea>
+ ${kind==='tasks'?`<label>${t('tb_date')} <input type="date" value="${esc(x?.when==='today'||x?.when==='evening'?TODAY():x?.when||'')}"></label>`:''}
+ <button class="green">${w('saveIt')}</button></form>`);
  const form=$('#edit');form.querySelector('input').focus();
  form.onsubmit=e=>{
  e.preventDefault();
@@ -824,25 +853,26 @@ function edit(kind,r,parent){
  };
 }
 function ask(r){
- modal(`<p>Поиск в Википедии. Отправляется только ваш запрос.</p>
- <form id="wiki"><input required maxlength="180" placeholder="Что найти?"><button class="green">Найти</button></form><div id="results"></div>`);
+ modal(`<p>${w('wikiIntro')}</p>
+ <form id="wiki"><input required maxlength="180" placeholder="${w('wikiPh')}"><button class="green">${w('wikiFind')}</button></form><div id="results"></div>`);
  const form=$('#wiki'),out=$('#results');
  form.querySelector('input').focus();
  form.onsubmit=async e=>{
  e.preventDefault();
  const q=form.querySelector('input').value.trim();if(!q)return;
- form.querySelector('button').disabled=true;out.textContent='Ищу…';
+ form.querySelector('button').disabled=true;out.textContent=w('searching');
  try{
+ const wiki=`https://${S.lang}.wikipedia.org/`;
  const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrsearch:q,gsrlimit:3,prop:'extracts',exintro:1,explaintext:1,exchars:450,exlimit:3});
- const res=await fetch('https://ru.wikipedia.org/w/api.php?'+params,{signal:AbortSignal.timeout(14000)});
+ const res=await fetch(wiki+'w/api.php?'+params,{signal:AbortSignal.timeout(14000)});
  if(!res.ok)throw Error();
  const data=await res.json();if(data.error)throw Error();
  const hits=Object.values(data.query?.pages||{}).filter(v=>v.extract&&Number.isInteger(v.pageid)).sort((a,b)=>a.index-b.index);
- out.textContent=hits.length?'':'Ничего не найдено. Попробуйте другое слово.';
+ out.textContent=hits.length?'':w('wikiNone');
  for(const v of hits){
- const url='https://ru.wikipedia.org/?curid='+v.pageid;
+ const url=wiki+'?curid='+v.pageid;
  const card=document.createElement('article');
- card.innerHTML=`<strong>${esc(v.title)}</strong><p>${esc(v.extract)}</p><a target="_blank" rel="noopener noreferrer" href="${url}">Источник · Википедия</a><button class="green">Добавить в запись</button>`;
+ card.innerHTML=`<strong>${esc(v.title)}</strong><p>${esc(v.extract)}</p><a target="_blank" rel="noopener noreferrer" href="${url}">${w('wikiSource')}</a><button class="green">${w('wikiAdd')}</button>`;
  card.querySelector('button').onclick=()=>{
  const x=r.x,extra='\n\n'+v.title+'\n'+v.extract+'\n'+url;
  if(r.kind==='notes'){x.html=plainNote(x)?plainToHtml(noteSplit(x)[1]+extra):x.html+plainToHtml(extra);x.text=noteText(x)+extra}
@@ -851,7 +881,7 @@ function ask(r){
  };
  out.append(card);
  }
- }catch{out.textContent='Википедия недоступна. Проверьте подключение и повторите поиск.'}
+ }catch{out.textContent=w('wikiFail')}
  finally{form.querySelector('button').disabled=false}
  };
 }
@@ -865,7 +895,7 @@ function clearMeter(){
  }
  const button=$('.dictate');
  if(button){
-  button.innerHTML=icon('wave')+'Диктовать';
+  button.innerHTML=icon('wave')+w('dictate');
   button.removeAttribute('aria-label');
  }
  $('#chat [data-act=voice]')?.classList.remove('listening');
@@ -879,7 +909,7 @@ function stopDictation(){
 async function showWave(rec){
  const button=$('.dictate');
  if(!button)return;
- button.setAttribute('aria-label','Остановить диктовку');
+ button.setAttribute('aria-label',w('stopDictation'));
  button.innerHTML='<svg class="soundwave" viewBox="0 0 148 30"><path d="M2 15H146"/></svg><i></i>';
  const line=button.querySelector('path');
  const state=meter={};
@@ -927,8 +957,8 @@ window.addEventListener('pagehide',stopDictation);
 function voice(){
  if(recognizer){recognizer.stop();clearMeter();return}
  const API=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!API)return message('Используйте микрофон экранной клавиатуры');
- const rec=new API();rec.lang='ru-RU';
+ if(!API)return message(w('useKeyboardMic'));
+ const rec=new API();rec.lang=locale();
  rec.onspeechstart=()=>rec.speaking=true;
  rec.onspeechend=()=>rec.speaking=false;
  rec.onresult=e=>{
@@ -937,14 +967,14 @@ function voice(){
   $('#chat textarea').value=draft;fitDraft();
  };
  rec.onerror=e=>{
-  if(rec===recognizer&&e.error!=='aborted')message('Диктовка недоступна. Используйте микрофон клавиатуры.');
+  if(rec===recognizer&&e.error!=='aborted')message(w('dictationFail'));
  };
  rec.onend=()=>{if(rec===recognizer){recognizer=null;clearMeter()}};
  try{
   rec.start();recognizer=rec;
   $('#chat [data-act=voice]')?.classList.add('listening');
   showWave(rec);
- }catch{message('Не удалось включить микрофон')}
+ }catch{message(w('micFail'))}
 }
 function navigate(to){
  if(sheet.open)closeSheet();
@@ -954,7 +984,7 @@ function navigate(to){
 let parentView=null;
 function back(){
  if(orbitDialog)return S.assistant.setupComplete?closeOrbit():window.Capacitor?.Plugins?.App?.exitApp();
- if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):sheet.classList.contains('studio-trash')?openStudioData():sheet.classList.contains('studio-data')?openStudioSettings():closeSheet();
+ if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):sheet.classList.contains('studio-trash')?openStudioData():sheet.matches('.studio-data,.studio-language')?openStudioSettings():closeSheet();
  if(current){current=parentView;parentView=null}
  else if(chatFind!==null)chatFind=null;
  else if(query)query='';
@@ -972,7 +1002,7 @@ root.addEventListener('change',e=>{
  if(e.target.dataset.check){
  const x=find(e.target.dataset.check).x;
  x.done=e.target.checked;x.doneAt=x.done?Date.now():null;x.updated=Date.now();
- if(x.done===true)homeMessage=S.tasks.some(task=>!task.done)?'Готово! Что дальше?':'Все дела сделаны!';
+ if(x.done===true)homeMessage=S.tasks.some(task=>!task.done)?'doneNext':'everythingDone';
  else homeMessage='';
  commit();draw();
  }
@@ -993,7 +1023,8 @@ root.addEventListener('submit',e=>{
  if(e.target.id!=='chat')return;
  e.preventDefault();
  const text=draft.trim();if(!text)return;
- if(/^найди\s+/i.test(text)){navigate('library');query=text.replace(/^найди\s+/i,'');draft='';draw()}
+ const wanted=searchInText(text,S.lang);
+ if(wanted){navigate('library');query=wanted;draft='';draw()}
  else create(text);
 });
 root.addEventListener('click',e=>{
@@ -1001,6 +1032,7 @@ root.addEventListener('click',e=>{
  const d=b.dataset,r=current&&find(current);
  if(recognizer&&d.act!=='voice')stopDictation();
  if(d.studioTheme)return selectStudioTheme(d.studioTheme);
+ if(d.language)return selectLanguage(d.language);
  if(d.example){draft=d.example;$('#chat textarea').value=draft;fitDraft();$('#chat textarea').focus()}
  if(d.open&&pulled?.contains(b))return pullNote(pulled,0);
  if(d.open){parentView=current;current=d.open;draw()}
@@ -1015,6 +1047,7 @@ root.addEventListener('click',e=>{
  switch(d.act){
  case 'studio-settings':openStudioSettings();break;
  case 'studio-data':openStudioData();break;
+ case 'studio-language':openStudioLanguage();break;
  case 'assistant-settings':showOrbitEditor();break;
  case 'menu':
  sidebar();
@@ -1026,7 +1059,7 @@ root.addEventListener('click',e=>{
  case 'reload':location.reload();break;
  case 'import':closeSheet();pickBackup();break;
  case 'close':if(sheet.classList.contains('drawer'))settleDrawer(0);else closeSheet();break;
- case 'new':if(group)edit(group);else modal(Object.entries(groups).slice(0,3).map(([k,[label,i]])=>`<button data-kind="${k}">${icon(i)}${label}</button>`).join(''));break;
+ case 'new':if(group)edit(group);else modal(Object.entries(groups).map(([k,i])=>`<button data-kind="${k}">${icon(i)}${groupName(k)}</button>`).join(''));break;
  case 'new-chat':activeChat=null;draft='';navigate('chat');break;
  case 'chat':case 'home':case 'recorder':navigate(d.act);break;
  case 'notes-view':openNotesView();break;
@@ -1035,7 +1068,7 @@ root.addEventListener('click',e=>{
  case 'chat-pin':{
   const pinned=!chatInfo(activeChat).pinned;closeSheet();
   activeChat||=uid();
-  if(setChat(activeChat,{pinned}))message(pinned?chatStarted()?'Чат закреплён':'Чат закрепится после первого сообщения':'Чат откреплён');
+  if(setChat(activeChat,{pinned}))message(w(pinned?chatStarted()?'chatPinned':'chatPinnedLater':'chatUnpinned'));
   break;
  }
  case 'chat-project':pickChatProject();break;
@@ -1048,11 +1081,11 @@ root.addEventListener('click',e=>{
  case 'search':navigate('library');$('input[type=search]').focus();break;
  case 'back':back();break;
  case 'voice':
- if(recognizer)voice();else if(window.SpeechRecognition||window.webkitSpeechRecognition)modal('<p>Браузер может отправлять голос сервису распознавания речи. После диктовки проверьте текст перед отправкой.</p><button class="green" data-act="listen">Начать диктовку</button>');
+ if(recognizer)voice();else if(window.SpeechRecognition||window.webkitSpeechRecognition)modal(`<p>${w('dictationWarn')}</p><button class="green" data-act="listen">${w('startDictation')}</button>`);
  else voice();break;
  case 'listen':closeSheet();voice();break;
  case 'trash':
- modal('<p>Переместить запись в корзину? Её можно восстановить в настройках в течение 30 дней.</p><button class="green" data-act="confirmTrash">В корзину</button>');break;
+ modal(`<p>${w('binAsk')}</p><button class="green" data-act="confirmTrash">${w('toBin')}</button>`);break;
  case 'confirmTrash':
  toTrash(r.kind==='notes'?'note':'task',[r.x]);
  S[r.kind]=S[r.kind].filter(x=>x.id!==current);
@@ -1063,7 +1096,7 @@ root.addEventListener('click',e=>{
  }
  if(d.restore!==undefined){
  const entry=S.trash[Number(d.restore)];
- if(entry){restoreTrash(entry);closeSheet();navigate('library');message('Запись восстановлена')}
+ if(entry){restoreTrash(entry);closeSheet();navigate('library');message(w('recordRestored'))}
  }
 });
 // The menu follows the horizontal gesture. The page becomes a smaller moving card.
@@ -1083,27 +1116,21 @@ function paintDrawer(value){
 let lastPhrases=[];
 function phrase(){
  const now=new Date(),hour=now.getHours(),day=now.getDay(),today=dayISO(0);
- const count=(n,one,few,many)=>`${n} ${n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many}`;
+ const say=w('phrases');
  const open=S.tasks.filter(x=>!x.done),notes=S.notes.filter(noteHas).length;
  const urgent=open.filter(x=>['today','evening'].includes(x.when)||isDate(x.when)&&x.when<=today).length;
  const finished=S.tasks.filter(x=>x.done&&x.doneAt>=new Date().setHours(0,0,0,0)).length;
  const records=[
-  ...!S.tasks.length?['Добавим первое дело?','Список дел пока чистый']:
-   !open.length?['Всё сделано. Красота!','Все дела закрыты, можно выдохнуть','Дел не осталось. Отдыхаем?','Всё сделано! Чем займёмся?']:
-   open.length===1?['Осталось одно дело, и всё!','Всего одно дело. Легко!']:
-   [`Ещё ${count(open.length,'дело','дела','дел')}. Справимся!`,'С какого дела начнём?','Одно дело за раз, и всё успеем'],
-  ...urgent>1?[`На сегодня ${count(urgent,'дело','дела','дел')}`]:[],
-  ...finished?[`Сегодня готово: ${count(finished,'дело','дела','дел')}`,'Сегодня отлично идёт!']:[],
-  ...notes?[`Храню ${count(notes,'заметку','заметки','заметок')}`]:['Запишем первую заметку?'],
+  ...!S.tasks.length?say.noTasks:!open.length?say.allDone:open.length===1?say.one:say.some(open.length),
+  ...urgent>1?[say.today(urgent)]:[],
+  ...finished?say.finished(finished):[],
+  notes?say.notes(notes):say.noNotes,
  ];
  const moment=[
-  ...hour<5||hour>22?['Не спится? Запишем мысль','Уже поздно, дела подождут']:
-   hour<12?['Доброе утро! С чего начнём?','Какие планы на день?']:
-   hour<18?['Как проходит день?','Самое время для перерыва']:
-   ['Добрый вечер! Как прошёл день?','Подведём итоги дня?'],
-  ...day===1?['Новая неделя, чистый лист']:day===5?['Пятница! Что закроем до выходных?']:day%6===0?['Выходной! Дела подождут']:[],
+  ...hour<5||hour>22?say.night:hour<12?say.morning:hour<18?say.day:say.evening,
+  ...day===1?[say.monday]:day===5?[say.friday]:day%6===0?[say.weekend]:[],
  ];
- const any=['Чем займёмся сегодня?','Что у тебя нового?','Запишем, пока не забылось?','Есть идея? Записываю!','Выбирай, куда летим','Рассказывай, что на уме','Маленький шаг тоже считается','Может, по чашке чая?','С какой мысли начнём?','Отдыхай, я всё помню','Хорошо, что ты здесь','Давай разгрузим голову','Мечты тоже можно записать','Лёгкого дня!'];
+ const any=say.any;
  const roll=Math.random();
  const pool=(roll<.4?records:roll<.6?moment:any).filter(x=>!lastPhrases.includes(x));
  const words=pool.length?pool:any.filter(x=>!lastPhrases.includes(x));
@@ -1186,20 +1213,19 @@ shade.onclick=()=>settleDrawer(0);
 window.addEventListener('resize',()=>{if(drawerOpen())paintDrawer(drawerProgress);if(alive)placeMascot()});
 function sidebar(interactive=false){
  if(drawerOpen()){if(!interactive)settleDrawer(1);return}
- const links={home:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects};
- const all=records();
+  const all=records();
  const navItem=id=>{
-  const [label,key]=links[id];
+  const [label,key]=id==='home'?[w('homeTab'),'home']:[groupName(id),groups[id]];
   const count=groups[id]?all.filter(r=>r.kind===id).length:null;
   return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:''}</button>`;
  };
  sheet.className='drawer';
  sheet.innerHTML=`<div class="drawer-scroll">${talker()}
- <nav class="drawer-navigation" aria-label="Разделы">
+ <nav class="drawer-navigation" aria-label="${w('sections')}">
  ${navItem('home')}
  <section><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
  </nav>
- <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(chatRow).join('')}</div></div>
+ <hr><h3 class="chat-section-title">${w('chats')}</h3><button data-act="new-chat" class="new-chat">${icon('plus')}${w('newChat')}</button><div class="chat-history">${conversations().map(chatRow).join('')}</div></div>
  <footer class="drawer-footer"><button type="button" data-act="studio-settings">${IC.gear}<span>${t('settings')}</span></button></footer>`;
  sheet.show();stage.classList.add('drawer-active');paintDrawer(0);
  // A wrapped phrase leaves empty room at the end of its lines, so the bubble is fitted to the longest one
@@ -1217,8 +1243,8 @@ try{localStorage.removeItem('cloud9.focus')}catch{} // left by the focus timer, 
 const timeLabel=seconds=>[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
 let clipUrls=[],database;
 function recorderView(){
- return `<header>${btn('menu','Меню','menu')}<h2>Аудиозаписи</h2><i class="spacer"></i></header>
- <main class="recorder"><h2>Мои записи</h2><div id="clips"></div></main>`;
+ return `<header>${btn('menu',t('menu'),'menu')}<h2>${w('recordingsTitle')}</h2><i class="spacer"></i></header>
+ <main class="recorder"><h2>${w('myRecordings')}</h2><div id="clips"></div></main>`;
 }
 function releaseAudio(){
  for(const url of clipUrls)URL.revokeObjectURL(url);
@@ -1245,20 +1271,20 @@ async function loadClips(){
   const items=await clips('getAll');
   if(!list.isConnected)return;
   releaseAudio();list.replaceChildren();
-  if(!items.length)list.textContent='Здесь появится первая запись';
+  if(!items.length)list.textContent=w('firstRecording');
   for(const item of items.reverse()){
    const url=URL.createObjectURL(item.blob);clipUrls.push(url);
    const card=document.createElement('div');
    card.className='clip';
-   card.innerHTML=`<div><b>${new Date(item.id).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><a href="${url}" download="Cloud9-${item.id}.${item.blob.type.includes('mp4')?'m4a':item.blob.type.includes('ogg')?'ogg':'webm'}">Скачать</a>${btn('removeClip','Удалить запись','bin')}</div><audio controls preload="metadata" src="${url}"></audio>`;
+   card.innerHTML=`<div><b>${new Date(item.id).toLocaleString(locale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><a href="${url}" download="Cloud9-${item.id}.${item.blob.type.includes('mp4')?'m4a':item.blob.type.includes('ogg')?'ogg':'webm'}">${w('download')}</a>${btn('removeClip',w('deleteRecording'),'bin')}</div><audio controls preload="metadata" src="${url}"></audio>`;
    if(item.seconds)card.querySelector('b').append(' · '+timeLabel(item.seconds));
    card.querySelector('button').onclick=async()=>{
-    if(!confirm('Удалить аудиозапись с устройства?'))return;
-    try{await clips('delete',item.id);loadClips()}catch{message('Не удалось удалить запись')}
+    if(!confirm(w('deleteRecordingAsk')))return;
+    try{await clips('delete',item.id);loadClips()}catch{message(w('deleteRecordingFail'))}
    };
    list.append(card);
   }
- }catch{list.textContent='Хранилище записей недоступно'}
+ }catch{list.textContent=w('recordingsFail')}
 }
 const styles=$('link');
 function ready(){
@@ -1278,7 +1304,7 @@ function ready(){
  }
 }
 styles.onerror=()=>{
- page.innerHTML='<p>Не удалось загрузить оформление Cloud 9.</p><button data-act="reload">Повторить</button>';
+ page.innerHTML=`<p>${w('styleFail')}</p><button data-act="reload">${w('retry')}</button>`;
 };
 if(styles.sheet)ready();
 else styles.onload=ready;

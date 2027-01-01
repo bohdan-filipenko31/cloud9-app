@@ -86,7 +86,7 @@ function mascotView(canvas,room=1){
  return {
   dress([skin,parts,happy],color){
    [skin,parts,happy].forEach((data,i)=>fill(layers[i],data));
-   eyeY=parts.eyeY;tint=palettes[color][1].slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+   eyeY=parts.eyeY;tint=palettes[color][0].slice(1).match(/../g).map(x=>parseInt(x,16)/255);
   },
   draw(pose){
    const {sin,cos,min}=Math,w=canvas.width,h=canvas.height,s=min(w,h)/252/room,{yaw,pitch,roll}=pose;

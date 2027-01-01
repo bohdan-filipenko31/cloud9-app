@@ -36,7 +36,7 @@ nav button{flex:1;min-height:46px}
 #chat button{flex:0 0 44px}
 input:focus,textarea:focus{outline:none}
 .welcome{text-align:center;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.welcome .cloud{width:clamp(125px,25vh,214px);margin-bottom:14px}
+.welcome .cloud{width:clamp(125px,25vh,214px);margin-bottom:14px;background:none}
 p,small,a{color:var(--muted)}p{font-size:15px;line-height:1.55;margin:6px 0 20px}
 .welcome button{background:var(--soft);padding:0 18px;margin:4px;font-size:14px}
 .search,.row,dialog input,dialog textarea{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -176,6 +176,9 @@ audio{width:100%;height:45px}
 .settings-row .cloud{width:40px}
 .settings-row>svg{width:18px;margin-right:5px;color:var(--muted)}
 .settings-data .settings-row{padding-block:11px}
+.studio-language .settings-row{min-height:56px}
+.studio-language .settings-row>svg{width:21px;margin-right:8px;color:var(--ink);opacity:0;scale:.6;transition:opacity .18s,scale .18s}
+.studio-language [aria-pressed=true]>svg{opacity:1;scale:1}
 .settings-data .settings-text small{white-space:normal;line-height:1.35}
 .settings-data .settings-row>svg:first-child{width:21px;margin:0 3px 0 0;color:var(--ink)}
 .settings-data .settings-row>small{flex:none}
@@ -239,6 +242,7 @@ mark.on{background:#ff9f45}
 }
 .home-screen header{min-height:48px}
 .home-screen #chat .green{color:#202238;background:var(--send)}
+:host(.has-mascot) #chat .green{color:#202238;background:var(--mascot)}
 .dashboard{padding:0 3px 14px}
 .orbit-art{height:clamp(104px,15vh,146px);position:relative;display:grid;grid-template-rows:100%;place-items:center}
 .orbit-art .mascot{height:100%;min-width:0;min-height:0;aspect-ratio:1}

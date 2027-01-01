@@ -1170,6 +1170,7 @@ try{
 </svg>
 
 
+<script src="lang.js"></script>
 <script>
 /* =========================================================
    i18n
@@ -1317,8 +1318,9 @@ Object.assign(I18N.uk, { trash:'Нещодавно видалені', trashHint:
 Object.assign(I18N.ru, { tbCell:'Ячейка', tbRow:'Строка', tbCol:'Столбец', tb_text:'Текст', tb_num:'Число', tb_money:'Деньги', tb_pct:'Процент', tb_date:'Дата', tb_check:'Галочка', tb_tag:'Метка', tb_sum:'Сумма', tb_avg:'Среднее', tb_min:'Минимум', tb_max:'Максимум', tb_count:'Количество', tbNoSum:'Без итога', tbTotal:'Итого', tbYes:'Да', tbNo:'Нет', tbNone:'Пусто', tbAbove:'Выше среднего', tbBelow:'До среднего', tbShare:'Доля', tbShareOf:'Доля от «%»', tbFill:'Заливка', tbNoFill:'Без заливки', tbUp:'Выше', tbDown:'Ниже', tbCopy:'Копия', tbWipe:'Очистить', tbAsc:'По возрастанию', tbDesc:'По убыванию', tbMoveL:'Сдвинуть влево', tbMoveR:'Сдвинуть вправо', tbWidth:'Ширина', tbFxHint:'Расчёты появятся, когда в таблице будет столбец с числами', tbHead:'Шапка', tbFoot:'Итоги', tbZebra:'Полосы', tbGrid:'Сетка', tbTight:'Тесно', tbNormal:'Обычно', tbLoose:'Свободно', tbOnly:'Показать только', tbAll:'Показать всё', tbNeeded:'«%» нужен для «%»', tbDate:'Другой день' });
 Object.assign(I18N.en, { tbCell:'Cell', tbRow:'Row', tbCol:'Column', tb_text:'Text', tb_num:'Number', tb_money:'Money', tb_pct:'Percent', tb_date:'Date', tb_check:'Checkbox', tb_tag:'Tag', tb_sum:'Sum', tb_avg:'Average', tb_min:'Minimum', tb_max:'Maximum', tb_count:'Count', tbNoSum:'No total', tbTotal:'Total', tbYes:'Yes', tbNo:'No', tbNone:'Empty', tbAbove:'Above average', tbBelow:'Up to average', tbShare:'Share', tbShareOf:'Share of “%”', tbFill:'Fill', tbNoFill:'No fill', tbUp:'Above', tbDown:'Below', tbCopy:'Copy', tbWipe:'Clear', tbAsc:'Ascending', tbDesc:'Descending', tbMoveL:'Move left', tbMoveR:'Move right', tbWidth:'Width', tbFxHint:'Calculations appear once the table has a column of numbers', tbHead:'Header', tbFoot:'Totals', tbZebra:'Stripes', tbGrid:'Grid', tbTight:'Tight', tbNormal:'Normal', tbLoose:'Roomy', tbOnly:'Show only', tbAll:'Show all', tbNeeded:'“%” is used by “%”', tbDate:'Another day' });
 Object.assign(I18N.uk, { tbCell:'Клітинка', tbRow:'Рядок', tbCol:'Стовпець', tb_text:'Текст', tb_num:'Число', tb_money:'Гроші', tb_pct:'Відсоток', tb_date:'Дата', tb_check:'Галочка', tb_tag:'Мітка', tb_sum:'Сума', tb_avg:'Середнє', tb_min:'Мінімум', tb_max:'Максимум', tb_count:'Кількість', tbNoSum:'Без підсумку', tbTotal:'Разом', tbYes:'Так', tbNo:'Ні', tbNone:'Порожньо', tbAbove:'Вище середнього', tbBelow:'До середнього', tbShare:'Частка', tbShareOf:'Частка від «%»', tbFill:'Заливка', tbNoFill:'Без заливки', tbUp:'Вище', tbDown:'Нижче', tbCopy:'Копія', tbWipe:'Очистити', tbAsc:'За зростанням', tbDesc:'За спаданням', tbMoveL:'Зсунути ліворуч', tbMoveR:'Зсунути праворуч', tbWidth:'Ширина', tbFxHint:'Розрахунки з’являться, коли в таблиці буде стовпець із числами', tbHead:'Шапка', tbFoot:'Підсумки', tbZebra:'Смуги', tbGrid:'Сітка', tbTight:'Тісно', tbNormal:'Звичайно', tbLoose:'Вільно', tbOnly:'Показати лише', tbAll:'Показати все', tbNeeded:'«%» потрібен для «%»', tbDate:'Інший день' });
-const LANGS=[['ru','Русский'],['uk','Українська'],['en','English']];
-const LANG_IN={ru:{ru:'Русский',uk:'Украинский',en:'Английский'}, uk:{ru:'Російська',uk:'Українська',en:'Англійська'}, en:{ru:'Russian',uk:'Ukrainian',en:'English'}};
+/* Spanish, German and Czech are in lang.js, together with the words of the Studio interface */
+Object.assign(I18N, MORE_WORDS);
+for(const code in MORE_WORDS) I18N[code].version+=APP_VERSION;
 const t = k => (I18N[S.lang]?.[k] ?? I18N.en[k] ?? k);
 /* Assistant setup in the Studio chat */
 Object.assign(I18N.ru, {
@@ -1490,7 +1492,7 @@ const parseISO = s => { const [y,m,d]=s.split('-').map(Number); return new Date(
 const isDate = v => typeof v==='string' && /^\d{4}-\d\d-\d\d$/.test(v);
 const TODAY = () => dayISO(0);
 const diffDays = s => Math.round((parseISO(s) - parseISO(TODAY()))/864e5);
-const locale = () => ({ru:'ru-RU', uk:'uk-UA'})[S.lang] || 'en-US';
+const locale = () => ({ru:'ru-RU', uk:'uk-UA', es:'es-ES', de:'de-DE', cs:'cs-CZ'})[S.lang] || 'en-US';
 const fmtShort = s => new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short'}).format(parseISO(s)).replace('.','');
 const capFirst = s => s.charAt(0).toUpperCase()+s.slice(1);
 const fmtLong = s => capFirst(new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long'}).format(parseISO(s)));
@@ -1524,7 +1526,7 @@ function assistantState(value, lang, complete=true){
 /* first launch: empty workspace with two areas and a few tags */
 function emptyState(prev){
   const L=(ru,en,uk)=>({ru,en,uk});
-  const lang=prev?.lang || (({ru:'ru', uk:'uk'})[(navigator.language||'').toLowerCase().slice(0,2)] || 'en');
+  const own=(navigator.language||'').toLowerCase().slice(0,2), lang=prev?.lang || (LANG_CODES.includes(own) ? own : 'en');
   return {
     v:1, lang,
     theme:prev?.theme||'system', icon:prev?.icon||'auto', iconV:2, showDone:false, profile:prev?.profile||{name:'', color:0},
@@ -1538,8 +1540,8 @@ function emptyState(prev){
 }
 /* a few to-dos that show what a to-do can do: a description, checkboxes, a reminder */
 function sampleTasks(){
-  const T=(id, ru, en, uk, o={})=>({id, title:{ru,en,uk}[S.lang], notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:null, remind:null, ...o});
-  const L=(ru,en,uk)=>({ru,en,uk})[S.lang];
+  const T=(id, ru, en, uk, o={})=>({id, title:{ru,en,uk}[S.lang] ?? en, notes:'', projectId:null, headingId:null, when:null, deadline:null, tags:[], checklist:[], done:false, doneAt:null, spaceId:null, remind:null, ...o});
+  const L=(ru,en,uk)=>({ru,en,uk})[S.lang] ?? en;
   return [
     T('s1', 'Собрать вещи в поездку', 'Pack for the trip', 'Зібрати речі в подорож', {notes:L('☑ Паспорт\n☐ Зарядка\n☐ Тёплый свитер', '☑ Passport\n☐ Charger\n☐ Warm sweater', '☑ Паспорт\n☐ Зарядка\n☐ Теплий светр')}),
     T('s2', 'Позвонить в автосервис', 'Call the car service', 'Зателефонувати в автосервіс', {notes:L('Спросить про зимние шины', 'Ask about winter tyres', 'Запитати про зимові шини')}),
@@ -3251,7 +3253,7 @@ function render(){
   view.style.animation='none';
   if(navDir){ void view.offsetWidth; view.style.animation=''; } // replay the enter animation only on navigation
   view.innerHTML=html;
-  document.getElementById('topbar').innerHTML='<span>Заметка</span><button type="button" data-a="back">Готово</button>';
+  document.getElementById('topbar').innerHTML=`<span>${t('notePh')}</span><button type="button" data-a="back">${t('done')}</button>`;
   navDir=null;
   save();
 }
@@ -3930,7 +3932,7 @@ function settingsSheet(start='main'){
       <div class="set-note">${t(launcherIcon() ? 'iconHintApp' : 'iconHintWeb')}</div>`,
 
     language:()=>head(t('language'))+`
-      <div class="sgroup">${LANGS.map(([v,native])=>`<button class="srow plain" data-lang="${v}"><span class="txt"><b>${native}</b><small>${LANG_IN[S.lang][v]}</small></span>
+      <div class="sgroup">${LANGS.map(([v,native])=>`<button class="srow plain" data-lang="${v}"><span class="txt"><b>${native}</b></span>
         <span class="tick">${S.lang===v?IC.check:''}</span></button>`).join('')}</div>`,
 
     data:()=>head(t('data'))+`

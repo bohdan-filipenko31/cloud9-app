@@ -1,20 +1,20 @@
 // The mascot's shapes: 3D geometry and the small pictures on the buttons.
 // orbit.js asks for them from a worker, so the screen never waits; the same file also runs on the page where a worker can't draw.
-const palettes=[
-['Лаванда','#b3a5f2','#eee9ff'],['Мята','#6bd6b1','#dbfff2'],['Небо','#7eb4fe','#dcefff'],['Персик','#ff996f','#ffead9'],['Мёд','#fcc948','#fff6bd'],['Роза','#f391b4','#ffe2ec'],['Лайм','#acda55','#f2ffc4'],['Лёд','#57d2de','#e0ffff'],['Облако','#c6d1de','#fff'],['Ирис','#8170d4','#dfd8ff'],['Ягода','#ea6b78','#ffdad2'],['Карамель','#c4936d','#fff1d4']];
+// The names of the colours and shapes are in lang.js, in the same order
+const palettes=[['#b3a5f2','#eee9ff'],['#6bd6b1','#dbfff2'],['#7eb4fe','#dcefff'],['#ff996f','#ffead9'],['#fcc948','#fff6bd'],['#f391b4','#ffe2ec'],['#acda55','#f2ffc4'],['#57d2de','#e0ffff'],['#c6d1de','#fff'],['#8170d4','#dfd8ff'],['#ea6b78','#ffdad2'],['#c4936d','#fff1d4']];
 const bodies=[
- ['Шар','M100 39a67 67 0 1 1 0 134a67 67 0 1 1 0-134Z',39],
- ['Куб','M37 43H163V169H37Z',43],
- ['Треуг. призма','M100 36L180 166H20Z',36],
- ['Ромб','M100 35L181 106L100 177L19 106Z',35],
- ['Эллипсоид','M100 52a82 54 0 1 1 0 108a82 54 0 1 1 0-108Z',52],
- ['Пятиугольник','M100 36L174 90L146 176H54L26 90Z',36],
- ['Шестиугольник','M61 39H139L178 106L139 173H61L22 106Z',39],
- ['Трапеция','M54 49H146L182 163H18Z',49],
- ['Блок','M21 57H179V155H21Z',57],
- ['Капсула','M65 58H135A48 48 0 0 1 135 154H65A48 48 0 0 1 65 58Z',58],
- ['Полусфера','M20 143A80 80 0 0 1 180 143Z',63],
- ['Восьмиугольник','M72 39H128L167 78V134L128 173H72L33 134V78Z',39]];
+ ['M100 39a67 67 0 1 1 0 134a67 67 0 1 1 0-134Z',39],
+ ['M37 43H163V169H37Z',43],
+ ['M100 36L180 166H20Z',36],
+ ['M100 35L181 106L100 177L19 106Z',35],
+ ['M100 52a82 54 0 1 1 0 108a82 54 0 1 1 0-108Z',52],
+ ['M100 36L174 90L146 176H54L26 90Z',36],
+ ['M61 39H139L178 106L139 173H61L22 106Z',39],
+ ['M54 49H146L182 163H18Z',49],
+ ['M21 57H179V155H21Z',57],
+ ['M65 58H135A48 48 0 0 1 135 154H65A48 48 0 0 1 65 58Z',58],
+ ['M20 143A80 80 0 0 1 180 143Z',63],
+ ['M72 39H128L167 78V134L128 173H72L33 134V78Z',39]];
 const ink='#262538',butter='#c5d0da',cream='#fafaf6',berry='#3d4149',sea='#2c998a',denim='#22252b',iris='#434750',pinkfelt='#ffafa5',cocoa='#26252a',bluefelt='#aacedc';
 const depth=[67,51,33,34,53,38,40,36,39,48,42,38];
 const TURN=-.41; // how far the drawn pictures are turned to the left
@@ -316,14 +316,14 @@ function solid(s,c,small,worn){
  const n=small?144:520,canvas=blank(n,n);
  const ctx=canvas.getContext('2d'),image=ctx.createImageData(n,n);
  const normals=new Float32Array(n*n*3);
- const rgb=palettes[c][1].slice(1).match(/../g).map(x=>parseInt(x,16));
+ const rgb=palettes[c][0].slice(1).match(/../g).map(x=>parseInt(x,16));
  const dist=field(s),cos=Math.cos(TURN),sin=Math.sin(TURN);
  const pitch=s===10 ? .075:.21,cp=Math.cos(pitch),sp=Math.sin(pitch);
  function sdf(x,y,z){
   const zz=z*cp+y*sp;
   return dist(x*cos-zz*sin,y*cp-z*sp,x*sin+zz*cos);
  }
- const top=bodies[s][2]+([2,3,5].includes(s)?12:1)-106;
+ const top=bodies[s][1]+([2,3,5].includes(s)?12:1)-106;
  const cx=depth[s]*sin*.22;
  const {cap,item,scarf:scarfed}=worn;
  const gauss=(a,b)=>Math.exp(-a*a-b*b);
@@ -435,7 +435,7 @@ function buildBody(s){
 }
 // The face and everything the mascot wears
 function buildParts({shape:s,color,face,hat,item,extra}){
- const {sin,cos,PI,min,max,abs}=Math,T=2*PI,tint=palettes[color][1],f=field(s);
+ const {sin,cos,PI,min,max,abs}=Math,T=2*PI,tint=palettes[color][0],f=field(s);
  const points=[],indices=[];
  let origin=[0,0,0],roll=0,kind=0;
  const surface=(x,y)=>{let l=0,h=90;for(let i=0;i<10;i++){const z=(l+h)/2;if(f(x,y,z)>0)h=z;else l=z}return l};
@@ -469,7 +469,7 @@ function buildParts({shape:s,color,face,hat,item,extra}){
  else tube(ink,2.1,t=>[(t-.5)*(face===4?10:19),Y+12+sin(PI*t)*(face===4?2:5)-(face===2||face===5?4*t:0),M]);
  kind=0;
  if(hat){
- origin=[0,bodies[s][2]-106+([2,3,5].includes(s)?13:-3),0];roll=hat===5?0:-.12;
+ origin=[0,bodies[s][1]-106+([2,3,5].includes(s)?13:-3),0];roll=hat===5?0:-.12;
  if(hat===6||hat===8)origin=[0,Y-24,surface(22,Y-24)+6];
  wear(2,hat);
  }
