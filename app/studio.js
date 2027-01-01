@@ -34,63 +34,129 @@ function orbitAvatar(assistant) {
   return assistant.orbit?.portrait || ASSISTANT_CHARACTERS[assistant.character];
 }
 
-let orbitDialog;
-function showOrbitEditor(firstRun = false) {
-  if (orbitDialog?.open) return;
-  if (sheet.open) closeSheet();
+// The mascot turned to the right, for the side menu. It can always be drawn again from the profile,
+// so it is kept apart from the records and never gets into backups.
+const SIDE_KEY='cloud9.mascot-side';
+const sideOf=profile=>JSON.stringify(['shape','color','face','hat','item','extra'].map(k=>profile?.[k]));
+let side,sideFrame;
+try{side=JSON.parse(localStorage.getItem(SIDE_KEY))}catch{}
+function keepSide(profile,data){
+ if(!validOrbitPortrait(data.side)||!/^#[0-9a-f]{6}$/i.test(data.tint))return;
+ side={of:sideOf(profile),src:data.side,tint:data.tint};
+ try{localStorage.setItem(SIDE_KEY,JSON.stringify(side))}catch{} // no room: it is drawn again next time
+}
+const sideReady=()=>!S.assistant.orbit||side?.of===sideOf(S.assistant.orbit.profile)&&validOrbitPortrait(side.src);
+function drawSide(){
+ if(sideReady()||sideFrame||orbitDialog?.open)return;
+ const profile=S.assistant.orbit.profile,frame=sideFrame=document.createElement('iframe');
+ frame.src='orbit.html';frame.tabIndex=-1;frame.setAttribute('aria-hidden','true');
+ frame.style.cssText='position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+ const stop=()=>{clearTimeout(limit);window.removeEventListener('message',receive);frame.remove();sideFrame=null};
+ const limit=setTimeout(stop,20000);
+ function receive({origin,source,data}){
+  if(origin!==location.origin||source!==frame.contentWindow)return;
+  if(data?.type==='orbit-ready')source.postMessage({type:'orbit-turn',profile},location.origin);
+  if(data?.type==='orbit-side'){keepSide(profile,data);stop()}
+ }
+ window.addEventListener('message',receive);
+ document.body.append(frame);
+}
+setTimeout(drawSide,2500);
 
-  const dialog = document.createElement('dialog');
-  dialog.setAttribute('aria-label', 'Настройка маскота');
-  dialog.style.cssText = 'box-sizing:border-box;width:min(100%,430px);height:min(100dvh,920px);max-width:none;max-height:none;padding:var(--sat,0px) 0 var(--sab,0px);border:0;border-radius:20px;background:#1d193a;overflow:hidden';
-  const frame = document.createElement('iframe');
-  frame.title = 'Настройка маскота';
-  frame.style.cssText = 'display:block;width:100%;height:100%;border:0';
-  frame.src = 'orbit.html';
-  dialog.append(frame);
-  document.body.append(dialog);
-  orbitDialog = dialog;
-
-  function receive(event) {
-    if (!dialog.open || event.origin !== location.origin || event.source !== frame.contentWindow) return;
-    const data = event.data;
-    if (data?.type === 'orbit-ready') {
-      frame.contentWindow.postMessage({
-        type: 'orbit-profile',
-        profile: S.assistant.orbit?.profile,
-        name: firstRun ? '' : S.assistant.name,
-        firstRun,
-      }, location.origin);
-    }
-    if (data?.type === 'orbit-cancel' && !firstRun) dialog.close();
-    if (data?.type !== 'orbit-save' || typeof data.profile?.name !== 'string') return;
-
-    if (!data.profile.name.trim() || !validOrbitPortrait(data.portrait)) return;
-    const previous = S.assistant;
-    S.assistant = {
-      ...assistantState({...previous, name: data.profile.name, character: 'orbit'}, S.lang),
-      setupComplete: true,
-      orbit: {profile: data.profile, portrait: data.portrait},
-    };
-    if (!save(true)) {
-      S.assistant = previous;
-      frame.contentWindow.postMessage({type: 'orbit-save-failed'}, location.origin);
-      return;
-    }
-    dialog.close();
-    if (firstRun) navigate('home');
-    else draw();
-  }
-
-  window.addEventListener('message', receive);
-  dialog.addEventListener('cancel', event => {
-    if (firstRun) event.preventDefault();
-  });
-  dialog.addEventListener('close', () => {
-    window.removeEventListener('message', receive);
-    dialog.remove();
-    if (orbitDialog === dialog) orbitDialog = null;
-  }, {once: true});
+// The mascot editor is a page of its own in a frame. Settings prepare it in advance, so it opens at once.
+let orbitDialog,nextOrbit;
+function makeOrbit(firstRun){
+ const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
+ dialog.setAttribute('aria-label','Настройка маскота');
+ dialog.style.cssText='box-sizing:border-box;width:min(100%,430px);height:min(100dvh,920px);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;background:#1d193a;overflow:hidden';
+ frame.title='Настройка маскота';
+ frame.style.cssText='display:block;width:100%;height:100%;border:0';
+ frame.src='orbit.html';
+ // The frame takes the whole screen and keeps clear of the notch and the home bar itself; the phone may report them late
+ const edges=document.createElement('i');
+ edges.style.cssText='position:absolute;visibility:hidden;padding:var(--sat,0px) 0 var(--sab,0px)';
+ dialog.append(frame,edges);document.body.append(dialog);
+ const insets=()=>{const {paddingTop,paddingBottom}=getComputedStyle(edges);return {top:parseFloat(paddingTop)||0,bottom:parseFloat(paddingBottom)||0}};
+ const watch=new ResizeObserver(()=>{if(ready&&dialog.open)post('orbit-insets',insets())});
+ watch.observe(edges,{box:'border-box'});
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const post=(type,data)=>frame.contentWindow.postMessage({type,...data},location.origin);
+ let ready=false,sent='',leaving=false;
+ function dress(){
+  const {orbit,name}=S.assistant,look=JSON.stringify([orbit?.profile,name]);
+  if(look===sent)return;
+  sent=look;
+  post('orbit-profile',{profile:orbit?.profile,portrait:orbit?.portrait,name:firstRun?'':name,firstRun});
+ }
+ // Where the small mascot is, seen from the frame: in the settings, or on the home screen after the first run
+ function spot(){
+  const small=(sheet.open?sheet:page).querySelector('.settings-row .cloud img,.orbit-art .cloud img');
+  if(!small)return null;
+  const box=small.getBoundingClientRect(),own=frame.getBoundingClientRect();
+  return {x:box.left+box.width/2-own.left,y:box.top+box.height/2-own.top,size:Math.min(box.width,box.height)};
+ }
+ function enter(){dress();post('orbit-insets',insets());post('orbit-enter',{spot:firstRun?null:spot()})}
+ function open(){
+  orbitDialog=dialog;
   dialog.showModal();
+  if(!calm)dialog.animate({opacity:[0,1]},{duration:firstRun?0:200,easing:'ease-out'});
+  if(ready)enter();
+ }
+ function leave(){
+  if(leaving)return;
+  leaving=true;
+  if(calm)return dialog.close();
+  post('orbit-leave',{spot:spot()});
+  const end=()=>dialog.close();
+  dialog.animate({opacity:[1,0]},{duration:170,delay:170,fill:'forwards',easing:'ease-in'}).finished.then(end,end);
+ }
+ function keep(data){
+  if(leaving||typeof data.profile?.name!=='string'||!data.profile.name.trim()||!validOrbitPortrait(data.portrait))return;
+  const previous=S.assistant;
+  S.assistant={
+   ...assistantState({...previous,name:data.profile.name,character:'orbit'},S.lang),
+   setupComplete:true,
+   orbit:{profile:data.profile,portrait:data.portrait},
+  };
+  if(!save(true)){S.assistant=previous;post('orbit-save-failed');return}
+  keepSide(data.profile,data);
+  if(firstRun)navigate('home');else draw();
+  const row=sheet.open&&sheet.querySelector('[data-act=assistant-settings]');
+  if(row){row.querySelector('small').textContent=S.assistant.name;row.querySelector('.cloud').outerHTML=cloud()}
+  leave();
+ }
+ function receive({origin,source,data}){
+  if(origin!==location.origin||source!==frame.contentWindow)return;
+  if(data?.type==='orbit-ready'){ready=true;if(dialog.open)enter();else dress()}
+  else if(!dialog.open)return;
+  else if(data?.type==='orbit-cancel'&&!firstRun)leave();
+  else if(data?.type==='orbit-save')keep(data);
+ }
+ function remove(){
+  window.removeEventListener('message',receive);watch.disconnect();
+  dialog.remove();
+  if(orbitDialog===dialog)orbitDialog=null;
+ }
+ window.addEventListener('message',receive);
+ dialog.addEventListener('cancel',event=>{event.preventDefault();if(!firstRun)leave()});
+ dialog.addEventListener('close',()=>{remove();prepareOrbit()});
+ return {open,leave,remove};
+}
+// While the settings are open, the editor waits behind them
+let orbitTimer;
+function prepareOrbit(){
+ clearTimeout(orbitTimer);
+ const near=sheet.open&&sheet.querySelector('[data-act=assistant-settings]');
+ if(near){if(!nextOrbit&&!orbitDialog)orbitTimer=setTimeout(()=>{nextOrbit=makeOrbit(false)},300)}
+ else if(nextOrbit){nextOrbit.remove();nextOrbit=null}
+}
+let closeOrbit;
+function showOrbitEditor(firstRun=false){
+ if(orbitDialog)return;
+ clearTimeout(orbitTimer);
+ const editor=!firstRun&&nextOrbit||makeOrbit(firstRun);
+ nextOrbit=null;closeOrbit=editor.leave;
+ editor.open();
 }
 
 const groups={projects:['Проекты','folder'],tasks:['To-Do','check'],notes:['Заметки','notes']};
@@ -577,6 +643,7 @@ function openStudioSettings(){
  </div></main>`;
  syncStudioTheme();
  sheet.showModal();
+ prepareOrbit();
 }
 function draw(){
  if(recognizer)stopDictation();
@@ -829,8 +896,8 @@ function navigate(to){
 }
 let parentView=null;
 function back(){
+ if(orbitDialog)return S.assistant.setupComplete?closeOrbit():window.Capacitor?.Plugins?.App?.exitApp();
  if(sheet.open)return sheet.classList.contains('drawer')?settleDrawer(0):sheet.classList.contains('studio-trash')?openStudioData():sheet.classList.contains('studio-data')?openStudioSettings():closeSheet();
- if(orbitDialog?.open)return S.assistant.setupComplete?orbitDialog.close():window.Capacitor?.Plugins?.App?.exitApp();
  if(current){current=parentView;parentView=null}
  else if(chatFind!==null)chatFind=null;
  else if(query)query='';
@@ -952,6 +1019,45 @@ function paintDrawer(value){
  stage.style.setProperty('--drawer-scale',1-.1*progress);
  stage.style.setProperty('--drawer-radius',24*progress+'px');
  stage.style.setProperty('--drawer-offset',(-.18*sheet.offsetWidth*(1-progress))+'px');
+ if(progress>.9)sheet.querySelector('.talker')?.classList.add('speaking');
+}
+// What the mascot says when the menu opens: about the records, the time of day, or just so
+let lastPhrases=[];
+function phrase(){
+ const now=new Date(),hour=now.getHours(),day=now.getDay(),today=dayISO(0);
+ const count=(n,one,few,many)=>`${n} ${n%10===1&&n%100!==11?one:n%10>1&&n%10<5&&(n%100<10||n%100>20)?few:many}`;
+ const open=S.tasks.filter(x=>!x.done),notes=S.notes.filter(noteHas).length;
+ const urgent=open.filter(x=>['today','evening'].includes(x.when)||isDate(x.when)&&x.when<=today).length;
+ const finished=S.tasks.filter(x=>x.done&&x.doneAt>=new Date().setHours(0,0,0,0)).length;
+ const records=[
+  ...!S.tasks.length?['Добавим первое дело?','Список дел пока чистый']:
+   !open.length?['Всё сделано. Красота!','Все дела закрыты, можно выдохнуть','Дел не осталось. Отдыхаем?','Всё сделано! Чем займёмся?']:
+   open.length===1?['Осталось одно дело, и всё!','Всего одно дело. Легко!']:
+   [`Ещё ${count(open.length,'дело','дела','дел')}. Справимся!`,'С какого дела начнём?','Одно дело за раз, и всё успеем'],
+  ...urgent>1?[`На сегодня ${count(urgent,'дело','дела','дел')}`]:[],
+  ...finished?[`Сегодня готово: ${count(finished,'дело','дела','дел')}`,'Сегодня отлично идёт!']:[],
+  ...notes?[`Храню ${count(notes,'заметку','заметки','заметок')}`]:['Запишем первую заметку?'],
+ ];
+ const moment=[
+  ...hour<5||hour>22?['Не спится? Запишем мысль','Уже поздно, дела подождут']:
+   hour<12?['Доброе утро! С чего начнём?','Какие планы на день?']:
+   hour<18?['Как проходит день?','Самое время для перерыва']:
+   ['Добрый вечер! Как прошёл день?','Подведём итоги дня?'],
+  ...day===1?['Новая неделя, чистый лист']:day===5?['Пятница! Что закроем до выходных?']:day%6===0?['Выходной! Дела подождут']:[],
+ ];
+ const any=['Чем займёмся сегодня?','Что у тебя нового?','Запишем, пока не забылось?','Есть идея? Записываю!','Выбирай, куда летим','Рассказывай, что на уме','Маленький шаг тоже считается','Может, по чашке чая?','С какой мысли начнём?','Отдыхай, я всё помню','Хорошо, что ты здесь','Давай разгрузим голову','Мечты тоже можно записать','Лёгкого дня!'];
+ const roll=Math.random();
+ const pool=(roll<.4?records:roll<.6?moment:any).filter(x=>!lastPhrases.includes(x));
+ const words=pool.length?pool:any.filter(x=>!lastPhrases.includes(x));
+ const said=words[Math.floor(Math.random()*words.length)];
+ lastPhrases=[said,...lastPhrases].slice(0,6);
+ return said;
+}
+function talker(){
+ const {assistant}=S,ready=assistant.orbit&&sideReady();
+ if(!sideReady())setTimeout(drawSide,1200);
+ return `<header class="talker" style="--fur:${ready?side.tint:ASSISTANT_COLORS[assistant.color]}"><img class="${ready?'':'mirrored'}" src="${ready?side.src:orbitAvatar(assistant)}" alt="" draggable="false">
+ <div class="say"><span class="say-shape" aria-hidden="true"><b></b><b></b><b></b></span><h2>${esc(assistant.name)}</h2><p>${phrase().split(' ').map((word,i)=>`<span style="--i:${i}">${word}</span>`).join(' ')}</p></div></header>`;
 }
 function closeSheet(){
  cancelAnimationFrame(drawerFrame);
@@ -1030,7 +1136,7 @@ function sidebar(interactive=false){
   return `<button class="drawer-nav-item" data-dest="${id}" aria-current="${(group||tab)===id?'page':'false'}">${icon(key)}<span>${label}</span>${count!==null?`<small>${count}</small>`:''}</button>`;
  };
  sheet.className='drawer';
- sheet.innerHTML=`<div class="drawer-scroll"><header>${cloud()}<h2>${esc(S.assistant.name)}</h2></header>
+ sheet.innerHTML=`<div class="drawer-scroll">${talker()}
  <nav class="drawer-navigation" aria-label="Разделы">
  ${navItem('home')}
  <section><div class="drawer-nav-group">${['notes','tasks','projects'].map(navItem).join('')}</div></section>
@@ -1038,8 +1144,12 @@ function sidebar(interactive=false){
  <hr><h3 class="chat-section-title">Чаты</h3><button data-act="new-chat" class="new-chat">${icon('plus')}Новый чат</button><div class="chat-history">${conversations().map(chatRow).join('')}</div></div>
  <footer class="drawer-footer"><button type="button" data-act="studio-settings">${IC.gear}<span>${t('settings')}</span></button></footer>`;
  sheet.show();stage.classList.add('drawer-active');paintDrawer(0);
+ // A wrapped phrase leaves empty room at the end of its lines, so the bubble is fitted to the longest one
+ const words=sheet.querySelector('.say p'),left=words.getBoundingClientRect().left;
+ words.style.width=Math.ceil(Math.max(...[...words.children].map(x=>x.getBoundingClientRect().right))-left)+1+'px';
  if(!interactive)settleDrawer(1);
 }
+sheet.addEventListener('close',prepareOrbit);
 sheet.addEventListener('click',e=>{
  if(e.target!==sheet||drawerOpen())return;
  const box=sheet.getBoundingClientRect();

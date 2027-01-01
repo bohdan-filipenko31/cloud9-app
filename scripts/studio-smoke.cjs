@@ -54,8 +54,9 @@ await editor.locator('.exit').waitFor({timeout:10000});
 assertSize.equal(await editor.locator('.rename input').inputValue(),'Нова');
 await editor.locator('.rename input').fill('Пикси');
 await editor.locator('.exit').click();
-await p.locator('iframe[title="Настройка маскота"]').waitFor({state:'detached'});
+await p.locator('dialog[open] iframe[title="Настройка маскота"]').waitFor({state:'detached'});
 assertSize.equal((await stored()).assistant.name,'Нова');
+await click('.studio-settings [data-act=close]');await p.locator('.studio-settings').waitFor({state:'hidden'});
 const composer=p.locator('#chat');
 for(const width of [320,390,430]){
  await p.setViewportSize({width,height:844});
