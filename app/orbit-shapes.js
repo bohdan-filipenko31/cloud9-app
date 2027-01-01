@@ -451,6 +451,23 @@ function buildParts({shape:s,color,face,hat,item,extra}){
  return p.map((x,i)=>x+R(u)*(a[i]*cos(T*v)+b[i]*sin(T*v)))
  },count,14);
  }
+ // The cape lies on the fur of the back, hangs straight down from the widest place, and its folds only go outwards
+ function cape(){
+  const reach=(a,y,gap)=>{let l=0,h=140;for(let i=0;i<12;i++){const r=(l+h)/2;if(f(r*sin(a),y,-r*cos(a))>gap)h=r;else l=r}return l};
+  let floor=30;while(floor<61&&f(0,floor,0)<0)floor++;
+  const top=(bodies[s][1]-106)*.45;
+  const cloth=(u,v)=>{
+   const side=2*u-1,a=side*(1.02+.3*v),start=top+7*side*side,y=start+(floor-3-start)*v;
+   const gap=11+1.5*min(1,(y-start)/14); // the collar sits a little deeper in the fur
+   let r=reach(a,y,gap);
+   for(let above=start;above<y;above+=4)r=max(r,reach(a,above,gap));
+   r+=7*v*v+4.5*v*(1-cos(5*T*u));
+   return [r*sin(a),y,-r*cos(a)];
+  };
+  mesh(berry,cloth,96,28);
+  tube(berry,4,t=>cloth(t,0),60);
+  for(const u of [0,1])ball(berry,...cloth(u,0),4);
+ }
  const tools=solids(mesh,tube,[32,22]),{ball,line,ring}=tools,wear=(group,id)=>prop(group,id,tint,tools);
  const eyeY=s===2||s===10?5:-6;
  const Z=surface(22,eyeY)+6,Y=eyeY,M=surface(0,Y+14)+7;
@@ -481,8 +498,9 @@ function buildParts({shape:s,color,face,hat,item,extra}){
  tube(orbit?butter:berry,orbit?2:10,track,180);
  if(orbit){const p=track(.07);ball(sea,...p,7);ring(butter,...p,8,1.35,true)}
  else{tube(cream,1.6,t=>track(t).map((v,i)=>i===1?v+10:v),150);line(berry,10,track(.08),[53,73,D]);ball(butter,37,42,D,6)}
- }else if(extra){
- origin=({1:[0,Y,Z+9],3:[0,Y+1,surface(0,Y+44)+9],4:[0,0,-depth[s]*.62],5:[0,-22,-depth[s]],6:[0,Y,surface(37,Y+14)+6]})[extra]||[0,0,0];wear(4,extra)
+ }else if(extra===5)cape();
+ else if(extra){
+ origin=({1:[0,Y,Z+9],3:[0,Y+1,surface(0,Y+44)+9],4:[0,0,-depth[s]*.62],6:[0,Y,surface(37,Y+14)+6]})[extra]||[0,0,0];wear(4,extra)
  }
  const packed=vertices(points.length);
  for(const p of points)packed.add(...p);
