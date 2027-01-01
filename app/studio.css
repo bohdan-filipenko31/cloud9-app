@@ -407,21 +407,22 @@ mark.on{background:#ff9f45}
 /* The mascot in the side menu looks at its bubble. The list is clipped at its own edge, so that edge moves out to the edge of the screen */
 .drawer .drawer-scroll{margin-left:-18px;padding-left:20px;overflow-x:hidden}
 .drawer .talker{min-height:104px;gap:0;margin:0 0 20px;pointer-events:none}
-.talker img{position:relative;z-index:1;flex:none;width:132px;height:132px;object-fit:contain;margin:-12px 2px -12px -28px;transform-origin:50% 85%}
+.talker-face{position:relative;z-index:1;flex:none;width:132px;height:132px;margin:-12px 2px -12px -28px;transform-origin:50% 85%}
+.talker img{display:block;width:100%;height:100%;object-fit:contain}
 .talker img.mirrored{transform:scaleX(-1)}
-.talker img[src$=".svg"]{width:96px;height:96px;margin:0 16px 0 -6px}
+.talker-face:has([src$=".svg"]){width:96px;height:96px;margin:0 16px 0 -6px}
 .say{position:relative;min-width:0;max-width:192px;padding:11px 16px 12px}
 .drawer .say h2{position:relative;margin:0;text-align:left;font-size:21px;line-height:1.2;letter-spacing:-.3px}
 .say p{position:relative;margin:2px 0 0;font-size:14px;line-height:1.35;text-wrap:balance;color:color-mix(in srgb,var(--ink) 74%,transparent)}
 .say p span{display:inline-block}
-@media(max-width:389px){.talker img{width:106px;height:106px;margin:0 0 0 -22px}.say{padding:10px 13px 11px}.say p{font-size:13px}}
+@media(max-width:389px){.talker-face{width:106px;height:106px;margin:0 0 0 -22px}.say{padding:10px 13px 11px}.say p{font-size:13px}}
 .say-shape{position:absolute;left:0;top:50%;width:100%;height:100%;translate:0 -50%;border-radius:20px;background:color-mix(in srgb,var(--fur) 20%,var(--menu));transform-origin:-10px 50%}
 .say-shape::before{content:'';position:absolute;left:-6px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:0 0 0 5px;background:inherit;rotate:45deg}
 .say-shape b{position:absolute;left:17px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:color-mix(in srgb,var(--fur) 65%,var(--ink));opacity:0}
 .say-shape b:nth-child(2){left:27px}.say-shape b:nth-child(3){left:37px}
 /* It pops out of the mascot, thinks for a moment, stretches to its size, and the words come one by one */
 .talker:not(.speaking) .say>*{opacity:0}
-.speaking img{animation:say-nod .7s .42s both}
+.speaking .talker-face:not(.living){animation:say-nod .7s .42s both}
 .speaking .say-shape{animation:say-shape .92s both}
 .speaking .say-shape b{animation:say-dot .4s .1s ease-in-out both}
 .speaking .say-shape b:nth-child(2){animation-delay:.15s}.speaking .say-shape b:nth-child(3){animation-delay:.2s}
@@ -435,4 +436,9 @@ mark.on{background:#ff9f45}
 @keyframes say-dot{0%{opacity:0;translate:0 3px}45%{opacity:1;translate:0 -3px}75%{opacity:1;translate:0}100%{opacity:0;translate:0}}
 @keyframes say-word{0%{opacity:0;translate:0 7px;filter:blur(4px)}100%{opacity:1;translate:0;filter:blur(0)}}
 @keyframes say-nod{0%,100%{translate:0;rotate:0deg}35%{translate:0 -5px;rotate:4deg}68%{translate:0 1px;rotate:-1.5deg}}
-@media(prefers-reduced-motion:reduce){.speaking img,.speaking .say-shape,.speaking .say-shape b,.speaking .say h2,.speaking .say p span{animation:none}.talker:not(.speaking) .say>*{opacity:1}}
+@media(prefers-reduced-motion:reduce){.speaking .talker-face,.speaking .say-shape,.speaking .say-shape b,.speaking .say h2,.speaking .say p span{animation:none}.talker:not(.speaking) .say>*{opacity:1}}
+/* The living mascot lies exactly over its picture, which waits underneath */
+.mascot .cloud{position:relative}
+.alive{position:absolute;z-index:1;pointer-events:none;opacity:0}
+.living>.alive{opacity:1}
+.living>img{opacity:0}

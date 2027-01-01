@@ -201,83 +201,12 @@ function flatFigure(){
 }
 
 function viewer(){
- const g=canvas.getContext('webgl2',{alpha:true,antialias:true});
- if(!g)return null;
- const {sin,cos,PI,min,max,abs}=Math;
- const FRONT={yaw:-.32,pitch:.15};
- let {yaw,pitch}=FRONT,toYaw=yaw,toPitch=pitch,blink=1,drag=null,eyeY=0,tint=[1,1,1],frame=0,last=0;
- const program=g.createProgram();
- for(const [type,source] of [[g.VERTEX_SHADER,`
- layout(location=0) in vec3 p;
- layout(location=1) in vec3 n;
- layout(location=2) in vec4 paint;
- uniform vec4 turn;
- uniform vec4 view;
- uniform vec3 fur;
- out vec3 N,C;
- out float K;
- vec3 rot(vec3 v){
- float z=turn.x*v.z-turn.y*v.x;
- return vec3(turn.x*v.x+turn.y*v.z,turn.z*v.y+turn.w*z,turn.z*z-turn.w*v.y);
- }
- void main(){
- K=paint.a*255./${KIND}.;
- vec3 q=p;
- if(K>2.5)q.y=view.z+(q.y-view.z)*view.w;
- vec3 r=rot(q);
- gl_Position=vec4(r.x*view.x,-(r.y+10.)*view.y,-r.z/200.,1.);
- N=rot(n);C=K>.5&&K<2.5?fur*paint.r*255./${SHADE}.:paint.rgb;
- }`],[g.FRAGMENT_SHADER,`
- precision highp float;
- in vec3 N,C;
- in float K;
- out vec4 outColor;
- void main(){
- vec3 n=normalize(N+vec3(0.,0.,.00001));
- bool fur=K>.5&&K<2.5;
- if(!fur&&n.z<0.)n=-n;
- float light=dot(n,normalize(vec3(-.6,-.85,.65)));
- float rim=pow(1.-abs(n.z),2.);
- float spec=pow(max(0.,dot(n,normalize(vec3(-.34,-.53,.81)))),32.);
- vec3 c=C*(vec3(.55,.51,.64)+.59*light+.16)+vec3(.28,.29,.45)*rim;
- if(fur)c=C*(vec3(.57,.53,.69)+.39*light+.35*(K-1.))+.18*rim;
- else c+=.55*spec+.21*pow(max(0.,dot(n,vec3(.83,-.25,.49))),8.);
- outColor=vec4(c,1.);
- }`]]){
-  const shader=g.createShader(type);
-  g.shaderSource(shader,'#version 300 es\n'+source);g.compileShader(shader);g.attachShader(program,shader);
- }
- g.linkProgram(program);
- if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
- g.useProgram(program);g.enable(g.DEPTH_TEST);
- const at=Object.fromEntries(['turn','view','fur'].map(name=>[name,g.getUniformLocation(program,name)]));
- // [body, face and clothes]
- const layers=[0,1].map(()=>{
-  const layer={set:g.createVertexArray(),vertices:g.createBuffer(),indices:g.createBuffer(),size:0,from:null};
-  g.bindVertexArray(layer.set);
-  g.bindBuffer(g.ARRAY_BUFFER,layer.vertices);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,layer.indices);
-  for(const i of [0,1,2])g.enableVertexAttribArray(i);
-  g.vertexAttribPointer(0,3,g.FLOAT,false,STRIDE,0);
-  g.vertexAttribPointer(1,3,g.SHORT,true,STRIDE,12);
-  g.vertexAttribPointer(2,4,g.UNSIGNED_BYTE,true,STRIDE,20);
-  return layer;
- });
- function fill(layer,data){
-  if(layer.from===data)return;
-  layer.from=data;layer.size=data.indices.byteLength/4;
-  g.bindVertexArray(layer.set);
-  g.bindBuffer(g.ARRAY_BUFFER,layer.vertices);g.bufferData(g.ARRAY_BUFFER,data.vertices,g.STATIC_DRAW);
-  g.bufferData(g.ELEMENT_ARRAY_BUFFER,data.indices,g.STATIC_DRAW);
- }
- function render(){
-  const w=canvas.width,h=canvas.height,s=min(w,h)/252;
-  if(!s)return;
-  g.viewport(0,0,w,h);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  g.uniform4f(at.turn,cos(yaw),sin(yaw),cos(pitch),sin(pitch));
-  g.uniform4f(at.view,2*s/w,2*s/h,eyeY,blink);
-  g.uniform3fv(at.fur,tint);
-  for(const layer of layers)if(layer.size){g.bindVertexArray(layer.set);g.drawElements(g.TRIANGLES,layer.size,g.UNSIGNED_INT,0)}
- }
+ const view=mascotView(canvas);
+ if(!view)return null;
+ const {PI,min,max,abs}=Math;
+ let {yaw,pitch}=FRONT,toYaw=yaw,toPitch=pitch,drag=null,frame=0,last=0,worn=a.face;
+ const life=mascotLife({show:()=>render(),may:()=>!document.hidden&&!drag&&!frame&&canvas.clientWidth&&!document.body.matches('.waiting,.leaving')});
+ function render(){view.draw({...life.pose,yaw:yaw+life.pose.yaw,pitch:pitch+life.pose.pitch})}
  new ResizeObserver(()=>{
   const d=min(2,devicePixelRatio*1.5),w=Math.round(canvas.clientWidth*d),h=Math.round(canvas.clientHeight*d);
   if(!w||!h||w===canvas.width&&h===canvas.height)return;
@@ -303,14 +232,14 @@ function viewer(){
  }
  canvas.onpointerdown=e=>{
   if(drag||e.button!==0)return;
-  canvas.setPointerCapture(e.pointerId);drag=e;
+  canvas.setPointerCapture(e.pointerId);drag=e;life.rest();
  };
  canvas.onpointermove=e=>{
   if(drag?.pointerId!==e.pointerId)return;
   const k=PI/min(canvas.clientWidth,canvas.clientHeight)*1.45;
   move((e.clientX-drag.clientX)*k,(e.clientY-drag.clientY)*k);drag=e;
  };
- canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(drag?.pointerId===e.pointerId)drag=null};
+ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(drag?.pointerId===e.pointerId){drag=null;if(!calm)life.start(a,{wait:1500})}};
  $('.front').onclick=faceUs;
  canvas.onkeydown=e=>{
   const step={ArrowLeft:[-.25,0],ArrowRight:[.25,0],ArrowUp:[0,-.25],ArrowDown:[0,.25]}[e.key];
@@ -318,31 +247,26 @@ function viewer(){
   e.preventDefault();
   if(step)move(...step);else faceUs();
  };
- (function wink(){
-  setTimeout(()=>{
-   if(!document.hidden&&!drag&&canvas.clientWidth){blink=.09;render();setTimeout(()=>{blink=1;render()},125)}
-   wink();
-  },3100+Math.random()*4700);
- })();
  return {
-  prepare:look=>Promise.all([body(look.shape),ask({type:'parts',profile:look},HERO)]),
-  show([skin,parts],look){
-   fill(layers[0],skin);fill(layers[1],parts);
-   eyeY=parts.eyeY;tint=palettes[look.color][1].slice(1).match(/../g).map(x=>parseInt(x,16)/255);
-   render();
+  prepare:look=>Promise.all([body(look.shape),...[look,{...look,face:1}].map(profile=>ask({type:'parts',profile},HERO))]),
+  show(ready,look){
+   view.dress(ready,look.color);render();
+   if(calm)return;
+   life.start(look,{wait:1100});
+   if(shown&&look.face!==worn)life.play(look.face===1?'joy':'grin'); // shows off the new face
+   worn=look.face;
   },
   portrait(turned,size){
-   const saved=[canvas.width,canvas.height,yaw,pitch,blink];
+   const saved=[canvas.width,canvas.height];
    canvas.width=canvas.height=size;
-   ({pitch}=FRONT);yaw=turned;blink=1;
-   render();
+   view.draw({...STILL,yaw:turned,pitch:FRONT.pitch});
    const image=canvas.toDataURL('image/png');
-   [canvas.width,canvas.height,yaw,pitch,blink]=saved;
+   [canvas.width,canvas.height]=saved;
    render();
    return image;
   },
   // The mascot goes back to the pose of its small picture before flying to it
-  settle(){toYaw=yaw-=Math.round((yaw-FRONT.yaw)/(2*PI))*2*PI;move(FRONT.yaw-toYaw,FRONT.pitch-toPitch)},
+  settle(){document.body.classList.add('leaving');life.rest();toYaw=yaw-=Math.round((yaw-FRONT.yaw)/(2*PI))*2*PI;move(FRONT.yaw-toYaw,FRONT.pitch-toPitch)},
  };
 }
 
@@ -353,11 +277,32 @@ function flight(spot){
  const box=mascot.getBoundingClientRect(),size=Math.min(box.width,box.height)||1;
  return `translate(${spot.x-box.left-box.width/2}px,${spot.y-box.top-box.height/2}px) scale(${spot.size/size})`;
 }
-const quiet=()=>all('header,.sky,.front,.hint,.rename');
+// The sky spreads in a soft circle from the small mascot over the settings, and the stars fly from the big one to their places
+function spread(spot){
+ const back=$('.back'),sky=$('.sky'),box=mascot.getBoundingClientRect();
+ const x=box.left+box.width/2,y=box.top+box.height/2,easing='cubic-bezier(.16,.8,.3,1)';
+ back.animate({opacity:[0,1]},{duration:REACH?450:900,easing:'ease-out'});
+ if(REACH){
+  back.style.setProperty('--from',`${spot?.x??x}px ${spot?.y??y}px`);
+  back.classList.add('reaching');
+  const done=()=>back.classList.remove('reaching');
+  back.animate({'--reach':['0px','1250px']},{duration:1400,easing:'cubic-bezier(.45,0,.4,1)'}).finished.then(done,done);
+ }
+ const stars=all('.stars i').map(el=>({el,own:el.getBoundingClientRect()}));
+ for(const {el,own} of stars){
+  const dx=x-own.left-own.width/2,dy=y-own.top-own.height/2;
+  el.animate({transform:[`translate(${dx*.75}px,${dy*.75}px) scale(.3)`,'none'],opacity:[0,+el.style.opacity]},{duration:1350,delay:200+Math.hypot(dx,dy)*.45,easing,fill:'backwards'});
+ }
+ ['::before','::after'].forEach((pseudoElement,i)=>sky.animate({opacity:[0,i?.5:1],scale:[.45,1]},{duration:1300,delay:250,easing,fill:'backwards',pseudoElement}));
+}
+// Older phones can't move the edge of the circle: there the sky only fades in
+const REACH=(()=>{try{CSS.registerProperty({name:'--reach',syntax:'<length>',inherits:false,initialValue:'0px'});return true}catch{return false}})();
+const quiet=()=>all('header,.front,.hint,.rename');
 function enter(spot){
  showChosen();
  if(!calm){
   const easing='cubic-bezier(.32,.72,0,1)';
+  spread(spot);
   mascot.animate({transform:[flight(spot),'none']},{duration:560,easing});
   $('.sheet').animate({transform:['translateY(100%)','none']},{duration:520,easing,fill:'backwards',delay:40});
   for(const el of quiet())el.animate({opacity:[0,getComputedStyle(el).opacity]},{duration:320,delay:180,easing:'ease-out',fill:'backwards'});
@@ -369,9 +314,10 @@ function leave(spot){
  if(calm)return;
  const options={duration:300,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'};
  figure.settle?.();
+ $('.back').animate({opacity:0},{duration:340,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
  mascot.animate({transform:['none',flight(spot)]},options);
  $('.sheet').animate({transform:['none','translateY(100%)']},options);
- for(const el of quiet())el.animate({opacity:0},{...options,duration:140});
+ for(const el of [$('.sky'),...quiet()])el.animate({opacity:0},{...options,duration:140});
 }
 
 /* ---- Controls ---- */

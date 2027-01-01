@@ -378,9 +378,9 @@ function solid(s,c,small,worn){
 
 /* ---- 3D geometry ---- */
 // One vertex is 24 bytes: position (3 floats), normal (3 shorts and a spare one), colour and kind (4 bytes).
-// Kinds: 0 smooth, 1 fur at the root, 2 fur at the tip, 3 an eye, which blinks. Fur keeps only its brightness,
+// Kinds: 0 smooth, 1 fur at the root, 2 fur at the tip, 3 an open eye, 4 a closed eye or a brow, 5 the mouth. Fur keeps only its brightness,
 // the colour itself is given when drawing, so another colour needs no new body.
-const STRIDE=24,KIND=80,SHADE=200;
+const STRIDE=24,KIND=50,SHADE=200;
 function vertices(count){
  const buffer=new ArrayBuffer(count*STRIDE),place=new Float32Array(buffer),normal=new Int16Array(buffer),paint=new Uint8Array(buffer);
  let at=0;
@@ -456,15 +456,18 @@ function buildParts({shape:s,color,face,hat,item,extra}){
  const Z=surface(22,eyeY)+6,Y=eyeY,M=surface(0,Y+14)+7;
  for(let x of [-22,22]){
  if(face===1||face===4||face===2&&x>0){
- tube(ink,2.4,t=>[x+16*t-8,Y+(face===4?5:-5)*sin(t*PI),Z+2]);
+ kind=4; tube(ink,2.4,t=>[x+16*t-8,Y+(face===4?5:-5)*sin(t*PI),Z+2]);
  }else{
- kind=3;ball('#1c162e',x,Y,Z,8.5,11,6);ball('#fffefe',x-2.7,Y-4,Z+5.4,2.35);ball('#afa7df',x+3,Y+4,Z+5.2,1.1);kind=0;
+ kind=3;ball('#1c162e',x,Y,Z,8.5,11,6);ball('#fffefe',x-2.7,Y-4,Z+5.4,2.35);ball('#afa7df',x+3,Y+4,Z+5.2,1.1);
  }
+ kind=4;
  if(face===3||face===5)tube(ink,1.55,t=>[x-7+14*t,Y-16-3*sin(PI*t)+(face===5?3*t:0),Z+1])
  }
+ kind=5;
  if(face===3)ball(ink,0,Y+22,M,5,7,3);
  else if(face===1){ball(ink,0,Y+17,M,11,8,4);ball(pinkfelt,0,Y+21,M+3,7,3,2)}
  else tube(ink,2.1,t=>[(t-.5)*(face===4?10:19),Y+12+sin(PI*t)*(face===4?2:5)-(face===2||face===5?4*t:0),M]);
+ kind=0;
  if(hat){
  origin=[0,bodies[s][2]-106+([2,3,5].includes(s)?13:-3),0];roll=hat===5?0:-.12;
  if(hat===6||hat===8)origin=[0,Y-24,surface(22,Y-24)+6];

@@ -63,14 +63,61 @@ function drawSide(){
 }
 setTimeout(drawSide,2500);
 
+// The living mascot. One canvas, drawn by a worker, lies over the picture of the mascot: on the home screen and in
+// an empty chat, and in the side menu while it is open. Where a phone can't do that, the picture stays.
+const ALIVE_ROOM=1.25; // the canvas is wider than the picture, so that the mascot can hop; the same number is in orbit-live.js
+let alive=null,lostTimes=0,aliveOff=matchMedia('(prefers-reduced-motion: reduce)').matches||!HTMLCanvasElement.prototype.transferControlToOffscreen;
+function wakeMascot(){
+ const canvas=document.createElement('canvas'),worker=new Worker('orbit-live.js');
+ canvas.className='alive';canvas.setAttribute('aria-hidden','true');
+ const own=alive={canvas,worker,look:'',spot:null,where:'',drawn:false};
+ worker.onmessage=({data})=>{
+  if(own!==alive)return;
+  if(data==='may')worker.postMessage({type:'seen',seen:mascotSeen()});
+  else if(data==='drawn'){own.drawn=true;own.spot?.classList.add('living')}
+  else sleepMascot(data==='lost'&&lostTimes++<3);
+ };
+ worker.onerror=()=>sleepMascot(false);
+ const offscreen=canvas.transferControlToOffscreen();
+ worker.postMessage({type:'canvas',canvas:offscreen},[offscreen]);
+}
+function sleepMascot(again){ // no 3D here, or the phone has taken it away for a while
+ alive?.spot?.classList.remove('living');
+ alive?.worker.terminate();alive?.canvas.remove();
+ alive=null;aliveOff=!again;
+}
+const mascotSeen=()=>!document.hidden&&!orbitDialog&&alive.spot?.isConnected&&(!sheet.open||sheet.contains(alive.spot));
+function placeMascot(){
+ if(aliveOff||!S.assistant.orbit||locked)return;
+ const inMenu=sheet.open&&sheet.querySelector('.talker.speaking .talker-face');
+ const spot=inMenu||page.querySelector('.mascot .cloud'),picture=spot?.querySelector('img');
+ if(!picture)return;
+ if(!alive)wakeMascot();
+ const size=Math.round(Math.min(picture.offsetWidth,picture.offsetHeight)*ALIVE_ROOM);
+ if(!size)return;
+ const look=sideOf(S.assistant.orbit.profile),where=[inMenu?'menu':'page',size,look].join();
+ if(alive.spot===spot&&alive.where===where)return;
+ const {canvas,worker}=alive,same=alive.where===where&&alive.drawn&&!inMenu;
+ alive.spot?.classList.remove('living');
+ canvas.style.cssText=`width:${size}px;height:${size}px;left:${picture.offsetLeft+(picture.offsetWidth-size)/2}px;top:${picture.offsetTop+(picture.offsetHeight-size)/2}px`;
+ spot.append(canvas);
+ alive.spot=spot;alive.where=where;
+ if(same){spot.classList.add('living');return} // the screen was drawn anew, the mascot goes on
+ alive.drawn=false;
+ if(alive.look!==look){alive.look=look;worker.postMessage({type:'dress',profile:S.assistant.orbit.profile})}
+ worker.postMessage({type:'place',size:size*Math.min(3,Math.ceil(devicePixelRatio)),
+  ...inMenu?{turned:.52,turns:[-.5,.1],scene:Math.random()<.5?'joy':'grin'}:{turned:-.32,turns:[-.12,.6],scene:'explore',explores:true}});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!alive)placeMascot()});
+
 // The mascot editor is a page of its own in a frame. Settings prepare it in advance, so it opens at once.
 let orbitDialog,nextOrbit;
 function makeOrbit(firstRun){
  const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
  dialog.setAttribute('aria-label','Настройка маскота');
- dialog.style.cssText='box-sizing:border-box;width:min(100%,430px);height:min(100dvh,920px);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;background:#1d193a;overflow:hidden';
+ dialog.style.cssText='box-sizing:border-box;width:min(100%,430px);height:min(100dvh,920px);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;overflow:hidden;background:'+(firstRun?'#1d193a':'none');
  frame.title='Настройка маскота';
- frame.style.cssText='display:block;width:100%;height:100%;border:0';
+ frame.style.cssText='display:block;width:100%;height:100%;border:0;color-scheme:light'; // the same as in the frame, or it is not see-through
  frame.src='orbit.html';
  // The frame takes the whole screen and keeps clear of the notch and the home bar itself; the phone may report them late
  const edges=document.createElement('i');
@@ -88,18 +135,23 @@ function makeOrbit(firstRun){
   sent=look;
   post('orbit-profile',{profile:orbit?.profile,portrait:orbit?.portrait,name:firstRun?'':name,firstRun});
  }
+ const fade=(from,to,duration)=>dialog.animate({opacity:[from,to]},{duration,fill:'forwards',pseudoElement:'::backdrop'});
  // Where the small mascot is, seen from the frame: in the settings, or on the home screen after the first run
+ const smallMascot=()=>(sheet.open?sheet:page).querySelector('.settings-row .cloud img,.orbit-art .cloud img');
  function spot(){
-  const small=(sheet.open?sheet:page).querySelector('.settings-row .cloud img,.orbit-art .cloud img');
+  const small=smallMascot();
   if(!small)return null;
   const box=small.getBoundingClientRect(),own=frame.getBoundingClientRect();
   return {x:box.left+box.width/2-own.left,y:box.top+box.height/2-own.top,size:Math.min(box.width,box.height)};
  }
- function enter(){dress();post('orbit-insets',insets());post('orbit-enter',{spot:firstRun?null:spot()})}
+ function enter(){
+  dress();post('orbit-insets',insets());post('orbit-enter',{spot:firstRun?null:spot()});
+  if(!firstRun&&!calm)smallMascot()?.animate({opacity:0},{duration:60,fill:'forwards'}); // it has flown into the editor
+ }
  function open(){
   orbitDialog=dialog;
   dialog.showModal();
-  if(!calm)dialog.animate({opacity:[0,1]},{duration:firstRun?0:200,easing:'ease-out'});
+  if(!calm)fade(0,1,620);
   if(ready)enter();
  }
  function leave(){
@@ -107,8 +159,11 @@ function makeOrbit(firstRun){
   leaving=true;
   if(calm)return dialog.close();
   post('orbit-leave',{spot:spot()});
+  fade(1,0,340);
+  smallMascot()?.animate({opacity:0},{fill:'forwards'}); // saving draws a new one
   const end=()=>dialog.close();
-  dialog.animate({opacity:[1,0]},{duration:170,delay:170,fill:'forwards',easing:'ease-in'}).finished.then(end,end);
+  setTimeout(()=>smallMascot()?.getAnimations().forEach(x=>x.cancel()),290); // it is back in its place
+  dialog.animate({opacity:[1,0]},{duration:90,delay:300,fill:'forwards'}).finished.then(end,end);
  }
  function keep(data){
   if(leaving||typeof data.profile?.name!=='string'||!data.profile.name.trim()||!validOrbitPortrait(data.portrait))return;
@@ -668,6 +723,8 @@ function draw(){
  fitDraft();
  if(tab==='chat'&&!r)$('main').scrollTop=$('main').scrollHeight;
  if(finding)markFound();
+ if(alive)placeMascot();
+ else if(!aliveOff)setTimeout(placeMascot,900);
 }
 
 function task(text,projectId=null){
@@ -1019,7 +1076,8 @@ function paintDrawer(value){
  stage.style.setProperty('--drawer-scale',1-.1*progress);
  stage.style.setProperty('--drawer-radius',24*progress+'px');
  stage.style.setProperty('--drawer-offset',(-.18*sheet.offsetWidth*(1-progress))+'px');
- if(progress>.9)sheet.querySelector('.talker')?.classList.add('speaking');
+ const talking=sheet.querySelector('.talker:not(.speaking)');
+ if(progress>.9&&talking){talking.classList.add('speaking');placeMascot()}
 }
 // What the mascot says when the menu opens: about the records, the time of day, or just so
 let lastPhrases=[];
@@ -1056,7 +1114,7 @@ function phrase(){
 function talker(){
  const {assistant}=S,ready=assistant.orbit&&sideReady();
  if(!sideReady())setTimeout(drawSide,1200);
- return `<header class="talker" style="--fur:${ready?side.tint:ASSISTANT_COLORS[assistant.color]}"><img class="${ready?'':'mirrored'}" src="${ready?side.src:orbitAvatar(assistant)}" alt="" draggable="false">
+ return `<header class="talker" style="--fur:${ready?side.tint:ASSISTANT_COLORS[assistant.color]}"><span class="talker-face"><img class="${ready?'':'mirrored'}" src="${ready?side.src:orbitAvatar(assistant)}" alt="" draggable="false"></span>
  <div class="say"><span class="say-shape" aria-hidden="true"><b></b><b></b><b></b></span><h2>${esc(assistant.name)}</h2><p>${phrase().split(' ').map((word,i)=>`<span style="--i:${i}">${word}</span>`).join(' ')}</p></div></header>`;
 }
 function closeSheet(){
@@ -1125,7 +1183,7 @@ stage.addEventListener('click',e=>{
  if(suppressDrawerClick&&e.isTrusted){suppressDrawerClick=false;e.preventDefault();e.stopPropagation()}
 },true);
 shade.onclick=()=>settleDrawer(0);
-window.addEventListener('resize',()=>{if(drawerOpen())paintDrawer(drawerProgress)});
+window.addEventListener('resize',()=>{if(drawerOpen())paintDrawer(drawerProgress);if(alive)placeMascot()});
 function sidebar(interactive=false){
  if(drawerOpen()){if(!interactive)settleDrawer(1);return}
  const links={home:['Главная','home'],notes:groups.notes,tasks:groups.tasks,projects:groups.projects};
@@ -1149,7 +1207,7 @@ function sidebar(interactive=false){
  words.style.width=Math.ceil(Math.max(...[...words.children].map(x=>x.getBoundingClientRect().right))-left)+1+'px';
  if(!interactive)settleDrawer(1);
 }
-sheet.addEventListener('close',prepareOrbit);
+sheet.addEventListener('close',()=>{prepareOrbit();if(alive)placeMascot()});
 sheet.addEventListener('click',e=>{
  if(e.target!==sheet||drawerOpen())return;
  const box=sheet.getBoundingClientRect();
