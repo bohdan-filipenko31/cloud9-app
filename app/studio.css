@@ -152,19 +152,11 @@ audio{width:100%;height:45px}
 
 
 /* Assistant profile and first-run conversation. */
-.assistant-trigger{position:relative;flex:none;flex-direction:column;gap:3px;padding:0;background:transparent}
-.assistant-edit{
-  position:absolute;right:0;bottom:0;display:grid;place-items:center;width:30px;height:30px;
-  background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:0 2px 6px var(--shadow);
-}
-.assistant-edit svg{width:15px;height:15px}
-.day .assistant-edit{bottom:18px;width:25px;height:25px}
-.assistant-label{max-width:96px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.welcome .assistant-trigger{background:transparent;padding:0;margin:0 0 14px}
-.welcome .assistant-trigger .cloud{margin-bottom:0}
+.mascot{position:relative;flex:none;display:flex;align-items:center;justify-content:center}
+.welcome .mascot{margin:0 0 14px}
+.welcome .mascot .cloud{margin-bottom:0}
 .reply .cloud{width:34px}
 .ask>span:not(.cloud){flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}
-.assistant-trigger:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 
 #chat{-webkit-tap-highlight-color:transparent;transition:box-shadow .16s ease,background .16s ease}
 #chat textarea:focus,#chat textarea:focus-visible{outline:none;box-shadow:none;background:transparent}
@@ -250,11 +242,10 @@ mark.on{background:#ff9f45}
 .home-screen header{min-height:48px}
 .home-screen #chat .green{color:#202238;background:var(--send)}
 .dashboard{padding:0 3px 14px}
-.orbit-art{height:clamp(104px,15vh,146px);position:relative;display:grid;place-items:center}
-.orbit-art .assistant-trigger{height:100%;aspect-ratio:1}
+.orbit-art{height:clamp(104px,15vh,146px);position:relative;display:grid;grid-template-rows:100%;place-items:center}
+.orbit-art .mascot{height:100%;min-width:0;min-height:0;aspect-ratio:1}
 .orbit-art .cloud{width:100%;background:radial-gradient(circle,color-mix(in srgb,var(--assistant-bg) 65%,transparent),transparent 71%)}
 .orbit-art img{width:96%;height:96%;transform:rotate(9deg)}
-.orbit-art .assistant-edit{width:25px;height:25px}
 .orbit-art .sky{position:absolute;width:min(110%,420px);height:auto;color:var(--planet);stroke:none;pointer-events:none}
 .orbit-art .sky>path,.orbit-art ellipse{stroke-width:1}
 .orbit-art .space,:host([data-theme=dark]) .sky>path,:host([data-theme=dark]) .sky>circle{display:none}

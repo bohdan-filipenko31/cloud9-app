@@ -28,9 +28,8 @@ const icons={
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const btn=(a,label,k,cls='')=>`<button data-act="${a}" class="${cls}" aria-label="${label}">${icon(k)}</button>`;
 const cloud=(assistant=S.assistant)=>`<span class="cloud" style="--assistant-bg:${ASSISTANT_COLORS[assistant.color]}" aria-hidden="true"><img src="${orbitAvatar(assistant)}" alt="" width="52" height="52"></span>`;
-function assistantButton(showName=false){
- return `<button type="button" class="assistant-trigger" data-act="assistant-settings" aria-label="${t('assistantSettings')}">${cloud()}<span class="assistant-edit">${icon('edit')}</span>${showName?`<span class="assistant-label">${esc(S.assistant.name)}</span>`:''}</button>`;
-}
+// The mascot is changed only in the settings, here it is just a picture
+const mascot=()=>`<div class="mascot">${cloud()}</div>`;
 function orbitAvatar(assistant) {
   return assistant.orbit?.portrait || ASSISTANT_CHARACTERS[assistant.character];
 }
@@ -385,7 +384,7 @@ function home(){
 <g class="stars" fill="currentColor"><path d="M65 27q1 10 10 10-9 1-10 10-1-9-10-10 9 0 10-10M325 92q1 8 8 8-7 1-8 8-1-7-8-8 7 0 8-8"/><circle cx="98" cy="116" r="1.7"/><circle cx="302" cy="22" r="2"/><circle cx="27" cy="63" r="1.5"/><circle cx="261" cy="112" r="2"/></g>
 <circle fill="#aa96e5" cx="326" cy="80" r="4"/><circle fill="#a5cb76" cx="36" cy="99" r="5"/>
 <g class="space"><ellipse transform="rotate(-16 196 70)" cx="196" cy="70" rx="152" ry="33" stroke="#ada2e3" opacity=".55" fill="none"/><circle cx="335" cy="26" r="3" fill="#e1d5ff"/><circle fill="#f3edfe" cx="101" cy="15" r="1.6"/><circle fill="#e1d5ff" cx="19" cy="27" r="1"/><circle fill="#c7ed98" cx="67" cy="119" r="2.7"/></g>
-</svg>${assistantButton()}</div>
+</svg>${mascot()}</div>
  <h1>${esc(greeting())}</h1>
  <p class="home-date">${date} · ${tasks.length?'Осталось дел: '+tasks.length:'На связи '+esc(S.assistant.name)}</p>
  <button class="dictate" data-act="voice">${icon('wave')}Диктовать</button>
@@ -410,7 +409,7 @@ function chat(){
  return `<header class="${title&&chatFind!==null?'chat-find':''}">${header}</header><main>${history.length?history.map(m=>{
  const r=find(m.id);
  return `<div class="bubble">${esc(m.text)}</div><div class="reply">${cloud()}${unsavedStudio?'Есть несохранённые изменения':r?'Сохранено':'Запись недоступна'}</div>${r?row(r)+(r.kind==='projects'?children(r.x.id).map(taskLine).join(''):''):''}`;
- }).join(''):`<div class="welcome">${assistantButton()}<h1>${esc(t('assistantWelcome')(S.assistant.name))}</h1><p>${t('assistantHelp')}</p><button data-example="Проект «Новый сайт». Завтра подготовить макеты, а в пятницу в 15:00 созвониться с командой">${icon('folder')}Создать проект с задачами</button><button data-example="Задача: купить кофе завтра">${icon('check')}Добавить задачу</button></div>`}</main>`;
+ }).join(''):`<div class="welcome">${mascot()}<h1>${esc(t('assistantWelcome')(S.assistant.name))}</h1><p>${t('assistantHelp')}</p><button data-example="Проект «Новый сайт». Завтра подготовить макеты, а в пятницу в 15:00 созвониться с командой">${icon('folder')}Создать проект с задачами</button><button data-example="Задача: купить кофе завтра">${icon('check')}Добавить задачу</button></div>`}</main>`;
 }
 function projectChats(id){
  const chats=conversations().filter(c=>c.projectId===id);

@@ -48,7 +48,8 @@ await click('[data-act=menu]');await click('[data-act=studio-settings]');await c
 assertSize.equal((await stored()).theme,'light');
 await click('[data-act=close]');await p.locator('.studio-settings').waitFor({state:'hidden'});
 assertSize.equal(await p.locator('.studio-stage>section').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(248, 248, 255)');
-await click('.dashboard [data-act=assistant-settings]');
+assertSize.equal(await p.locator('.dashboard [data-act=assistant-settings]').count(),0);
+await click('[data-act=menu]');await click('[data-act=studio-settings]');await click('.studio-settings [data-act=assistant-settings]');
 await editor.locator('.exit').waitFor({timeout:10000});
 assertSize.equal(await editor.locator('.rename input').inputValue(),'Нова');
 await editor.locator('.rename input').fill('Пикси');
