@@ -1,7 +1,7 @@
 // The living mascot of the home screen and the side menu. Runs in a worker and draws on a canvas that studio.js moves around.
-importScripts('orbit-shapes.js','orbit-view.js');
+importScripts('orbit-shapes.js','orbit-wear.js','orbit-view.js');
 const ROOM=1.25; // the same number is in studio.js
-let canvas,view,life,look,yaw=FRONT.yaw,asked=false,allowed=false;
+let canvas,view,life,look,yaw=FRONT.yaw,asked=false,allowed=false,ready=null,changes=0,placing=null;
 function show(pose){view.draw({...pose,yaw:yaw+pose.yaw,pitch:FRONT.pitch+pose.pitch})}
 // The page knows whether the mascot is seen: it is asked before every scene
 function may(){
@@ -19,9 +19,17 @@ const answers={
  },
  dress({profile}){
   look=profile;
-  view.dress([buildBody(look.shape),buildParts(look),buildParts({...look,face:1})],look.color);
+  const own=++changes;
+  ready=(async()=>{
+   const body=[skinOf(look.shape),buildParts(look),buildParts({...look,face:1})],worn=[];
+   for(const group of GROUPS)worn.push(look[group]?await outfit({shape:look.shape,group,id:look[group]}):null);
+   if(own===changes)view.dress(body,worn,look.color);
+  })();
  },
- place({turned,size,turns,scene,explores}){
+ async place({turned,size,turns,scene,explores}){
+  const own=placing={};
+  await ready;
+  if(own!==placing)return;
   life.stop();yaw=turned;
   if(canvas.width!==size)canvas.width=canvas.height=size;
   show(STILL);

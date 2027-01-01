@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../app/', import.meta.url));
 const preview = fileURLToPath(new URL('../preview/index.html', import.meta.url));
 const previewDir = fileURLToPath(new URL('../preview/', import.meta.url));
 const types = {
-  '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
   '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.woff2': 'font/woff2',

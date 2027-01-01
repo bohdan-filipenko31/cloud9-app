@@ -41,15 +41,18 @@ const FUR=['#b3a5f2','#6bd6b1','#7eb4fe','#ff996f','#fcc948','#f391b4','#acda55'
 // The mascot turned to the right, for the side menu. It can always be drawn again from the profile,
 // so it is kept apart from the records and never gets into backups.
 const SIDE_KEY='cloud9.mascot-side';
-const sideOf=profile=>JSON.stringify(['shape','color','face','hat','item','extra'].map(k=>profile?.[k]));
+const ART=2; // bump it when the mascot or its things look different: saved pictures are drawn anew then
+const lookOf=profile=>JSON.stringify(['shape','color','face','hat','item','extra'].map(k=>profile?.[k]));
+// The portrait comes back old with an old backup, its length tells that
+const sideOf=({profile,portrait})=>[lookOf(profile),ART,portrait?.length].join();
 let side,sideFrame;
 try{side=JSON.parse(localStorage.getItem(SIDE_KEY))}catch{}
-function keepSide(profile,data){
+function keepSide(orbit,data){
  if(!validOrbitPortrait(data.side)||!/^#[0-9a-f]{6}$/i.test(data.tint))return;
- side={of:sideOf(profile),src:data.side,tint:data.tint};
+ side={of:sideOf(orbit),src:data.side,tint:data.tint};
  try{localStorage.setItem(SIDE_KEY,JSON.stringify(side))}catch{} // no room: it is drawn again next time
 }
-const sideReady=()=>!S.assistant.orbit||side?.of===sideOf(S.assistant.orbit.profile)&&validOrbitPortrait(side.src);
+const sideReady=()=>!S.assistant.orbit||side?.of===sideOf(S.assistant.orbit)&&validOrbitPortrait(side.src);
 function drawSide(){
  if(sideReady()||sideFrame||orbitDialog?.open)return;
  const profile=S.assistant.orbit.profile,frame=sideFrame=document.createElement('iframe');
@@ -60,10 +63,22 @@ function drawSide(){
  function receive({origin,source,data}){
   if(origin!==location.origin||source!==frame.contentWindow)return;
   if(data?.type==='orbit-ready')source.postMessage({type:'orbit-turn',profile},location.origin);
-  if(data?.type==='orbit-side'){keepSide(profile,data);stop()}
+  if(data?.type==='orbit-side'){stop();renew(profile,data)}
  }
  window.addEventListener('message',receive);
  document.body.append(frame);
+}
+// The portrait is drawn together with the side picture
+function renew(profile,data){
+ const orbit=S.assistant.orbit;
+ if(lookOf(orbit?.profile)!==lookOf(profile)||!validOrbitPortrait(data.side))return; // changed in the meantime, or not all of it could be drawn
+ if(validOrbitPortrait(data.portrait)&&data.portrait!==orbit.portrait){
+  const previous=S.assistant;
+  S.assistant={...previous,orbit:{...orbit,portrait:data.portrait}};
+  if(save(true))document.querySelectorAll('.cloud img').forEach(img=>{if(img.src===orbit.portrait)img.src=data.portrait});
+  else S.assistant=previous;
+ }
+ keepSide(S.assistant.orbit,data);
 }
 setTimeout(drawSide,2500);
 
@@ -99,7 +114,7 @@ function placeMascot(){
  if(!alive)wakeMascot();
  const size=Math.round(Math.min(picture.offsetWidth,picture.offsetHeight)*ALIVE_ROOM);
  if(!size)return;
- const look=sideOf(S.assistant.orbit.profile),where=[inMenu?'menu':'page',size,look].join();
+ const look=lookOf(S.assistant.orbit.profile),where=[inMenu?'menu':'page',size,look].join();
  if(alive.spot===spot&&alive.where===where)return;
  const {canvas,worker}=alive,same=alive.where===where&&alive.drawn&&!inMenu;
  alive.spot?.classList.remove('living');
@@ -178,7 +193,7 @@ function makeOrbit(firstRun){
    orbit:{profile:data.profile,portrait:data.portrait},
   };
   if(!save(true)){S.assistant=previous;post('orbit-save-failed');return}
-  keepSide(data.profile,data);
+  keepSide(data,data);
   if(firstRun)navigate('home');else draw();
   const row=sheet.open&&sheet.querySelector('[data-act=assistant-settings]');
   if(row){row.querySelector('small').textContent=S.assistant.name;row.querySelector('.cloud').outerHTML=cloud()}

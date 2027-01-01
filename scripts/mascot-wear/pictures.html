@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pictures of what the mascot wears</title>
+<style>body{margin:0;background:#45416f;color:#fff;font:13px system-ui}#row{display:flex;flex-wrap:wrap;gap:8px;padding:12px}#row figure{margin:0;width:150px;text-align:center}#row img{width:150px;height:138px;object-fit:contain}#look{display:block;width:100vw}</style></head>
+<body><div id="row"></div>
+<script src="orbit-shapes.js"></script><script src="orbit-wear.js"></script><script src="orbit-view.js"></script>
+<script>
+const WIDE=76*4,HIGH=70*4,canvas=document.createElement('canvas'),view=mascotView(canvas);
+// The cape is worth seeing from behind, on the button only
+const VIEWS={'extra-5':{yaw:2.75}};
+// These two are far apart on the mascot: on the button they come together. The drawing for old phones has pictures of its own, -flat
+const CLOSE={'extra-6':{only:['right'],glow:'#ff6f9bd8'},'extra-8':{near:{first:spot(-12,-7,6),second:spot(17,-15,0),third:spot(14,13,8),fourth:spot(-13,20,2)}}};
+// These go round the body: for the drawing the part in front of it is a picture too, the whole thing then lies behind the body
+const ROUND=['extra-1','extra-2','extra-5','extra-7'];
+function inFront(thing,yaw,pitch){
+ const {f}=bodyOf(0),F=new Float32Array(thing.vertices),I=new Uint32Array(thing.indices),c=Math.cos(yaw),s=Math.sin(yaw),C=Math.cos(pitch),S=Math.sin(pitch),to=[-C*s,-S,C*c],seen=new Map();
+ const open=i=>{
+  if(seen.has(i))return seen.get(i);
+  const p=[F[6*i],F[6*i+1],F[6*i+2]];let ok=p[0]*to[0]+p[1]*to[1]+p[2]*to[2]>0;
+  for(let t=3;ok&&t<150;t+=3)ok=f(p[0]+to[0]*t,p[1]+to[1]*t,p[2]+to[2]*t)>-1;
+  seen.set(i,ok);return ok;
+ };
+ const keep=(from,to)=>{const list=[];for(let k=from;k<to;k+=3)if(open(I[k])&&open(I[k+1])&&open(I[k+2]))list.push(I[k],I[k+1],I[k+2]);return list};
+ const solid=keep(0,thing.solid),hair=keep(thing.solid,thing.solid+thing.hair);
+ return {...thing,indices:new Uint32Array([...solid,...hair]).buffer,solid:solid.length,hair:hair.length};
+}
+const still=(yaw,pitch)=>({...STILL,yaw,pitch});
+function bounds(thing,yaw,pitch){
+ const F=new Float32Array(thing.vertices),I=new Uint32Array(thing.indices),c=Math.cos(yaw),s=Math.sin(yaw),C=Math.cos(pitch),S=Math.sin(pitch);let [l,t,r,b]=[1e9,1e9,-1e9,-1e9];
+ for(const i of I){const x=F[6*i],y=F[6*i+1],z=F[6*i+2],u=c*x+s*z,v=C*y+S*(c*z-s*x);l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v)}
+ return [l,t,r,b];
+}
+// Draws a thing alone so that it fills a picture of w × h
+async function alone(group,id,w,h,{yaw=-.41,pitch=.21,shape=0,zoom=2,only,near,glow,front}={}){
+ let thing=await outfit({shape,group,id});if(!thing)return null;
+ if(only||near){
+  const model=models.get(group+'-'+id),parts=only?model.parts.map(part=>({...part,fit:only})):model.parts;
+  thing=fitted({...model,parts},near||FITS[group][id](bodyOf(shape)));thing.fur=new ArrayBuffer(0);
+ }
+ if(front)thing=inFront(thing,yaw,pitch);
+ const [l,t,r,b]=bounds(thing,yaw,pitch),k=Math.min(w/(r-l),h/(b-t))*.96,x=(l+r)/2,y=(t+b)/2;zoom=Math.min(zoom,4000/252/k);const size=Math.ceil(252*k*zoom); // a canvas can't be larger than that everywhere
+ canvas.width=canvas.height=size;
+ view.dressAlone(thing);view.draw(still(yaw,pitch));
+ const out=document.createElement('canvas');out.width=w;out.height=h;
+ const q=out.getContext('2d');q.imageSmoothingQuality='high';
+ if(glow){const g=q.createRadialGradient(0,0,0,0,0,w*.46);g.addColorStop(0,glow);g.addColorStop(.35,glow);g.addColorStop(1,glow.slice(0,7)+'00');q.save();q.translate(w/2,h/2);q.scale(1,h/w);q.fillStyle=g;q.fillRect(-w/2,-w/2,w,w);q.restore()}
+ q.drawImage(canvas,size/2+(x-w/2/k)*k*zoom,size/2+(y+10-h/2/k)*k*zoom,w*zoom,h*zoom,0,0,w,h);
+ return {out,box:[x-w/2/k,y-h/2/k,w/k,h/k].map(v=>+v.toFixed(2))};
+}
+async function pictures(names){
+ const places=await fetch('wear/pictures.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+ for(const name of names||GROUPS.flatMap(group=>[1,2,3,4,5,6,7,8].map(id=>group+'-'+id))){
+  const [group,id]=name.split('-'),made=await alone(group,+id,WIDE,HIGH),button=CLOSE[name]||VIEWS[name];if(!made)continue;
+  const keep=async(file,{out})=>{const blob=await new Promise(done=>out.toBlob(done,'image/webp',.86));await fetch(`wear/${file}.webp`,{method:'PUT',body:blob});return blob};
+  places[name]=button?[...made.box,name+'-flat']:made.box;
+  if(button)await keep(name+'-flat',made);
+  if(ROUND.includes(name)){const part=await alone(group,+id,WIDE,HIGH,{front:true});places[name+'-front']=part.box;await keep(name+'-front',part)}
+  const blob=await keep(name,button?await alone(group,+id,WIDE,HIGH,button):made);
+  const figure=document.createElement('figure');figure.innerHTML=`<img src="${URL.createObjectURL(blob)}">${name}, ${(blob.size/1024).toFixed(0)} KB`;document.querySelector('#row').append(figure);
+ }
+ const sorted=Object.fromEntries(Object.entries(places).sort((a,b)=>GROUPS.indexOf(a[0].split('-')[0])-GROUPS.indexOf(b[0].split('-')[0])||a[0].localeCompare(b[0])));
+ await fetch('wear/pictures.json',{method:'PUT',body:JSON.stringify(sorted)});
+ document.title='done';
+}
+async function look(list,columns=4,size=330){
+ const out=document.createElement('canvas');out.id='look';out.width=columns*size;out.height=Math.ceil(list.length/columns)*size;
+ const q=out.getContext('2d');q.imageSmoothingQuality='high';
+ for(const [i,{shape=1,color=6,face=0,hat=0,item=0,extra=0,yaw=FRONT.yaw,pitch=FRONT.pitch,alone:single,zoom,at=[0,0]}] of list.entries()){
+  const x=i%columns*size,y=Math.floor(i/columns)*size;
+  if(single){const [group,id]=hat?['hat',hat]:item?['item',item]:['extra',extra],made=await alone(group,id,size,size,{yaw,pitch});if(made)q.drawImage(made.out,x,y);continue}
+  const profile={shape,color,face,hat,item,extra},worn=[];
+  for(const group of GROUPS)worn.push(profile[group]?await outfit({shape,group,id:profile[group]}):null);
+  const big=zoom||1;canvas.width=canvas.height=size*2*big;
+  view.dress([skinOf(shape),buildParts(profile),buildParts({...profile,face:1})],worn,color);view.draw(still(yaw,pitch));
+  const s=size*2,o=(big-1)*size;q.drawImage(canvas,o+at[0]*size*2*big/252,o+at[1]*size*2*big/252,s,s,x,y,size,size);
+ }
+ document.querySelector('#look')?.remove();document.body.prepend(out);return list.length;
+}
+if(!location.search.includes('look'))pictures();
+</script></body></html>

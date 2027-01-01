@@ -28,7 +28,7 @@ const canDrawApart=(()=>{try{return !!new OffscreenCanvas(1,1).getContext('2d')}
 let worker,queue=[],current;
 try{
  worker=new Worker('orbit-shapes.js');
- worker.onmessage=({data})=>finish(data);
+ worker.onmessage=({data})=>data?.failed?runHere(current):finish(data);
  worker.onerror=()=>{worker=null;if(current)runHere(current)};
 }catch{}
 function ask(job,level){
@@ -39,10 +39,10 @@ function next(){
  current=queue.reduce((best,job)=>job.level<best.level?job:best);
  queue=queue.filter(job=>job!==current);
  const {level,done,...data}=current;
- if(worker&&(canDrawApart||data.type==='body'||data.type==='parts'))worker.postMessage(data);
+ if(worker&&(canDrawApart||data.type!=='solid'))worker.postMessage(data);
  else runHere(current);
 }
-function runHere(job){setTimeout(async()=>finish(await jobs[job.type](job)))} // a pause between jobs keeps taps working
+function runHere(job){setTimeout(async()=>{let made=null;try{made=await jobs[job.type](job)}catch(e){console.warn(e)}finish(made)})} // a pause between jobs keeps taps working
 function finish(result){
  const {done}=current;current=null;
  done(result);next();
@@ -89,44 +89,45 @@ function portraitOf({shape:s,face},body,{behind='',onFace='',over='',mini=true}=
  <g transform="translate(${Math.round(sideways*depth[s]*.76)} ${s===2?18:s===10?11:6})">
  ${pair(round(70,113,13,6,'url(#cheek)')+round(67,110,1.3,1.3,'#ffffffbf')+round(71,112,1,1,'#ffffffb0'))}${faces[face]}${onFace}</g>${over}</svg>`;
 }
-// Without WebGL 2 the big mascot is a drawing too
+// Without WebGL 2 the big mascot is a drawing too: the pictures of the buttons lie on it, pictures.json knows where
+let places;
 async function flatMascot(o){
- const {shape:s,color,hat,item,extra}=o,faceX=Math.round(sideways*depth[s]*.76);
- const wear=(group,id,tint)=>picture({type:'model',group,id,...tint&&{tint}},HERO).ready;
- const at=(x,y,html,turned=0)=>`<g transform="translate(${x} ${y}) rotate(${turned})">${html}</g>`;
+ const {shape:s,color,hat,item,extra}=o;
+ places??=await(await fetch('wear/pictures.json')).json();
+ const put=(name,x,y,wide=1)=>{
+  if(!places[name])return '';
+  const [left,top,width,height,file=name]=places[name];
+  return `<image x="${left*wide+x}" y="${top+y}" width="${width*wide}" height="${height}" preserveAspectRatio="none" href="wear/${file}.webp"/>`;
+ };
  const body=await picture({type:'solid',shape:s,color,worn:{cap:!!hat&&hat!==6,item:!!item,scarf:extra===2}},HERO).ready;
- const decor=extra?at(100,extra===1?100:s===10&&extra!==6?86:extra===7?116:100,await wear(4,extra)):'';
- const behind=extra===4||extra===5?decor:extra===7?at(100,116,await wear(4,9)):'';
- let over=extra===1||extra===4||extra===5?'':decor;
- if(hat)over+=at(100+faceX*.29,bodies[s][1]+([2,3,5,10].includes(s)?8:-4),await wear(2,hat),-6);
- if(item)over+=at(([2,5,7].includes(s)?163:177)+faceX*.38,116,await wear(3,item)+at(-9,6,await wear(5,1,palettes[color][0])),item===6?0:9);
- return portraitOf(o,body,{behind,over,onFace:extra===1?decor:'',mini:false});
+ const far=bodyOf(s),ball=bodyOf(0),girth=b=>b.reach(Math.PI/2,b.neck);
+ // The scarf and the cape go round the body: they are as wide as it is. What goes round it lies behind it, and its front over it
+ const around=extra===2||extra===5,wide=around?girth(far)/girth(ball):1,low=around?far.neck-ball.neck:far.eyeY-ball.eyeY;
+ // The glasses, the bow tie and the blush go with the drawn face, which looks a little less to the side than the pictures
+ const x=100+([1,3,6].includes(extra)?sideways*(depth[s]-depth[0])*.76+(extra===6?3:8):0),y=100+low,name='extra-'+extra;
+ const whole=put(name,x,y,wide),front=put(name+'-front',x,y,wide),behind=extra===4||!!front;
+ const over=(behind?front:whole)+put('hat-'+hat,100,100+far.top-ball.top)+put('item-'+item,100+far.paw[0]-ball.paw[0],100);
+ return portraitOf(o,body,{behind:behind&&extra!==1?whole:'',over,mini:false});
 }
 
 /* ---- The row of choices ---- */
-const views={
- hat:['','-55 -62 110 86','-57 -56 114 80','-55 -54 110 78','-55 -62 110 83','-90 -17 180 98','-8 -33 70 66','-63 -56 118 80','-29 -38 86 72'],
- item:['','-74 -88 148 164','-66 -86 132 151','-68 -72 136 127','-61 -80 122 131','-44 -76 119 140','-39 -65 95 92','-64 -82 128 131','-60 -69 120 124'],
- extra:['','-58 -35 116 70','-82 10 164 93','-39 17 78 58','-110 -50 220 119','-106 -14 212 120','-55 -13 110 57','-94 -20 188 98','-101 -58 202 142'],
-};
+const WORN=['hat','item','extra'];
+// A choice is a picture that is drawn now, or one that lies ready in wear/
 function thumb(key,i,level){
- if(key==='shape'||key==='face'){
-  const look={...a,[key]:i},entry=picture({type:'solid',shape:look.shape,color:a.color,small:true},level);
-  return {entry,html:()=>portraitOf(look,entry.html)};
- }
- const group={hat:2,item:3,extra:4}[key],entry=picture({type:'model',group,id:i},level);
- return {entry,html:()=>`<svg class="item" viewBox="${views[key][i]}"><g transform="rotate(${group===3&&i!==6?17:-6})">${entry.html}</g></svg>`};
+ if(WORN.includes(key))return {ready:true,html:()=>`<img src="wear/${key}-${i}.webp" alt="" width="76" height="70">`};
+ const look={...a,[key]:i},entry=picture({type:'solid',shape:look.shape,color:a.color,small:true},level);
+ return {ready:entry.html,entry,html:()=>portraitOf(look,entry.html)};
 }
 function drawStrip(){
  const {key,names}=tab,strip=$('.strip');
  all('.row button').forEach((el,i)=>el.setAttribute('aria-pressed',String(tabs[i]===tab)));
  $('.bar strong').textContent=w('obHeadings')[tabs.indexOf(tab)];
- strip.innerHTML=w(names).map((label,i)=>`<button aria-pressed="${i===a[key]}"><div class="thumb">${key==='color'?`<i style="background:${palettes[i][0]}"></i>`:!i&&views[key]?'⊘':''}</div><span>${label}</span></button>`).join('');
+ strip.innerHTML=w(names).map((label,i)=>`<button aria-pressed="${i===a[key]}"><div class="thumb">${key==='color'?`<i style="background:${palettes[i][0]}"></i>`:!i&&WORN.includes(key)?'⊘':''}</div><span>${label}</span></button>`).join('');
  [...strip.children].forEach((cell,i)=>{
   cell.onclick=()=>choose(i,cell);
-  if(key==='color'||!i&&views[key])return;
-  const {entry,html}=thumb(key,i,SEEN),box=cell.firstChild;
-  if(entry.html)box.innerHTML=html();
+  if(key==='color'||!i&&WORN.includes(key))return;
+  const {ready,entry,html}=thumb(key,i,SEEN),box=cell.firstChild;
+  if(ready)box.innerHTML=html();
   else entry.ready.then(()=>{if(cell.isConnected){box.innerHTML=html();box.classList.add('came')}});
  });
  showLabel();showChosen();
@@ -142,7 +143,10 @@ function choose(i,cell){
 }
 // The other rows are drawn while the person looks at this one
 function prepareRows(){
- for(const {key,size} of tabs)if(key!=='color')for(let i=0;i<size;i++)if(i||!views[key])thumb(key,i,LATER);
+ for(const {key,size} of tabs)for(let i=0;i<size;i++){
+  if(key==='shape'||key==='face')thumb(key,i,LATER);
+  else if(i&&WORN.includes(key))new Image().src=`wear/${key}-${i}.webp`;
+ }
 }
 
 /* ---- The mascot itself ---- */
@@ -153,6 +157,17 @@ function body(shape){
  let found=shapes.get(shape)||ask({type:'body',shape},HERO);
  shapes.delete(shape);shapes.set(shape,found);
  if(shapes.size>5)shapes.delete(shapes.keys().next().value);
+ return found;
+}
+// The things on the latest bodies: trying one on again is instant
+const clothes=new Map();
+function thing(shape,group,id){
+ if(!id)return null;
+ const key=[shape,group,id].join();
+ let found=clothes.get(key);
+ if(!found){found=ask({type:'wear',shape,group,id},HERO);found.then(made=>{if(!made)clothes.delete(key)})} // its file may come later
+ clothes.delete(key);clothes.set(key,found);
+ if(clothes.size>12)clothes.delete(clothes.keys().next().value);
  return found;
 }
 let dressing=Promise.resolve(),turnNo=0,shown=false;
@@ -200,7 +215,7 @@ function viewer(){
  const view=mascotView(canvas);
  if(!view)return null;
  const {PI,min,max,abs}=Math;
- let {yaw,pitch}=FRONT,toYaw=yaw,toPitch=pitch,drag=null,frame=0,last=0,worn=a.face;
+ let {yaw,pitch}=FRONT,toYaw=yaw,toPitch=pitch,drag=null,frame=0,last=0,mood=a.face,lacks=false;
  const life=mascotLife({show:()=>render(),may:()=>!document.hidden&&!drag&&!frame&&canvas.clientWidth&&!document.body.matches('.waiting,.leaving')});
  function render(){view.draw({...life.pose,yaw:yaw+life.pose.yaw,pitch:pitch+life.pose.pitch})}
  new ResizeObserver(()=>{
@@ -244,14 +259,16 @@ function viewer(){
   if(step)move(...step);else faceUs();
  };
  return {
-  prepare:look=>Promise.all([body(look.shape),...[look,{...look,face:1}].map(profile=>ask({type:'parts',profile},HERO))]),
-  show(ready,look){
-   view.dress(ready,look.color);render();
+  prepare:look=>Promise.all([Promise.all([body(look.shape),...[look,{...look,face:1}].map(profile=>ask({type:'parts',profile},HERO))]),Promise.all(WORN.map(group=>thing(look.shape,group,look[group])))]),
+  show([ready,worn],look){
+   lacks=WORN.some((group,i)=>look[group]&&!worn[i]);
+   view.dress(ready,worn,look.color);render();
    if(calm)return;
    life.start(look,{wait:1100});
-   if(shown&&look.face!==worn)life.play(look.face===1?'joy':'grin'); // shows off the new face
-   worn=look.face;
+   if(shown&&look.face!==mood)life.play(look.face===1?'joy':'grin'); // shows off the new face
+   mood=look.face;
   },
+  lacks:()=>lacks,
   portrait(turned,size){
    const saved=[canvas.width,canvas.height];
    canvas.width=canvas.height=size;
@@ -331,7 +348,8 @@ $('.random').onclick=()=>{
 nameInput.oninput=()=>{a.name=nameInput.value;saveButton.disabled=!a.name.trim();saveButton.textContent=w('obDone')};
 const send=(type,payload={})=>parent.postMessage({type,...payload},location.origin);
 // The mascot looking to the right, for the side menu, and the colour of its fur
-const sideView=async()=>({side:await figure.portrait(.52,360),tint:palettes[a.color][0]});
+// Without the side picture the app draws both again later: something the mascot wears could not be loaded now
+const pictured=async()=>({portrait:await figure.portrait(-.32,256),side:figure.lacks?.()?null:await figure.portrait(.52,360),tint:palettes[a.color][0]});
 function wear(profile){
  for(const {key,size} of tabs)if(profile?.[key]>=0&&profile[key]<size&&Number.isInteger(profile[key]))a[key]=profile[key];
 }
@@ -341,7 +359,7 @@ saveButton.onclick=async()=>{
  const profile={...a,name:a.name.trim()};
  try{
   await dressed();
-  send('orbit-save',{profile,portrait:await figure.portrait(-.32,256),...await sideView()});
+  send('orbit-save',{profile,...await pictured()});
  }catch{saveFailed()}
 };
 function saveFailed(){
@@ -354,7 +372,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.exit').hidden)send('orb
 function speak(){
  document.documentElement.lang=lang;
  const say=(q,key)=>$(q).setAttribute('aria-label',w(key));
- say('.exit','obBack');say('.random','obRandom');say('.hero','obTurnAria');say('.front','obFront');say('.rename input','obName');
+ say('.exit','obBack');say('.random','obRandom');canvas.setAttribute('aria-label',w('obTurnAria'));say('.front','obFront');say('.rename input','obName');
  $('.front').title=w('obFront');$('.hint').textContent=w('obTurn');nameInput.placeholder=w('obNamePh');
  saveButton.textContent=w('obDone');
  all('.row button span').forEach((el,i)=>el.textContent=w('obTabs')[i]);
@@ -362,7 +380,7 @@ function speak(){
 const answers={
  async 'orbit-turn'({profile}){
   wear(profile);await dress();
-  send('orbit-side',await sideView());
+  send('orbit-side',await pictured());
  },
  'orbit-profile'({profile,portrait,name,firstRun,lang:code}){
   lang=code;speak();
