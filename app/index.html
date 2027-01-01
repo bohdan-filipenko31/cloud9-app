@@ -4397,6 +4397,8 @@ function readBackup(text){
   const note=([id, x])=>({id, text:str(x.text), ...(typeof x.html==='string' && {html:x.html}), updated:num(x.updated), spaceId:ref(x.spaceId), pinned:!!x.pinned,
     bg:typeof x.bg==='string' ? x.bg : '', pat:typeof x.pat==='string' ? x.pat : ''}); // paperOf checks these two
   const task=([id, x])=>({id, title:str(x.title), notes:str(x.notes), projectId:ref(x.projectId), headingId:ref(x.headingId), spaceId:ref(x.spaceId), pinned:!!x.pinned,
+    start:Number.isInteger(x.start)&&x.start>=0&&x.start<1440?x.start:null, duration:Number.isInteger(x.duration)&&x.duration>0&&x.duration<=720?x.duration:null,
+    priority:[0,1,2].includes(x.priority)?x.priority:1, updated:num(x.updated),
     when:['today','evening'].includes(x.when) ? x.when : okDay(x.when)||null, deadline:okDay(x.deadline)||null, tags:Array.isArray(x.tags) ? x.tags.filter(okId) : [],
     checklist:arr(x.checklist).map(c=>({id:okId(c.id) ? c.id : uid(), text:str(c.text), done:!!c.done})), done:!!x.done, doneAt:num(x.doneAt)||null, remind:num(x.remind)||null});
   const notes=ids(arr(d.notes), 'n').map(note), tasks=ids(arr(d.tasks), 't').map(task), used=new Set([...notes, ...tasks].map(x=>x.id));

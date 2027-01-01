@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'msedge',headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});try{const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,locale:'ru'});p.setDefaultTimeout(2500);p.on('pageerror',e=>{throw e});const click=s=>p.locator(s).first().click(),shot=async name=>process.env.STUDIO_SHOTS?p.screenshot({path:'preview/chat/'+name+'.png'}):null;await p.route('**/studio.css', async route=>{await new Promise(r=>setTimeout(r,350));await route.continue()});
+p.setDefaultNavigationTimeout(30000);
 await p.goto(process.env.STUDIO_URL||'http://127.0.0.1:5173/');await p.waitForTimeout(500);
 const assertSize=require('node:assert/strict');
 const stored=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('cloud9.v1')));
@@ -82,8 +83,25 @@ await click('[role=status] button:visible');assert.equal((await state()).studioC
 await click('[data-act=menu]');await click('.drawer [data-dest=home]');await p.fill('#chat textarea','Заметка: Список\nКупить кофе');await p.press('#chat textarea','Enter');
 const session=await p.context().newCDPSession(p);
 async function swipe(x,dx){for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y:410}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(200)}
-await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(60,50);await p.waitForSelector('#chat');await swipe(60,50);await p.waitForSelector('.drawer[open]');await shot('studio-sidebar');
-await click('.drawer [data-dest=tasks]');assert.equal(await p.locator('#list .row').count(),2);
+await swipe(320,-50);await shot('mvp-library');await p.waitForSelector('#list');await swipe(10,55);await p.waitForSelector('.drawer[open]');await shot('studio-sidebar');
+await click('.drawer [data-dest=tasks]');await p.waitForSelector('.todo-screen');
+assert.match(await p.locator('.todo-say strong').innerText(),/Нова/);
+await click('[data-todo=options]');await click('[data-todo=all]');
+assert.equal(await p.locator('#list .row').count(),2);
+await click('[data-act=day]');await click('[data-todo=next]');
+await p.fill('#quick-todo input','Проверить To-Do');await p.press('#quick-todo input','Enter');
+const added=(await state()).tasks.find(x=>x.title==='Проверить To-Do');
+assert(added?.when);assert.equal(added.duration,30);
+const testRow='.todo-row[data-item="'+added.id+'"]';
+await click(testRow+' .todo-title');await p.fill('[name=start]','10:15');await p.fill('[name=step]','Подзадача');
+await p.selectOption('[name=priority]','2');await click('.todo-dialog .green');
+const changed=(await state()).tasks.find(x=>x.id===added.id);
+assert.equal(changed.start,615);assert.equal(changed.priority,2);
+assert.equal(changed.checklist[0].text,'Подзадача');
+await click(testRow+' .todo-check');assert((await state()).tasks.find(x=>x.id===added.id).done);
+await click('[role=status] button:visible');assert(!(await state()).tasks.find(x=>x.id===added.id).done);
+await click(testRow+' [data-todo=actions]');await click('[data-todo=remove]');
+assert.equal((await state()).tasks.length,2);
 await click('[data-act=menu]');await click('.drawer [data-dest=projects]');assert.equal(await p.locator('#list .row').count(),1);
 await click('[data-act=menu]');assert.equal(await p.locator('.drawer [data-act=bin],.drawer details').count(),0);await click('[data-act=studio-settings]');
 await click('[data-act=studio-language]');assert.equal(await p.locator('[data-language]').count(),6);assert.equal(await p.locator('[data-language=ru]').getAttribute('aria-pressed'),'true');
@@ -93,17 +111,24 @@ await click('[data-act=studio-data]');await click('[data-act=recorder]');await p
 assert.equal(await p.locator('[data-act=record]').count(),0);
 await click('[data-act=menu]');await click('.drawer [data-dest=notes]');
 assert.equal(await p.locator('header [data-act=new]').count(),0);assert.equal(await p.locator('.notes-grid').getAttribute('data-view'),'blocks');
-await click('[data-act=notes-view]');assert.deepEqual((await p.locator('.view-menu button').allInnerTexts()).map(x=>x.trim()),['Блоки','Карточки','Строки']);await click('[data-notes-view=lines]');
+assert.equal(await p.locator('.bookmark-page b').innerText(),'Список');
+assert.equal(await p.locator('.bookmark-page em').innerText(),'Купить кофе');
+await click('.bookmark-page');await p.waitForSelector('#view .note-ed');await click('#topbar [data-a=back]');
+await click('[data-act=notes-view]');assert.deepEqual((await p.locator('.view-menu button').allInnerTexts()).map(x=>x.trim()),['Лента','Доска','Строка']);await click('[data-notes-view=lines]');
 assert.equal((await state()).notesView,'lines');assert.equal(await p.locator('.notes-grid').getAttribute('data-view'),'lines');await shot('notes-lines');
 async function pull(dx){const b=await p.locator('.note-face').first().boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2;for(let i=0;i<6;i++)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+i*dx,y}]});await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(500)}
 await p.waitForTimeout(500);await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,1);await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,0);
 await click('[data-act=notes-view]');await click('[data-notes-view=cards]');await p.waitForTimeout(500);
-await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,1);assert.equal(await p.locator('.note-group').first().innerText(),'Закреплённые');
+await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,1);assert.equal(await p.locator('.note-pin').first().getAttribute('aria-pressed'),'true');
 await pull(25);assert.equal((await state()).notes.filter(n=>n.pinned).length,0);
 await pull(-25);await click('[data-note-paper=green]');assert.equal((await state()).notes.filter(n=>n.bg==='green').length,1);await shot('notes-cards');
 {const count=(await state()).notes.length;await click('[data-note-bin]');assert.equal((await state()).notes.length,count-1);await click('[role=status] button:visible');assert.equal((await state()).notes.length,count)}
 await click('[data-act=notes-view]');await click('[data-notes-view=blocks]');
 assert.equal(await p.locator('.note-body').first().innerText(),'Купить кофе');
+await click('.note-pin');await click('[data-act=filter-pins]');
+assert.match(await p.locator('.note-group').first().innerText(),/Закреплённые/);
+await click('.note-pin');assert.equal(await p.locator('.note').count(),0);
+await click('[data-act=filter-pins]');
 await p.fill('section input[type=search]','кофе');await click('#list .note');await click('[data-act=edit]');await p.fill('#edit textarea','Купить кофе и молоко');await click('#edit button');
 assert.equal(await p.locator('[data-act=pin],[data-act=focus]').count(),0);
 await click('[data-act=ask]');await p.fill('#wiki input','Москва');await click('#wiki button');await p.waitForTimeout(100);await p.locator('#wiki button:enabled').waitFor({timeout:16000});
@@ -134,6 +159,26 @@ await p.fill('#view .note-title','Новый заголовок');await click('#
 await p.waitForSelector('[data-act=ask]');
 assert((await state()).notes[0].html.includes('<b>Список</b>'));
 assert((await state()).notes[0].text.startsWith('Новый заголовок'));
+await p.reload();await click('[data-act=menu]');await click('.drawer [data-dest=notes]');
+const noteCount=(await state()).notes.length;
+await click('.note-new');await click('#topbar [data-a=back]');
+assert.equal((await state()).notes.length,noteCount);
+await click('.note-new');await p.fill('#view .note-title','Новая запись');
+await p.locator('#view .note-ed').fill('Отрывок из текста');await click('#topbar [data-a=back]');
+assert.equal(await p.locator('.bookmark-page em').innerText(),'Отрывок из текста');
+await click('.bookmark-mascot');assert.equal(await p.locator('.bookmark-page b').innerText(),'Новый заголовок');
+await click('.bookmark-page');assert.equal(await p.locator('#view .note-title').inputValue(),'Новый заголовок');
+await click('#topbar [data-a=back]');
+// The card's open button must not intercept taps on a checklist item.
+await p.evaluate(()=>{
+ const state=JSON.parse(localStorage.getItem('cloud9.v1'));
+ state.notes.at(-1).html='<ul class="chk"><li>Проверить список</li></ul>';
+ localStorage.setItem('cloud9.v1',JSON.stringify(state));
+});
+await p.reload();await click('[data-act=menu]');await click('.drawer [data-dest=notes]');
+await click('.note-check');
+assert.equal(await p.locator('.note-check').first().getAttribute('aria-pressed'),'true');
+assert.match((await state()).notes.at(-1).html,/class="done"/);
 await p.goto(new URL('?classic',p.url()).href);
 await p.waitForSelector('#chat');assert.equal(await p.locator('#phone').isVisible(),false);
 console.log('PASS');
